@@ -1,0 +1,394 @@
+.network-gate {
+  --ng-bg: #0b0c0e;
+  --ng-panel: rgba(17, 19, 21, .88);
+  --ng-line: rgba(198, 205, 211, .16);
+  --ng-text: #e5e7e9;
+  --ng-muted: #92999f;
+  --ng-quiet: #656d73;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 78% 42%, rgba(163, 172, 180, .075), transparent 34%),
+    var(--ng-bg);
+  color: var(--ng-text);
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.network-gate-grid {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .19;
+  background-image:
+    linear-gradient(rgba(180, 187, 193, .09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(180, 187, 193, .09) 1px, transparent 1px);
+  background-size: 88px 88px;
+  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 78%, transparent);
+}
+
+.network-gate-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  height: 78px;
+  flex: none;
+  align-items: center;
+  padding: 0 clamp(22px, 5.4vw, 82px);
+  border-bottom: 1px solid rgba(205, 211, 217, .1);
+}
+
+.network-gate-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #d9dde0;
+  font: 600 14px 'Space Grotesk', sans-serif;
+  letter-spacing: -.02em;
+  text-decoration: none;
+}
+
+.network-gate-brand img {
+  display: block;
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+
+.network-gate-content {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 48px, 960px);
+  margin: auto;
+  padding: 104px 0 110px;
+}
+
+.network-gate-intro {
+  max-width: 670px;
+  margin-bottom: 47px;
+  animation: network-gate-arrive .65s both;
+}
+
+.network-gate-intro h1 {
+  margin: 0;
+  color: #e7e9eb;
+  font: 500 clamp(44px, 7vw, 76px)/.98 'Space Grotesk', sans-serif;
+  letter-spacing: -.075em;
+}
+
+.network-gate-intro p {
+  max-width: 470px;
+  margin: 22px 0 0;
+  color: #9aa1a7;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.network-gate-list {
+  display: grid;
+  gap: 13px;
+  animation: network-gate-arrive .7s .08s both;
+}
+
+.network-gate-choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1.15fr) minmax(210px, .85fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 32px);
+  min-height: 126px;
+  padding: 20px 22px;
+  border: 1px solid rgba(198, 205, 211, .22);
+  background: linear-gradient(155deg, rgba(35, 39, 42, .94), rgba(17, 19, 21, .98) 62%, rgba(12, 13, 15, .98));
+  color: inherit;
+  text-decoration: none;
+  box-shadow:
+    0 2px 0 rgba(132, 141, 148, .28),
+    0 10px 20px rgba(0, 0, 0, .42),
+    inset 0 1px 0 rgba(237, 241, 244, .08);
+  transform: translateY(0);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, background-color .22s ease;
+}
+
+.network-gate-choice:hover,
+.network-gate-choice:focus-visible {
+  border-color: rgba(214, 221, 225, .48);
+  background: linear-gradient(155deg, rgba(43, 48, 52, .98), rgba(20, 22, 24, .99) 62%, rgba(12, 13, 15, .99));
+  box-shadow:
+    0 4px 0 rgba(160, 169, 175, .34),
+    0 17px 28px rgba(0, 0, 0, .5),
+    inset 0 1px 0 rgba(245, 247, 248, .12);
+  transform: translateY(-3px);
+}
+
+.network-gate-choice:focus-visible {
+  outline: 1px solid #c8ced2;
+  outline-offset: -1px;
+}
+
+.network-gate-choice-main,
+.network-gate-choice-meta {
+  display: grid;
+  min-width: 0;
+}
+
+.network-gate-logo {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid rgba(205, 213, 218, .24);
+  background: linear-gradient(145deg, rgba(56, 62, 67, .84), rgba(17, 19, 21, .96));
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, .7),
+    0 7px 12px rgba(0, 0, 0, .45),
+    inset 0 1px 0 rgba(245, 247, 248, .18);
+  transform: perspective(120px) rotateY(-5deg) rotateX(3deg);
+}
+
+.network-gate-logo-icon {
+  display: block;
+  width: 25px;
+  height: 25px;
+}
+
+.network-gate-logo-image {
+  display: block;
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+}
+
+.network-gate-logo-robinhood { color: #c4d4cc; }
+.network-gate-logo-ethereum { color: #9aa8ff; }
+.network-gate-logo-solana { color: #8c72f8; }
+.network-gate-logo-bnb { color: #f0b90b; }
+.network-gate-logo-base { color: #0052ff; }
+
+.network-gate-choice-main {
+  gap: 5px;
+}
+
+.network-gate-name {
+  color: #e0e3e5;
+  font: 500 22px/1.15 'Space Grotesk', sans-serif;
+  letter-spacing: -.04em;
+}
+
+.network-gate-detail {
+  color: var(--ng-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.network-gate-choice-meta {
+  grid-template-columns: minmax(92px, .55fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 19px;
+}
+
+.network-gate-status {
+  color: #bfc5c9;
+  font: 10px/1.5 'DM Mono', monospace;
+}
+
+.network-gate-choice.is-coming-soon .network-gate-status {
+  color: #858d93;
+}
+
+.network-gate-destination {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.network-gate-destination-value {
+  overflow-wrap: anywhere;
+  color: #aeb5ba;
+  font: 10px/1.5 'DM Mono', monospace;
+}
+
+.network-gate-unavailable .network-gate-content {
+  display: flex;
+  align-items: center;
+}
+
+.network-unavailable-status {
+  margin-top: 22px !important;
+  color: #c3c9cd !important;
+  font: 11px/1.6 'DM Mono', monospace;
+}
+
+.network-gate-back {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 0 15px;
+  border: 1px solid #51575c;
+  color: #dfe2e4;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.network-gate-back:hover {
+  background: rgba(210, 216, 220, .08);
+  border-color: #92999f;
+}
+
+.network-gate-orbit {
+  position: absolute;
+  z-index: -1;
+  top: 45%;
+  right: -190px;
+  width: 390px;
+  height: 390px;
+  opacity: .36;
+  pointer-events: none;
+}
+
+.network-gate-orbit span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(193, 201, 207, .15);
+  border-radius: 50%;
+}
+
+.network-gate-orbit span:nth-child(2) {
+  inset: 42px;
+  border-style: dashed;
+  opacity: .65;
+}
+
+.network-gate-orbit span:nth-child(3) {
+  inset: 88px;
+  opacity: .8;
+}
+
+.network-gate-orbit i {
+  position: absolute;
+  top: 49%;
+  left: 49%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid rgba(222, 227, 230, .7);
+  border-radius: 50%;
+  background: #0b0c0e;
+  box-shadow: 0 0 0 16px rgba(200, 207, 212, .035);
+}
+
+@keyframes network-gate-arrive {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 700px) {
+  .network-gate-header {
+    height: 68px;
+    padding: 0 20px;
+  }
+
+  .network-gate-content {
+    width: calc(100% - 40px);
+    padding: 82px 0 76px;
+  }
+
+  .network-gate-intro {
+    margin-bottom: 34px;
+  }
+
+  .network-gate-intro h1 {
+    font-size: clamp(42px, 11vw, 58px);
+  }
+
+  .network-gate-intro p {
+    max-width: 360px;
+    margin-top: 16px;
+    font-size: 12px;
+  }
+
+  .network-gate-choice {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 13px;
+    min-height: 0;
+    padding: 16px 13px;
+  }
+
+  .network-gate-choice:hover,
+  .network-gate-choice:focus-visible {
+    padding: 16px 13px;
+    transform: translateY(-2px);
+  }
+
+  .network-gate-choice-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .network-gate-logo {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 36px;
+    height: 36px;
+    align-self: start;
+  }
+
+  .network-gate-logo-icon,
+  .network-gate-logo-image {
+    width: 21px;
+    height: 21px;
+  }
+
+  .network-gate-choice-meta {
+    grid-column: 2;
+    grid-row: 2;
+    grid-template-columns: minmax(90px, .48fr) minmax(0, 1fr);
+    gap: 13px;
+    margin-top: 8px;
+  }
+
+  .network-gate-name {
+    font-size: 20px;
+  }
+
+  .network-gate-detail {
+    font-size: 10px;
+  }
+
+  .network-gate-status {
+    font-size: 9px;
+  }
+
+  .network-gate-destination-value {
+    font-size: 9px;
+  }
+
+  .network-gate-orbit {
+    top: 54%;
+    right: -290px;
+    width: 360px;
+    height: 360px;
+    opacity: .22;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-gate-intro,
+  .network-gate-list {
+    animation: none;
+  }
+
+  .network-gate-choice,
+  .network-gate-back {
+    transition: none;
+  }
+}
