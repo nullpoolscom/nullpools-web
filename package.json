@@ -1,0 +1,15 @@
+{
+  "name": "nullpools-web",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.26.1",
+  "scripts": {
+    "dev": "pnpm --filter @nullpools/web dev",
+    "build": "pnpm --filter @nullpools/web build",
+    "typecheck": "pnpm --filter @nullpools/web typecheck",
+    "test": "pnpm --filter @nullpools/web test"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
+}
