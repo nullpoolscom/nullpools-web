@@ -15,7 +15,56 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-16',
-    title: 'Exchange rebuilt on the shared vault',
+    title: '40 chains, and anyone can deploy one',
+    summary: 'The app now lists 40 EVM chains instead of seven, all on public RPC endpoints. If the pool is not deployed on a chain you want, you can deploy it from your own wallet.',
+    items: [
+      'A new Chains page shows where the pool is deployed, found by looking for its code at the fixed address on each chain.',
+      'Deploying on a chain sends three fixed contracts through the standard CREATE2 proxy. The address is the same everywhere, you pay the one-time gas, and you get no special rights.',
+      'Before anything is sent, the app tests that the chain can run the contracts (Cancun opcodes) and has the CREATE2 proxy.',
+      'Checked against each chain’s documentation: Metis, Kava and Polygon zkEVM cannot run the verifier and are left out. The compatibility table is in the docs.',
+      'The Overview shows only chains where the pool is deployed. Chain pickers are searchable.',
+    ],
+    source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
+  },
+  {
+    date: '2026-12-16',
+    title: 'Pools, liquidity and fee claims',
+    summary: 'The vault contract now supports creating a market for any token pair, adding and removing liquidity, swapping through a pool, and claiming fees. All of it is covered by tests. None of it is audited or on mainnet.',
+    items: [
+      'One constant-product pool per token pair per chain, priced by the first deposit. The price follows trades and arbitrage; there is no oracle.',
+      'The 1% swap fee splits 50% to the market creator, 20% to a treasury address fixed at deployment, and 30% stays in the pool for liquidity providers.',
+      'Every action is a signed ML-DSA order that any relayer can send. The Starknet ledger and relayer accept the new order kinds.',
+      'The app has market creation, add and remove liquidity, pool swaps and fee claims. They work once the pool is live on a chain.',
+    ],
+    source: { label: 'nullpools-docs', href: `${org}/nullpools-docs` },
+  },
+  {
+    date: '2026-12-16',
+    title: 'One app for everything',
+    summary: 'The exchange and relayer pages are now a single app at /app, with a sidebar for Overview, Swap, Liquidity, Shadow markets, Orders, Network and Account.',
+    items: [
+      'Balances, swaps, deposits, withdrawals and orders work as before, now in one place. Old /exchange and /relayer links redirect.',
+      'Relayer setup moved into the Network section.',
+      'Real logos for all seven chains, Starknet, common tokens and Nullpools.',
+      'Liquidity, Shadow markets and Create market are previews with sample data. They are clearly marked and cannot move funds until the liquidity contract exists.',
+    ],
+    source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
+  },
+  {
+    date: '2026-12-16',
+    title: 'Starknet ledger for signed orders',
+    summary: 'Signed orders can now be posted to a small Starknet contract, and relayers read them from there. Funds never leave the EVM vault.',
+    items: [
+      'New Starknet ledger contract: it only records signed orders and cancels as events. It has no owner, no upgrade key and holds no funds. It builds and passes its 9 tests in CI. Unaudited and not deployed yet.',
+      'The exchange can post a signed swap or withdrawal to the ledger with a Starknet wallet, or keep using the relayer feed.',
+      'The relayer reads the ledger over a public Starknet RPC, checks every ML-DSA signature itself, and ignores forged or changed orders. Tests cover this.',
+      'The vault still checks the signature again before moving anything.',
+    ],
+    source: { label: 'nullpools-docs', href: `${org}/nullpools-docs` },
+  },
+  {
+    date: '2026-12-16',
+    title: 'Exchange rebuilt on the shared pool',
     summary: 'The exchange now works directly against the ownerless vault on any supported chain.',
     items: [
       'Shadow account: create it with 24 recovery words, restore it from them, and lock or unlock it in the browser.',
@@ -51,7 +100,7 @@ export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-16',
     title: 'Ownerless vault with post-quantum accounts',
-    summary: 'One shared vault per chain, with no owner and no upgrade key.',
+    summary: 'One shared pool per chain, with no owner and no upgrade key.',
     items: [
       'Accounts are ML-DSA-44 keys, verified on chain by the Fireblocks verifier. The account ID is the hash of the key.',
       'Route-based swaps through a stateless executor; the vault measures its own balance changes and enforces the minimum output.',

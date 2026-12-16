@@ -1,5 +1,9 @@
 import type { Address, Hex } from 'viem';
-import { cancelDigest, routeHashFor, swapDigest, withdrawDigest, ZERO_ADDRESS, type ShadowAccount } from '../mldsa/orders';
+import {
+  addLiquidityDigest, cancelDigest, claimFeesDigest, createMarketDigest, poolSwapDigest, removeLiquidityDigest, routeHashFor, swapDigest,
+  withdrawDigest, ZERO_ADDRESS, type AddLiquidityOrder, type ClaimFeesOrder, type CreateMarketOrder, type PoolSwapOrder, type RemoveLiquidityOrder,
+  type ShadowAccount,
+} from '../mldsa/orders';
 
 /** Default relayer reward, in basis points of the order amount (0.1%). The vault caps it at 1%. */
 export const DEFAULT_RELAYER_FEE_BPS = 10n;
@@ -93,8 +97,89 @@ export function signCancel(ctx: OrderContext, nonce: bigint): { digest: Hex; sig
   return { digest, signature: ctx.account.sign(digest) };
 }
 
+/** Fee for orders that take it out of proceeds the user cannot know exactly yet: 0 when there is nothing to take it from. */
+const feeOnEstimate = (estimate: bigint, bps?: bigint): bigint => (estimate > 0n ? relayerFeeFor(estimate, bps) : 0n);
+
+interface PoolBase { digest: Hex; signature: Hex }
+export interface SignedCreateMarket extends PoolBase { kind: 'createMarket'; order: CreateMarketOrder }
+export interface SignedAddLiquidity extends PoolBase { kind: 'addLiquidity'; order: AddLiquidityOrder }
+export interface SignedRemoveLiquidity extends PoolBase { kind: 'removeLiquidity'; order: RemoveLiquidityOrder }
+export interface SignedPoolSwap extends PoolBase { kind: 'poolSwap'; order: PoolSwapOrder }
+export interface SignedClaimFees extends PoolBase { kind: 'claimFees'; order: ClaimFeesOrder }
+export type SignedPoolOrder = SignedCreateMarket | SignedAddLiquidity | SignedRemoveLiquidity | SignedPoolSwap | SignedClaimFees;
+export type SignedOrder = SignedWithdraw | SignedSwap | SignedPoolOrder;
+
+const tail = (ctx: OrderContext, relayerFee: bigint) => ({
+  relayerFee, relayer: ctx.relayer ?? ZERO_ADDRESS, nonce: ctx.nonce ?? newNonce(), deadline: deadlineOf(ctx),
+});
+
+/** The vault wants token0 < token1; callers pass any order and amounts follow their tokens. */
+export function sortPair<T>(a: { token: Address; value: T }, b: { token: Address; value: T }): [typeof a, typeof b] {
+  return a.token.toLowerCase() < b.token.toLowerCase() ? [a, b] : [b, a];
+}
+
+export function signCreateMarket(ctx: OrderContext, p: { token0: Address; token1: Address; amount0: bigint; amount1: bigint; feeSide?: 0 | 1 }): SignedCreateMarket {
+  if (p.token0.toLowerCase() >= p.token1.toLowerCase()) throw new Error('Tokens must be sorted: token0 below token1.');
+  if (p.amount0 <= 0n || p.amount1 <= 0n) throw new Error('Both amounts must be greater than zero.');
+  const feeSide = p.feeSide ?? 0;
+  const order: CreateMarketOrder = {
+    account: ctx.account.accountId, token0: p.token0, token1: p.token1, amount0: p.amount0, amount1: p.amount1, feeSide,
+    ...tail(ctx, relayerFeeFor(feeSide === 0 ? p.amount0 : p.amount1, ctx.feeBps)),
+  };
+  const digest = createMarketDigest(BigInt(ctx.chainId), ctx.vault, order);
+  return { kind: 'createMarket', order, digest, signature: ctx.account.sign(digest) };
+}
+
+export function signAddLiquidity(ctx: OrderContext, p: { token0: Address; token1: Address; amount0Max: bigint; amount1Max: bigint; minShares: bigint; feeSide?: 0 | 1 }): SignedAddLiquidity {
+  if (p.amount0Max <= 0n || p.amount1Max <= 0n) throw new Error('Both amounts must be greater than zero.');
+  const feeSide = p.feeSide ?? 0;
+  const order: AddLiquidityOrder = {
+    account: ctx.account.accountId, token0: p.token0, token1: p.token1, amount0Max: p.amount0Max, amount1Max: p.amount1Max,
+    minShares: p.minShares, feeSide, ...tail(ctx, relayerFeeFor(feeSide === 0 ? p.amount0Max : p.amount1Max, ctx.feeBps)),
+  };
+  const digest = addLiquidityDigest(BigInt(ctx.chainId), ctx.vault, order);
+  return { kind: 'addLiquidity', order, digest, signature: ctx.account.sign(digest) };
+}
+
+/** `expectedFeeSide` is the proceeds the relayer fee is taken from (estimated from the current reserves). */
+export function signRemoveLiquidity(ctx: OrderContext, p: { token0: Address; token1: Address; shares: bigint; min0: bigint; min1: bigint; feeSide?: 0 | 1; expectedFeeSide: bigint }): SignedRemoveLiquidity {
+  if (p.shares <= 0n) throw new Error('Choose how many shares to remove.');
+  const feeSide = p.feeSide ?? 0;
+  const order: RemoveLiquidityOrder = {
+    account: ctx.account.accountId, token0: p.token0, token1: p.token1, shares: p.shares, min0: p.min0, min1: p.min1, feeSide,
+    ...tail(ctx, feeOnEstimate(p.expectedFeeSide, ctx.feeBps)),
+  };
+  const digest = removeLiquidityDigest(BigInt(ctx.chainId), ctx.vault, order);
+  return { kind: 'removeLiquidity', order, digest, signature: ctx.account.sign(digest) };
+}
+
+export function signPoolSwap(ctx: OrderContext, p: { tokenIn: Address; tokenOut: Address; amountIn: bigint; minOut: bigint }): SignedPoolSwap {
+  if (p.minOut <= 0n) throw new Error('A minimum output is required to protect the swap.');
+  const order: PoolSwapOrder = {
+    account: ctx.account.accountId, tokenIn: p.tokenIn, tokenOut: p.tokenOut, amountIn: p.amountIn, minOut: p.minOut,
+    ...tail(ctx, relayerFeeFor(p.amountIn, ctx.feeBps)),
+  };
+  const digest = poolSwapDigest(BigInt(ctx.chainId), ctx.vault, order);
+  return { kind: 'poolSwap', order, digest, signature: ctx.account.sign(digest) };
+}
+
+export function signClaimFees(ctx: OrderContext, p: { token0: Address; token1: Address; feeSide?: 0 | 1; expectedFeeSide: bigint }): SignedClaimFees {
+  const feeSide = p.feeSide ?? 0;
+  const order: ClaimFeesOrder = {
+    account: ctx.account.accountId, token0: p.token0, token1: p.token1, feeSide, ...tail(ctx, feeOnEstimate(p.expectedFeeSide, ctx.feeBps)),
+  };
+  const digest = claimFeesDigest(BigInt(ctx.chainId), ctx.vault, order);
+  return { kind: 'claimFees', order, digest, signature: ctx.account.sign(digest) };
+}
+
+/** Vault function for each order kind that has no route. */
+export const VAULT_FUNCTION: Record<Exclude<SignedOrder['kind'], 'swap'>, string> = {
+  withdraw: 'withdraw', poolSwap: 'swapPool', createMarket: 'createMarket', addLiquidity: 'addLiquidity',
+  removeLiquidity: 'removeLiquidity', claimFees: 'claimFees',
+};
+
 /** Body for POST /orders. All numbers travel as decimal strings. */
-export function toFeedBody(ctx: OrderContext, signed: SignedWithdraw | SignedSwap): Record<string, unknown> {
+export function toFeedBody(ctx: OrderContext, signed: SignedOrder): Record<string, unknown> {
   const order = Object.fromEntries(Object.entries(signed.order).map(([k, v]) => [k, typeof v === 'bigint' ? v.toString() : v]));
   return {
     kind: signed.kind,

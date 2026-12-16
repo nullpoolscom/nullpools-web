@@ -6,15 +6,15 @@ import './changelog.css';
 const fmt = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
 export default function ChangelogPage() {
-  useEffect(() => { document.title = 'Changelog · Nullpools'; }, []);
+  useEffect(() => { document.title = 'Changelog'; }, []);
   return (
     <main className="cl">
       <header className="cl-nav">
         <Link href="/" className="cl-brand"><img src="/nullpools-logo.png" alt="" width={26} height={26} />Nullpools</Link>
         <nav aria-label="Primary">
           <Link href="/">Home</Link>
-          <Link href="/exchange">Exchange</Link>
-          <Link href="/relayer">Relayer</Link>
+          <Link href="/app">App</Link>
+          <Link href="/app#network">Relayer</Link>
           <span className="cl-current">Changelog</span>
         </nav>
       </header>

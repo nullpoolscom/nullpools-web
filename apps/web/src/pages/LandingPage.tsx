@@ -1,5 +1,5 @@
 import { activeEvmChains } from '../lib/evmChains';
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, ChevronDown, CircleDashed, Copy, Layers, Link2, LoaderCircle, Route, Scan, Shuffle, ShieldCheck, Zap } from 'lucide-react';
 import type { IconType } from 'react-icons';
 import { SiApple, SiBitcoin, SiEthereum, SiNvidia, SiTesla } from 'react-icons/si';
@@ -20,18 +20,7 @@ const tickerTokens: Record<string, { name: string; Icon?: IconType; img?: string
   TSLA: { name: 'Tesla', Icon: SiTesla, fallback: 'T' },
 };
 
-const tickerRows: { direction: 'right' | 'left'; label: string; pairs: TickerPair[] }[] = [
-  {
-    direction: 'right',
-    label: 'Compatible token pair examples moving left to right',
-    pairs: [['ETH', 'USDG'], ['ETH', 'NVDA'], ['ETH', 'PONS'], ['AAPL', 'PONS'], ['ETH', 'BTC'], ['ETH', 'TSLA']],
-  },
-  {
-    direction: 'left',
-    label: 'Compatible token pair examples moving right to left',
-    pairs: [['USDG', 'PONS'], ['ETH', 'AAPL'], ['PONS', 'BTC'], ['NVDA', 'USDG'], ['TSLA', 'PONS'], ['BTC', 'AAPL']],
-  },
-];
+const featuredPairs: TickerPair[] = [['ETH', 'BTC'], ['ETH', 'USDG'], ['ETH', 'NVDA'], ['AAPL', 'PONS'], ['ETH', 'TSLA'], ['BTC', 'AAPL']];
 
 function TokenMark({ symbol }: { symbol: string }) {
   const token = tickerTokens[symbol];
@@ -48,38 +37,15 @@ function TokenMark({ symbol }: { symbol: string }) {
   );
 }
 
-function TickerPairCard({ pair }: { pair: TickerPair }) {
+function PairCard({ pair, index }: { pair: TickerPair; index: number }) {
   return (
-    <div className="ticker-card" role="listitem">
-      <span className="ticker-token">
+    <li className="pair-card" style={{ '--i': index } as CSSProperties}>
+      <span className="pair-marks" aria-hidden="true">
         <TokenMark symbol={pair[0]} />
-        <span>{pair[0]}</span>
-      </span>
-      <span className="ticker-separator" aria-hidden="true">/</span>
-      <span className="ticker-token">
         <TokenMark symbol={pair[1]} />
-        <span>{pair[1]}</span>
       </span>
-    </div>
-  );
-}
-
-function TickerRow({ direction, label, pairs }: { direction: 'right' | 'left'; label: string; pairs: TickerPair[] }) {
-  return (
-    <div className="ticker-viewport" role="group" aria-label={label}>
-      <div className={`ticker-track ticker-track-${direction}`}>
-        {[0, 1, 2, 3].map((copy) => (
-          <div
-            className={`ticker-group${copy > 0 ? ' ticker-group-duplicate' : ''}`}
-            key={copy}
-            role={copy === 0 ? 'list' : 'presentation'}
-            aria-hidden={copy === 0 ? undefined : true}
-          >
-            {pairs.map((pair) => <TickerPairCard key={`${copy}-${pair.join('/')}`} pair={pair} />)}
-          </div>
-        ))}
-      </div>
-    </div>
+      <span className="pair-name">{pair[0]}<i>/</i>{pair[1]}</span>
+    </li>
   );
 }
 
@@ -113,7 +79,7 @@ function ArchitectureGlyph({ type }: { type: 'pool' | 'hooks' | 'liquidity' | 'p
 }
 
 
-function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }: { children: ReactNode; delay?: number; className?: string; as?: 'div' | 'section' | 'li' | 'article' }) {
+export function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }: { children: ReactNode; delay?: number; className?: string; as?: 'div' | 'section' | 'li' | 'article' }) {
   return (
     <Tag className={`reveal ${className}`} data-reveal style={{ '--reveal-delay': `${delay}ms` } as CSSProperties}>
       {children}
@@ -121,7 +87,7 @@ function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }: { chil
   );
 }
 
-function SectionHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
+export function SectionHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
     <Reveal className="section-head">
       <h2>{title}</h2>
@@ -181,23 +147,25 @@ function IsoShape({ kind }: { kind: 'window' | 'shield' | 'bolt' | 'coin' }) {
 }
 
 const navItems = [
-  { href: '#features', label: 'Architecture' },
-  { href: '#flow', label: 'Protocol flow' },
-  { href: '#relayers', label: 'Relayers' },
-  { href: '#fees', label: 'Fees' },
+  { href: '/architecture', label: 'Architecture' },
+  { href: '/protocol-flow', label: 'Protocol flow' },
+  { href: '/become-relayer', label: 'Relayers' },
+  { href: '/fees', label: 'Fees' },
   { href: '#faq', label: 'FAQ' },
 ];
+
+const navHref = (home: string, href: string) => (href.startsWith('/') ? href : `${home}${href}`);
 
 const featureCards: { tone: string; title: string; text: string; iso: 'window' | 'shield' | 'bolt' | 'coin'; Icon: typeof Zap }[] = [
   { tone: 'emerald', iso: 'window', Icon: Layers, title: 'Permissionless shadow markets', text: 'Create a market for any token pair on a supported EVM chain. No listing, no approval, creator-owned fee share.' },
   { tone: 'rose', iso: 'shield', Icon: ShieldCheck, title: 'Post-quantum authorization', text: 'Accounts are keyed by ML-DSA (FIPS 204) public keys. Every withdrawal, swap and liquidity action needs a valid ML-DSA signature.' },
-  { tone: 'amber', iso: 'bolt', Icon: Zap, title: 'A vault with no owner', text: 'One shared vault per chain with no owner, no proxy, no pause and no admin. Only the account’s own signature moves funds.' },
+  { tone: 'amber', iso: 'bolt', Icon: Zap, title: 'A vault with no owner', text: 'One shared pool per chain with no owner, no proxy, no pause and no admin. Only the account’s own signature moves funds.' },
   { tone: 'blue', iso: 'coin', Icon: Link2, title: 'Open relayer network', text: 'Anyone with gas can relay signed orders and earn a fee. You can always submit your own order if no relayer picks it up.' },
 ];
 
 const steps = [
   { Icon: Copy, title: 'Create a market', text: 'Pick a token pair on one chain and publish the market, discoverable by pool or token address.' },
-  { Icon: Scan, title: 'Deposit to the vault', text: 'Move any token into the shared vault. Your balance belongs to your ML-DSA account.' },
+  { Icon: Scan, title: 'Deposit to the vault', text: 'Move any token into the shared pool. Your balance belongs to your ML-DSA account.' },
   { Icon: CircleDashed, title: 'Sign and swap', text: 'Sign the order in your browser. The vault executes the route you chose, with your minimum output.' },
   { Icon: ShieldCheck, title: 'A relayer settles', text: 'Any relayer submits it onchain for a small fee. Every action gets its own transaction hash.' },
 ];
@@ -230,10 +198,10 @@ const feeRows: { name: string; pct: number; text: string; featured?: boolean; it
 const principles = [
   { tag: 'No owner', text: 'The vault has no owner, no proxy, no pause and no admin function. Its rules are fixed when it is deployed.' },
   { tag: 'Post-quantum auth', text: 'Funds move only with a valid ML-DSA signature from the account that owns them.' },
-  { tag: 'Honest privacy', text: 'Accounts are pseudonymous inside a shared vault. Privacy grows with the number of people using it.' },
+  { tag: 'Honest privacy', text: 'Accounts are pseudonymous inside a shared pool. Privacy grows with the number of people using it.' },
   { tag: 'Open relaying', text: 'Anyone can relay an order. Relayers hold no custody and cannot change what you signed.' },
   { tag: 'Fees', text: 'The 1% swap fee splits 0.5 / 0.3 / 0.2. The relayer fee is signed into your order and capped at 1%.' },
-  { tag: 'Fail-closed', text: 'A chain goes live only after its vault is deployed and audited. Until then it is marked coming soon.' },
+  { tag: 'Fail-closed', text: 'A chain counts as live only where the pool’s code exists at its fixed address. The app checks that on-chain. The contracts are unaudited.' },
 ];
 
 const stats = [
@@ -244,53 +212,75 @@ const stats = [
 ];
 
 const faqs = [
-  { q: 'What is a shadow market?', a: 'A market where traders hold pseudonymous accounts inside a shared vault. Onchain, actions come from the vault and its relayers, not from your wallet. Privacy depends on how many people use the vault, and amounts and timing can still be correlated.' },
+  { q: 'What is a shadow market?', a: 'A market where traders hold pseudonymous accounts inside a shared pool. Onchain, actions come from the vault and its relayers, not from your wallet. Privacy depends on how many people use the vault, and amounts and timing can still be correlated.' },
   { q: 'What does ML-DSA protect?', a: 'Account authorization. Moving funds needs an ML-DSA (FIPS 204) signature. The chains, token contracts and Uniswap still use classical cryptography, so this does not make funds quantum-proof on its own.' },
   { q: 'Can anyone control the vault?', a: 'No. It has no owner, no proxy and no pause. The trade-off is that bugs cannot be patched in place, so upgrades are new vaults you opt into. Issuers with blacklists, such as USDC and USDT, can still freeze the vault’s balance of their token.' },
   { q: 'Who earns fees?', a: 'The 1% swap fee splits 0.5% to the creator, 0.3% to LPs and 0.2% to the treasury. Relayers earn a separate fee signed into your order, 0.1% by default and capped at 1%.' },
-  { q: 'Which chains, and can I trade today?', a: 'Built for Robinhood Chain, Ethereum, HyperEVM, Elysium, BNB Chain, Base and Polygon, with more coming soon. Each chain has its own vault and pairs stay on one chain. Nothing is live yet: the contracts are unaudited and a chain opens only after its vault is deployed and audited.' },
+  { q: 'Which chains, and can I trade today?', a: `Built for ${activeEvmChains.length} EVM chains, from Ethereum, Base and BNB Chain to Arbitrum, Optimism and Avalanche. Each chain has its own pool and pairs stay on one chain. Anyone can deploy the pool on a chain from their wallet by paying the one-time gas. Nothing is live yet: the contracts are unaudited and not on mainnet.` },
   { q: 'How do I become a relayer?', a: 'Open the relayer page, create a relayer wallet, send gas to it and tick the chains you want to serve. A chain switches on only when the wallet holds enough gas for several actions.' },
 ];
 
-function Navbar() {
+export function Navbar({ home = '' }: { home?: string }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
     <header className="nav" data-open={open}>
-      <a className="nav-brand" href="#top" onClick={close} aria-label="Nullpools home" data-testid="link-brand-home">
+      <a className="nav-brand" href={`${home || ''}${home ? '' : '#top'}` || '/'} onClick={close} aria-label="Nullpools home" data-testid="link-brand-home">
         <span className="nav-logo"><img src="/nullpools-logo.png" alt="" width="22" height="22" /></span>
         <span>Nullpools</span>
       </a>
       <nav className="nav-pill" aria-label="Main navigation">
         {navItems.map((item) => (
-          <a key={item.href} href={item.href} onClick={close} data-testid={`link-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}>{item.label}</a>
+          <a key={item.href} href={navHref(home, item.href)} onClick={close} data-testid={`link-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}>{item.label}</a>
         ))}
       </nav>
-      <a className="btn btn-outline nav-cta" href="/exchange" data-testid="link-nav-explore">Launch a market</a>
+      <a className="btn btn-outline nav-cta" href="/app" data-testid="link-nav-explore">Launch a market</a>
       <button className="nav-toggle" type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label="Toggle menu" onClick={() => setOpen(!open)} data-testid="button-menu-toggle">
         <span /><span />
       </button>
       <div className="nav-mobile" id="mobile-menu">
-        {navItems.map((item) => <a key={item.href} href={item.href} onClick={close}>{item.label}</a>)}
-        <a className="btn btn-primary" href="/exchange" onClick={close}>Launch a market</a>
+        {navItems.map((item) => <a key={item.href} href={navHref(home, item.href)} onClick={close}>{item.label}</a>)}
+        <a className="btn btn-primary" href="/app" onClick={close}>Launch a market</a>
       </div>
     </header>
   );
 }
 
-function HeroScene() {
+const CODE_BITS = ['0x', 'nonce', 'swap(', 'sig', 'ML-DSA-44', 'fee_bps', 'vault', 'owner', '0x0', 'relay', 'pool', 'mint', 'burn', 'tick', 'amountIn', 'amountOut', 'verify(', 'keccak', 'account', 'deposit', 'order', 'bytes32', 'uint256', 'true', 'false', '=>', '::', '[]', '{}', '();'];
+function codeLine(seed: number): string {
+  let x = seed * 9301 + 49297;
+  const rnd = () => { x = (x * 9301 + 49297) % 233280; return x / 233280; };
+  const n = 3 + Math.floor(rnd() * 4);
+  const parts: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const r = rnd();
+    parts.push(r < 0.42 ? CODE_BITS[Math.floor(rnd() * CODE_BITS.length)] : r < 0.8 ? `0x${Math.floor(rnd() * 0xffffffff).toString(16).padStart(8, '0')}` : String(Math.floor(rnd() * 9999)));
+  }
+  return parts.join(' ');
+}
+/** Soft, blurred columns of random code scrolling behind the hero. No frames, never in front of the headline. */
+function CodeField() {
+  const cols = useMemo(() => Array.from({ length: 7 }, (_, c) => {
+    const lines = Array.from({ length: 34 }, (_, i) => codeLine(c * 101 + i + 7));
+    return { lines, dur: 70 + c * 9, delay: -(c * 11) };
+  }), []);
+  return (
+    <div className="code-field">
+      {cols.map((col, c) => (
+        <div key={c} className="code-col" style={{ '--dur': `${col.dur}s`, animationDelay: `${col.delay}s` } as CSSProperties}>
+          <div>{[...col.lines, ...col.lines].map((l, i) => <p key={i}>{l}</p>)}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function HeroScene({ cards = true }: { cards?: boolean }) {
   return (
     <div className="hero-scene" aria-hidden="true">
       <div className="hero-streaks"><b /><b /><b /><i /><i /><i /></div>
       <div className="hero-dither" />
-      <div className="float-card float-card-a">
-        <span className="fc-avatar" /><span className="fc-line w60" /><span className="fc-line w40" />
-        <span className="fc-toggle"><b /><i /></span>
-        <span className="fc-block" /><span className="fc-line w80" /><span className="fc-line w50" />
-      </div>
-      <div className="float-card float-card-b"><span className="fc-avatar sm" /><span className="fc-lines"><i className="w60" /><i className="w90" /><i className="w70" /></span></div>
-      <div className="float-card float-card-c"><span className="fc-block" /><span className="fc-line w80" /><span className="fc-line w50" /></div>
-      <div className="float-card float-card-d"><span className="fc-toggle"><b /><i /></span></div>
+      {cards && <CodeField />}
     </div>
   );
 }
@@ -308,10 +298,98 @@ function FaqRain() {
   );
 }
 
+
+const shortChain = (n: string) => n.replace(/ (C-Chain|One|Pacific|Chain)$/, '');
+/** Split chains into 3 rows of near-equal printed width. */
+function splitRows<T extends { name: string }>(list: readonly T[]): T[][] {
+  const w = (c: T) => shortChain(c.name).length + 7;
+  const total = list.reduce((n, c) => n + w(c), 0);
+  const rows: T[][] = [[], [], []];
+  let acc = 0;
+  list.forEach((c) => {
+    const r = Math.min(2, Math.floor((acc + w(c) / 2) / (total / 3)));
+    rows[r].push(c);
+    acc += w(c);
+  });
+  return rows;
+}
+const chainRows = splitRows(activeEvmChains);
+
+export function Footer({ home = '' }: { home?: string }) {
+  return (
+    <footer className="footer-wrap">
+      <div className="footer-mark" aria-hidden="true" data-reveal>
+        <span data-text="Nullpools">Nullpools</span>
+      </div>
+      <div className="footer">
+        <div className="footer-main">
+          <a className="nav-brand" href={home || '#top'} aria-label="Nullpools home" data-testid="link-footer-home">
+            <span className="nav-logo"><img src="/nullpools-logo.png" alt="" width="22" height="22" /></span><span>Nullpools</span>
+          </a>
+          <nav className="footer-links" aria-label="Footer navigation">
+            {navItems.map((item) => <a key={item.href} href={navHref(home, item.href)}>{item.label}</a>)}
+            <a href={hookDocs} target="_blank" rel="noreferrer" data-testid="link-footer-hooks-docs">Uniswap v4 hooks</a>
+            <a href="/changelog">Changelog</a>
+          </nav>
+        </div>
+        <div className="footer-bottom">
+          <p>Shadow markets. Post-quantum accounts.</p>
+          <div className="footer-social" aria-label="Nullpools on the web">
+            <a href="https://x.com/nullpoolsdotcom" target="_blank" rel="noreferrer" aria-label="Nullpools on X" title="X" data-testid="link-footer-x">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg>
+            </a>
+            <a href="https://github.com/nullpoolscom" target="_blank" rel="noreferrer" aria-label="Nullpools on GitHub" title="GitHub" data-testid="link-footer-github">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+            </a>
+            <a href="https://dexscreener.com" target="_blank" rel="noreferrer" aria-label="Nullpools on DEX Screener" title="DEX Screener" data-testid="link-footer-dexscreener">
+              <img src="/dexscreener.png" alt="" width="20" height="20" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
 export default function LandingPage() {
   useScrollEffects();
   const [openFaq, setOpenFaq] = useState(0);
   const [unit, setUnit] = useState<FeeUnit>('percent');
+  const pairsRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const el = pairsRef.current;
+      if (!el) return;
+      const vh = window.innerHeight;
+      const rect = el.getBoundingClientRect();
+      const travel = Math.max(0, rect.height - vh);
+      const clamp = (v: number) => Math.min(1, Math.max(0, v));
+      // enter: starts when the section peeks in, finishes 40% into the pinned travel
+      const enter = clamp((vh - rect.top) / (vh + travel * 0.4));
+      // exit: blur away over the last 40% of the pinned travel
+      const exit = travel > 0 ? clamp((-rect.top - travel * 0.65) / (travel * 0.35)) : 0;
+      const out = clamp(window.scrollY / (vh * 0.9));
+      root.style.setProperty('--pairs-p', enter.toFixed(3));
+      root.style.setProperty('--pairs-x', exit.toFixed(3));
+      root.style.setProperty('--hero-out', out.toFixed(3));
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+      root.style.removeProperty('--pairs-p');
+      root.style.removeProperty('--pairs-x');
+      root.style.removeProperty('--hero-out');
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.add('theme-landing');
@@ -341,35 +419,44 @@ export default function LandingPage() {
       <section className="hero" aria-labelledby="hero-title">
         <HeroScene />
         <div className="hero-copy">
-          <Reveal delay={120}><h1 id="hero-title">The shadow market factory.</h1></Reveal>
+          <Reveal delay={120}><h1 id="hero-title">Post-quantum shadow pools <span className="hero-line2">for every EVM chain.</span></h1></Reveal>
           <Reveal delay={240}>
-            <p>Launch a shadow market for any token. Accounts are authorized with post-quantum ML-DSA signatures, and funds sit in a shared vault with no owner and no upgrade key.</p>
+            <p>Nullpools lets anyone launch a shadow swap pool on any EVM chain, with no permission needed. You trade from a post-quantum <span className="nowrap">ML-DSA</span> (FIPS 204) account that is separate from your wallet.</p>
           </Reveal>
           <Reveal delay={360} className="hero-actions">
-            <a className="btn btn-glow" href="/exchange" data-testid="link-hero-markets">Launch a market <Arrow /></a>
-            <a className="btn btn-ghost" href="/relayer" data-testid="link-hero-relayer">Become a relayer</a>
+            <a className="btn btn-glow" href="/app" data-testid="link-hero-markets">Launch a market <Arrow /></a>
+            <a className="btn btn-ghost" href="/become-relayer" data-testid="link-hero-relayer">Become a relayer</a>
           </Reveal>
         </div>
       </section>
 
-      <section className="logos" aria-labelledby="pairs-title">
-        <Reveal className="logos-head">
-          <p id="pairs-title">Any token pair, open to create.</p>
-          <p className="muted">Each chain has its own vault and pairs stay on one chain. More chains coming soon.</p>
-          <ul className="chain-logos" aria-label="Supported chains">
-            {activeEvmChains.map((c) => (
-              <li key={c.id}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>
-            ))}
-            <li className="soon">More coming soon</li>
+      <section className="pairs" ref={pairsRef} aria-labelledby="pairs-title">
+        <div className="pairs-inner">
+          <div className="pairs-fade">
+          <div className="pairs-head">
+            <p id="pairs-title">Any EVM chain, any token pair</p>
+            <p className="muted">Create a shadow pool and trade from your post-quantum account.</p>
+            <div className="chain-rows" aria-label="Supported chains">
+              {chainRows.map((row, r) => (
+                <div key={r} className={`chain-row${r === 1 ? ' rev' : ''}`}>
+                  <ul className="chain-track">
+                    {[0, 1].map((copy) => row.map((c) => (
+                      <li key={`${copy}-${c.id}`} aria-hidden={copy === 1 ? true : undefined}><img src={c.logo} alt="" width={20} height={20} />{shortChain(c.name)}</li>
+                    )))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+          <ul className="pair-grid" aria-label="Example token pairs">
+            {featuredPairs.map((pair, i) => <PairCard key={pair.join('/')} pair={pair} index={i} />)}
           </ul>
-        </Reveal>
-        <div className="ticker-stack">
-          {tickerRows.map((row) => <TickerRow key={row.direction} {...row} />)}
+          </div>
         </div>
       </section>
 
       <section className="section" id="features" aria-labelledby="features-title">
-        <SectionHead title={<span id="features-title">Built for creators, private by design.</span>} />
+        <SectionHead title={<span id="features-title">Permissionless, ownerless and secured by post-quantum keys.</span>} />
         <div className="grid-2">
           {featureCards.map((card, index) => (
             <Reveal key={card.title} delay={(index % 2) * 120} className={`card feature-card tone-${card.tone}`}>
@@ -448,7 +535,7 @@ export default function LandingPage() {
           Relayers submit signed orders onchain and keep the fee the user signed. Fund a wallet with gas, pick your chains, and start serving. No permission needed.
         </SectionHead>
         <Reveal className="hero-actions relayers-actions">
-          <a className="btn btn-glow" href="/relayer" data-testid="link-relayers-become">Become a relayer <Arrow /></a>
+          <a className="btn btn-glow" href="/become-relayer" data-testid="link-relayers-become">Become a relayer <Arrow /></a>
         </Reveal>
       </section>
 
@@ -473,7 +560,7 @@ export default function LandingPage() {
                 <div className="plan-price"><span key={unit}>{unit === 'percent' ? `${fee.pct.toFixed(1)}%` : `$${Math.round(fee.pct * 100)}`}</span><small>{unit === 'percent' ? 'of gross output' : 'per $10,000 swapped'}</small></div>
                 <p className="plan-label">What’s included:</p>
                 <ul>{fee.items.map((item) => <li key={item}><Check aria-hidden="true" />{item}</li>)}</ul>
-                <a className={`btn plan-btn ${fee.featured ? 'btn-glow' : 'btn-outline'}`} href="/exchange">Launch a market <Arrow /></a>
+                <a className={`btn plan-btn ${fee.featured ? 'btn-glow' : 'btn-outline'}`} href="/app">Launch a market <Arrow /></a>
               </div>
             </Reveal>
           ))}
@@ -527,33 +614,13 @@ export default function LandingPage() {
           <h2 id="cta-title">Launch your token’s shadow market.</h2>
           <p>Permissionless markets, post-quantum account authorization, and a vault with no owner. Chains open one by one after audit.</p>
           <div className="hero-actions">
-            <a className="btn btn-glow" href="/exchange" data-testid="link-cta-create">Launch a market <Arrow /></a>
-            <a className="btn btn-ghost" href="/relayer" data-testid="link-cta-relayer">Become a relayer</a>
+            <a className="btn btn-glow" href="/app" data-testid="link-cta-create">Launch a market <Arrow /></a>
+            <a className="btn btn-ghost" href="/app#network" data-testid="link-cta-relayer">Become a relayer</a>
           </div>
         </Reveal>
       </section>
 
-      <footer className="footer-wrap">
-        <div className="footer-mark" aria-hidden="true" data-reveal>
-          <span data-text="Nullpools">Nullpools</span>
-        </div>
-        <div className="footer">
-          <div className="footer-main">
-            <a className="nav-brand" href="#top" aria-label="Nullpools home" data-testid="link-footer-home">
-              <span className="nav-logo"><img src="/nullpools-logo.png" alt="" width="22" height="22" /></span><span>Nullpools</span>
-            </a>
-            <nav className="footer-links" aria-label="Footer navigation">
-              {navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
-              <a href={hookDocs} target="_blank" rel="noreferrer" data-testid="link-footer-hooks-docs">Uniswap v4 hooks</a>
-              <a href="/changelog">Changelog</a>
-            </nav>
-          </div>
-          <div className="footer-bottom">
-            <p>Shadow markets. Post-quantum accounts.</p>
-            <span>Create → Deposit → Sign → Relay → Settle</span>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }

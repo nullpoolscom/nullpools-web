@@ -1,6 +1,6 @@
 import { getAddress, type Address, type Hex, type PublicClient, type WalletClient } from 'viem';
 import { erc20Abi, NATIVE_TOKEN, vaultAbi } from './abi';
-import type { SignedSwap, SignedWithdraw } from './trade';
+import { VAULT_FUNCTION, type SignedOrder } from './trade';
 
 export interface VaultState {
   balances: Record<string, bigint>;
@@ -76,14 +76,14 @@ export async function depositToVault(
 export async function selfRelay(
   pub: PublicClient,
   wallet: WalletClient,
-  p: { vault: Address; owner: Address; keyBlob: Hex; keyRegistered: boolean; signed: SignedWithdraw | SignedSwap },
+  p: { vault: Address; owner: Address; keyBlob: Hex; keyRegistered: boolean; signed: SignedOrder },
 ): Promise<Hex> {
   const blob = p.keyRegistered ? ('0x' as Hex) : p.keyBlob;
   const base = { address: p.vault, abi: vaultAbi, account: p.owner, chain: wallet.chain ?? null } as const;
   const request =
-    p.signed.kind === 'withdraw'
-      ? ({ ...base, functionName: 'withdraw', args: [p.signed.order, blob, p.signed.signature] } as const)
-      : ({ ...base, functionName: 'swap', args: [p.signed.order, p.signed.route.target, p.signed.route.data, blob, p.signed.signature] } as const);
+    p.signed.kind === 'swap'
+      ? ({ ...base, functionName: 'swap', args: [p.signed.order, p.signed.route.target, p.signed.route.data, blob, p.signed.signature] } as const)
+      : ({ ...base, functionName: VAULT_FUNCTION[p.signed.kind], args: [p.signed.order, blob, p.signed.signature] } as const);
   // Simulate first so a doomed transaction never reaches the wallet.
   const gas = await pub.estimateContractGas(request as never);
   const hash = await wallet.writeContract({ ...request, gas: (gas * 12n) / 10n } as never);

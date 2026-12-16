@@ -1,11 +1,15 @@
-import { lazy, Suspense } from 'react';
-import { Route, Switch } from 'wouter';
+import { lazy, Suspense, useCallback, useState } from 'react';
+import { Redirect, Route, Switch } from 'wouter';
 
 import LandingPage from './pages/LandingPage';
+import ShadowGate, { shouldShowGate } from './pages/ShadowGate';
 import './pages/notfound.css';
 
-const ExchangeRoute = lazy(() => import('./pages/ExchangeRoute'));
-const RelayerPage = lazy(() => import('./pages/RelayerPage'));
+const AppRoute = lazy(() => import('./pages/AppRoute'));
+const BecomeRelayerPage = lazy(() => import('./pages/BecomeRelayerPage'));
+const ArchitecturePage = lazy(() => import('./pages/ArchitecturePage'));
+const ProtocolFlowPage = lazy(() => import('./pages/ProtocolFlowPage'));
+const FeesPage = lazy(() => import('./pages/FeesPage'));
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'));
 
 function NotFound() {
@@ -20,24 +24,52 @@ function NotFound() {
   );
 }
 
+function AppEntry() {
+  const [gate, setGate] = useState(shouldShowGate);
+  const done = useCallback(() => setGate(false), []);
+  return (
+    <>
+      <Suspense fallback={<main className="route-loading" />}>
+        <AppRoute />
+      </Suspense>
+      {gate && <ShadowGate onDone={done} />}
+    </>
+  );
+}
+
 function App() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
-      <Route path="/relayer">
-        <Suspense fallback={<main className="route-loading">Loading relayer…</main>}>
-          <RelayerPage />
-        </Suspense>
-      </Route>
+      <Route path="/relayer"><Redirect to="/app#network" replace /></Route>
+      <Route path="/exchange"><Redirect to="/app" replace /></Route>
       <Route path="/changelog">
         <Suspense fallback={<main className="route-loading">Loading changelog…</main>}>
           <ChangelogPage />
         </Suspense>
       </Route>
-      <Route path="/exchange">
-        <Suspense fallback={<main className="route-loading">Loading exchange…</main>}>
-          <ExchangeRoute />
+      <Route path="/architecture">
+        <Suspense fallback={<main className="route-loading" />}>
+          <ArchitecturePage />
         </Suspense>
+      </Route>
+      <Route path="/protocol-flow">
+        <Suspense fallback={<main className="route-loading" />}>
+          <ProtocolFlowPage />
+        </Suspense>
+      </Route>
+      <Route path="/fees">
+        <Suspense fallback={<main className="route-loading" />}>
+          <FeesPage />
+        </Suspense>
+      </Route>
+      <Route path="/become-relayer">
+        <Suspense fallback={<main className="route-loading" />}>
+          <BecomeRelayerPage />
+        </Suspense>
+      </Route>
+      <Route path="/app">
+        <AppEntry />
       </Route>
       <Route component={NotFound} />
     </Switch>

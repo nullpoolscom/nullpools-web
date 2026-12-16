@@ -1,4 +1,4 @@
-import type { EvmChainInfo } from './evmChains';
+import { starknetLedger, type EvmChainInfo } from './evmChains';
 
 export const RELAYER_API_URL = 'https://api.nullpools.com';
 const VAULT_PLACEHOLDER = '<vault address, published at launch>';
@@ -13,6 +13,9 @@ export function buildRelayerEnv(chains: readonly EvmChainInfo[], apiUrl = RELAYE
     `VAULT_ADDRESS=${vault}`,
     `API_URL=${apiUrl}`,
     'POLL_SECONDS=5',
+    '# Optional: also read orders posted to the Starknet ledger (public RPC, no wallet needed)',
+    `LEDGER_ADDRESS=${starknetLedger.address ?? '<ledger address, once deployed>'}`,
+    'STARKNET_RPC_URL=https://starknet-rpc.publicnode.com',
   ].join('\n');
 }
 
