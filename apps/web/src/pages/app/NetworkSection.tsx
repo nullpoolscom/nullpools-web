@@ -5,7 +5,7 @@ import { activeEvmChains, starknetLedger } from '../../lib/evmChains';
 import { RELAYER_RUN_COMMANDS, buildRelayerEnv } from '../../lib/relayerConfig';
 import { activeSelection, gasStatus, requiredGasBalance, type GasStatus } from '../../lib/relayerGas';
 import { loadRelayerAddress, loadSelectedChains, purgeLegacyKey, saveRelayerAddress, saveSelectedChains } from '../../lib/relayerStore';
-import { createPublicClient, http } from 'viem';
+import { publicClientFor } from './data';
 import type { EvmChainInfo } from '../../lib/evmChains';
 import { ChainLogo, PageTitle, Spinner, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, subCard } from './kit';
 
@@ -13,9 +13,9 @@ interface Reading { balance: bigint | null; required: bigint | null; error: stri
 const empty: Reading = { balance: null, required: null, error: null, loading: false };
 
 async function readChain(chain: EvmChainInfo, address: Address): Promise<Reading> {
-  if (!chain.rpcUrl) return { ...empty, error: 'No public RPC configured yet' };
+  const client = publicClientFor(chain);
+  if (!client) return { ...empty, error: 'No public RPC configured yet' };
   try {
-    const client = createPublicClient({ transport: http(chain.rpcUrl, { timeout: 12_000 }) });
     const [balance, gasPrice] = await Promise.all([client.getBalance({ address }), client.getGasPrice()]);
     return { balance, required: requiredGasBalance(gasPrice, chain.l2), error: null, loading: false };
   } catch {
