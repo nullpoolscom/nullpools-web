@@ -27,6 +27,17 @@ interface ChainReading {
 
 const emptyReading: ChainReading = { balance: null, required: null, error: null, loading: false };
 
+function chainHue(id: string): number {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return h;
+}
+
+function fillPercent(balance: bigint | null, required: bigint | null): number {
+  if (balance === null || required === null || required === 0n) return 0;
+  return Math.min(100, Number((balance * 10_000n) / required) / 100);
+}
+
 function shortAmount(wei: bigint): string {
   const value = Number(formatEther(wei));
   if (value === 0) return '0';
@@ -125,154 +136,209 @@ export default function RelayerPage() {
     }
   }
 
+  const funded = activeEvmChains.filter((c) => statuses[c.id] === 'ok').length;
+
   return (
     <main className="relayer">
-      <header className="relayer-top">
-        <Link href="/" className="relayer-brand">
-          <img src="/nullpools-logo.png" alt="" width={28} height={28} />
+      <header className="rl-nav">
+        <Link href="/" className="rl-brand">
+          <img src="/nullpools-logo.png" alt="" width={26} height={26} />
           <span>Nullpools</span>
         </Link>
-        <Link href="/exchange" className="relayer-link">
-          Exchange
-        </Link>
+        <nav aria-label="Primary">
+          <Link href="/">Home</Link>
+          <Link href="/exchange">Exchange</Link>
+          <span className="rl-nav-current">Relayer</span>
+        </nav>
       </header>
 
-      <section className="relayer-hero">
-        <h1>Become a relayer</h1>
-        <p>
-          Submit signed orders for anyone and earn the relayer fee on every action you execute.
-          Pick the chains you want to serve. You need gas on each one.
-        </p>
-      </section>
-
-      <section className="relayer-card" aria-labelledby="wallet-title">
-        <h2 id="wallet-title">Relayer wallet</h2>
-        {!address ? (
-          <>
-            <p className="relayer-note">
-              Create a dedicated hot wallet in this browser. The key never leaves your device.
-              Keep only gas money in it.
+      <div className="rl-shell">
+        <section className="rl-hero">
+          <div>
+            <span className="rl-badge">Relayer network</span>
+            <h1>Run a relayer. Earn on every action.</h1>
+            <p>
+              Anyone with gas can submit signed orders to the vault and keep the relayer fee the
+              user signed. No stake, no approval, no custody of user funds.
             </p>
-            <button type="button" className="relayer-btn primary" onClick={onCreate}>
-              Create relayer wallet
-            </button>
-          </>
-        ) : (
-          <>
-            <div className="relayer-address">
-              <code>{address}</code>
-              <button type="button" className="relayer-btn" onClick={copyAddress}>
-                {copied ? 'Copied' : 'Copy'}
-              </button>
+          </div>
+          <div className="rl-notice">
+            <span className="rl-dot" aria-hidden="true" />
+            <div>
+              <strong>Relaying is not live yet</strong>
+              <span>The vault is not deployed and the order feed is not running. Your setup is saved for launch.</span>
             </div>
-            <p className="relayer-note">
-              Send native gas to this address on every chain you want to serve. Fees you earn are
-              paid straight to it in the same transaction.
-            </p>
-            <div className="relayer-row">
-              <button type="button" className="relayer-btn" onClick={() => setShowKey((v) => !v)}>
-                {showKey ? 'Hide private key' : 'Back up private key'}
-              </button>
-              <button type="button" className="relayer-btn danger" onClick={onDelete}>
-                Delete from this browser
-              </button>
-            </div>
-            {showKey && key ? (
-              <div className="relayer-key" role="alert">
-                <code>{key}</code>
-                <p>
-                  Anyone with this key controls the wallet. Never share it. This browser storage can
-                  be cleared at any time, so back it up.
-                </p>
-              </div>
-            ) : null}
-          </>
-        )}
-      </section>
+          </div>
+        </section>
 
-      <section className="relayer-card" aria-labelledby="chains-title">
-        <div className="relayer-card-head">
-          <h2 id="chains-title">Chains</h2>
-          <button type="button" className="relayer-btn" onClick={() => void refresh()} disabled={!address}>
-            Refresh balances
-          </button>
-        </div>
-        <p className="relayer-note">
-          A chain can only be switched on when the relayer wallet holds enough gas for at least
-          five actions. The amount follows the live gas price.
-        </p>
+        <section className="rl-stats" aria-label="Summary">
+          <div className="rl-stat">
+            <span>Chains serving</span>
+            <strong>{servedChains.length}<small> / {activeEvmChains.length}</small></strong>
+          </div>
+          <div className="rl-stat">
+            <span>Funded chains</span>
+            <strong>{address ? funded : '–'}<small> ready</small></strong>
+          </div>
+          <div className="rl-stat">
+            <span>Reward per action</span>
+            <strong>0.1%<small> default</small></strong>
+          </div>
+          <div className="rl-stat">
+            <span>Fee cap</span>
+            <strong>1%<small> of the order</small></strong>
+          </div>
+        </section>
 
-        <ul className="relayer-chains">
-          {activeEvmChains.map((chain) => {
-            const r = readings[chain.id] ?? emptyReading;
-            const status = statuses[chain.id];
-            const isOn = selected.includes(chain.id);
-            const canToggle = Boolean(address) && (status === 'ok' || isOn);
-            const missing =
-              r.balance !== null && r.required !== null && r.balance < r.required
-                ? r.required - r.balance
-                : null;
-            return (
-              <li key={chain.id} className={`relayer-chain ${status}`}>
-                <label className="relayer-check">
-                  <input
-                    type="checkbox"
-                    checked={isOn}
-                    disabled={!canToggle}
-                    onChange={() => toggle(chain.id)}
-                  />
-                  <span className="relayer-chain-name">{chain.name}</span>
-                </label>
-                <div className="relayer-chain-data">
-                  {!address ? (
-                    <span className="relayer-muted">Create a wallet first</span>
-                  ) : r.loading ? (
-                    <span className="relayer-muted">Checking…</span>
-                  ) : r.error ? (
-                    <span className="relayer-warn">{r.error}</span>
-                  ) : (
-                    <>
-                      <span>
-                        {shortAmount(r.balance ?? 0n)} {chain.nativeSymbol}
-                      </span>
-                      <span className="relayer-muted">
-                        needs {shortAmount(r.required ?? 0n)} {chain.nativeSymbol}
-                      </span>
-                    </>
-                  )}
-                </div>
-                <div className="relayer-chain-state">
-                  {status === 'ok' ? (
-                    <span className={`relayer-pill ${isOn ? 'on' : 'ready'}`}>
-                      {isOn ? 'Serving' : 'Ready'}
-                    </span>
-                  ) : status === 'low' && missing !== null ? (
-                    <span className="relayer-pill low">
-                      {isOn ? 'Paused, ' : ''}add {shortAmount(missing)} {chain.nativeSymbol}
-                    </span>
+        <div className="rl-grid">
+          <aside className="rl-side">
+            <section className="rl-card" aria-labelledby="wallet-title">
+              <h2 id="wallet-title">Relayer wallet</h2>
+              {!address ? (
+                <>
+                  <p className="rl-note">
+                    A dedicated hot wallet created in this browser. The key never leaves your
+                    device. Keep only gas money in it.
+                  </p>
+                  <button type="button" className="rl-btn primary block" onClick={onCreate}>
+                    Create relayer wallet
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="rl-address">
+                    <code>{address}</code>
+                    <button type="button" className="rl-btn" onClick={copyAddress}>
+                      {copied ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <p className="rl-note">
+                    Send native gas to this address on each chain you want to serve. Earned fees
+                    are paid to it in the same transaction.
+                  </p>
+                  <div className="rl-actions">
+                    <button type="button" className="rl-btn" onClick={() => setShowKey((v) => !v)}>
+                      {showKey ? 'Hide key' : 'Back up key'}
+                    </button>
+                    <button type="button" className="rl-btn danger" onClick={onDelete}>
+                      Delete
+                    </button>
+                  </div>
+                  {showKey && key ? (
+                    <div className="rl-key" role="alert">
+                      <code>{key}</code>
+                      <p>Anyone with this key controls the wallet. Browser storage can be cleared at any time, so back it up.</p>
+                    </div>
                   ) : null}
-                </div>
-              </li>
-            );
-          })}
-          <li className="relayer-chain soon">
-            <span className="relayer-chain-name">More chains</span>
-            <span className="relayer-pill soon">Coming soon</span>
-          </li>
-        </ul>
-      </section>
+                </>
+              )}
+            </section>
 
-      <section className="relayer-card" aria-labelledby="status-title">
-        <h2 id="status-title">Status</h2>
-        <p className="relayer-stat">
-          <strong>{servedChains.length}</strong> chain{servedChains.length === 1 ? '' : 's'} selected and funded
-        </p>
-        <p className="relayer-note">
-          Relaying is not live yet. The vault is not deployed on any chain and the order feed is
-          not running. Your wallet and chain choices are saved here and will be used when relaying
-          starts.
-        </p>
-      </section>
+            <section className="rl-card" aria-labelledby="how-title">
+              <h2 id="how-title">How relaying works</h2>
+              <ol className="rl-steps">
+                <li>
+                  <span>1</span>
+                  <div>
+                    <b>Pick chains</b>
+                    <p>Switch on chains where the wallet holds enough gas for at least five actions.</p>
+                  </div>
+                </li>
+                <li>
+                  <span>2</span>
+                  <div>
+                    <b>Pick up signed orders</b>
+                    <p>Orders carry an ML-DSA signature and a fee the user already approved.</p>
+                  </div>
+                </li>
+                <li>
+                  <span>3</span>
+                  <div>
+                    <b>Simulate, submit, earn</b>
+                    <p>The relayer only sends orders that pay more than their gas, and keeps the fee.</p>
+                  </div>
+                </li>
+              </ol>
+            </section>
+          </aside>
+
+          <section className="rl-main" aria-labelledby="chains-title">
+            <div className="rl-main-head">
+              <div>
+                <h2 id="chains-title">Chains</h2>
+                <p className="rl-note">Gas requirement follows the live gas price.</p>
+              </div>
+              <button type="button" className="rl-btn" onClick={() => void refresh()} disabled={!address}>
+                Refresh balances
+              </button>
+            </div>
+
+            <ul className="rl-chains">
+              {activeEvmChains.map((chain) => {
+                const r = readings[chain.id] ?? emptyReading;
+                const status = statuses[chain.id];
+                const isOn = selected.includes(chain.id);
+                const canToggle = Boolean(address) && (status === 'ok' || isOn);
+                const missing =
+                  r.balance !== null && r.required !== null && r.balance < r.required
+                    ? r.required - r.balance
+                    : null;
+                const pct = fillPercent(r.balance, r.required);
+                return (
+                  <li key={chain.id} className={`rl-chain ${status} ${isOn ? 'on' : ''}`}>
+                    <div className="rl-chain-top">
+                      <span className="rl-avatar" style={{ ['--hue' as string]: chainHue(chain.id) }} aria-hidden="true">
+                        {chain.name.slice(0, 1)}
+                      </span>
+                      <div className="rl-chain-title">
+                        <b>{chain.name}</b>
+                        <span>{chain.nativeSymbol} gas</span>
+                      </div>
+                      <label className="rl-switch" aria-label={`Serve ${chain.name}`}>
+                        <input type="checkbox" checked={isOn} disabled={!canToggle} onChange={() => toggle(chain.id)} />
+                        <span />
+                      </label>
+                    </div>
+
+                    {!address ? (
+                      <p className="rl-chain-msg">Create a wallet to see balances.</p>
+                    ) : r.loading ? (
+                      <p className="rl-chain-msg">Checking balance…</p>
+                    ) : r.error ? (
+                      <p className="rl-chain-msg warn">{r.error}</p>
+                    ) : (
+                      <>
+                        <div className="rl-balance">
+                          <strong>{shortAmount(r.balance ?? 0n)}</strong>
+                          <span>of {shortAmount(r.required ?? 0n)} {chain.nativeSymbol} needed</span>
+                        </div>
+                        <div className="rl-meter" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+                          <i style={{ width: `${pct}%` }} />
+                        </div>
+                      </>
+                    )}
+
+                    <div className="rl-chain-foot">
+                      {status === 'ok' ? (
+                        <span className={`rl-pill ${isOn ? 'on' : 'ready'}`}>{isOn ? 'Serving' : 'Ready to serve'}</span>
+                      ) : status === 'low' && missing !== null ? (
+                        <span className="rl-pill low">{isOn ? 'Paused · ' : ''}add {shortAmount(missing)} {chain.nativeSymbol}</span>
+                      ) : (
+                        <span className="rl-pill idle">Not funded</span>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+              <li className="rl-chain soon">
+                <span className="rl-avatar plus" aria-hidden="true">+</span>
+                <b>More chains</b>
+                <span className="rl-pill idle">Coming soon</span>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
     </main>
   );
 }
