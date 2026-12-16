@@ -1,4 +1,5 @@
 import { AppKitProvider, useAppKit, useAppKitAccount, useAppKitNetwork, useAppKitProvider } from '@reown/appkit/react';
+import { EthersAdapter } from '@reown/appkit-adapter-ethers';
 import { useMemo } from 'react';
 import type { Address, EIP1193Provider } from 'viem';
 import { activeEvmChains, appKitNetworkFor } from '../lib/evmChains';
@@ -6,6 +7,8 @@ import AppShell from './app/AppShell';
 import type { WalletLink } from './app/data';
 
 const projectId = import.meta.env.VITE_REOWN_PROJECT_ID as string | undefined;
+// The ethers adapter is what makes browser-extension and in-app-browser wallets (EIP-6963) show up and connect directly.
+const adapters = [new EthersAdapter()];
 const networks = activeEvmChains.map(appKitNetworkFor);
 
 function ConnectedApp() {
@@ -36,6 +39,7 @@ export default function AppRoute() {
   return (
     <AppKitProvider
       projectId={projectId}
+      adapters={adapters}
       networks={networks as never}
       defaultNetwork={networks[0] as never}
       metadata={{ name: 'Nullpools', description: 'Shadow markets with post-quantum accounts', url: window.location.origin, icons: [] }}
