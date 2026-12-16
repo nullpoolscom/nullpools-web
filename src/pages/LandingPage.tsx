@@ -246,16 +246,41 @@ export function Navbar({ home = '' }: { home?: string }) {
   );
 }
 
+const CODE_BITS = ['0x', 'nonce', 'swap(', 'sig', 'ML-DSA-44', 'fee_bps', 'vault', 'owner', '0x0', 'relay', 'pool', 'mint', 'burn', 'tick', 'amountIn', 'amountOut', 'verify(', 'keccak', 'account', 'deposit', 'order', 'bytes32', 'uint256', 'true', 'false', '=>', '::', '[]', '{}', '();'];
+function codeLine(seed: number): string {
+  let x = seed * 9301 + 49297;
+  const rnd = () => { x = (x * 9301 + 49297) % 233280; return x / 233280; };
+  const n = 3 + Math.floor(rnd() * 4);
+  const parts: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const r = rnd();
+    parts.push(r < 0.42 ? CODE_BITS[Math.floor(rnd() * CODE_BITS.length)] : r < 0.8 ? `0x${Math.floor(rnd() * 0xffffffff).toString(16).padStart(8, '0')}` : String(Math.floor(rnd() * 9999)));
+  }
+  return parts.join(' ');
+}
+/** Soft, blurred field of random code behind the hero. No frames, never in front of the headline. */
+function CodeField() {
+  const cols = useMemo(() => Array.from({ length: 7 }, (_, c) => {
+    const lines = Array.from({ length: 34 }, (_, i) => codeLine(c * 101 + i + 7));
+    return { lines, dur: 70 + c * 9, delay: -(c * 11) };
+  }), []);
+  return (
+    <div className="code-field">
+      {cols.map((col, c) => (
+        <div key={c} className="code-col" style={{ '--dur': `${col.dur}s`, animationDelay: `${col.delay}s` } as CSSProperties}>
+          <div>{[...col.lines, ...col.lines].map((l, i) => <p key={i}>{l}</p>)}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function HeroScene({ cards = true }: { cards?: boolean }) {
   return (
     <div className="hero-scene" aria-hidden="true">
       <div className="hero-streaks"><b /><b /><b /><i /><i /><i /></div>
       <div className="hero-dither" />
-      {cards && <>
-      <div className="float-card float-card-a"><b>order.swap</b><span><i>nonce</i>41</span><span><i>fee_bps</i>10</span><span><i>sig</i>ML-DSA-44</span><span><i></i>2420 B</span></div>
-      <div className="float-card float-card-c"><b>vault</b><span><i>owner</i>0x0</span><span><i>upgradeable</i>false</span><span><i>max_fee_bps</i>100</span></div>
-      <div className="float-card float-card-d"><span><i>signer</i><em>▮▮▮▮▮▮ ▮▮▮</em></span></div>
-      </>}
+      {cards && <CodeField />}
     </div>
   );
 }
