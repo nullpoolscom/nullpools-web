@@ -166,7 +166,7 @@ export function Options({ fee, setFee, via, setVia, ledger }: { fee: bigint; set
       <div><span className={fieldLabel}>Deliver through</span>
         <div className={`grid gap-2 ${deliveries.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>{deliveries.map((d) => <button key={d} type="button" onClick={() => setVia(d)} aria-pressed={via === d} className={`rounded-xl border px-3 py-2.5 text-[12px] font-semibold transition ${via === d ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03] hover:bg-white/[.06]'}`}>{DELIVERY_LABEL[d]}</button>)}</div>
         {via !== 'feed' && <p className={`${warnBox} mt-2`}>{via === 'ledger' ? 'Your Starknet wallet posts this order, so that wallet becomes visibly linked to your account.' : 'Your EVM wallet sends this transaction, so that wallet becomes visibly linked to your account.'} Use the relayer feed to keep them apart.</p>}
-        <p className="mt-2 text-[10px] leading-5 text-[#8b8499]">{via === 'feed' ? 'No wallet or gas. A relayer picks it up.' : via === 'ledger' ? 'Posted on Starknet with a Starknet wallet. Relayers read it from there.' : 'You send it yourself from an EVM wallet and pay the gas.'}</p>
+        <p className="mt-2 text-[10px] leading-5 text-[#8b8499]">{via === 'feed' ? (ledger ? 'No wallet or gas. Nullpools posts it to the public Starknet ledger from its own wallet, and a relayer picks it up. Your wallet never appears.' : 'No wallet or gas. A relayer picks it up.') : via === 'ledger' ? 'Posted on Starknet with your own Starknet wallet, so it does not depend on Nullpools. Relayers read it from there.' : 'You send it yourself from an EVM wallet and pay the gas.'}</p>
       </div>
     </div>
   );

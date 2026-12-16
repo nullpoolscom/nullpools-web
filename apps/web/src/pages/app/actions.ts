@@ -21,7 +21,7 @@ export const FEE_CHOICES = [
   { bps: 100n, label: '1%', hint: 'Maximum' },
 ] as const;
 
-export const DELIVERY_LABEL: Record<Delivery, string> = { feed: 'Relayer feed', ledger: 'Starknet ledger', self: 'Execute myself' };
+export const DELIVERY_LABEL: Record<Delivery, string> = { feed: 'Relayer feed', ledger: 'My Starknet wallet', self: 'Execute myself' };
 
 /** Runs one async action and keeps its busy, error, step and done state. */
 export function useAction() {
