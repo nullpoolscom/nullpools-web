@@ -317,13 +317,13 @@
 /* footer */
 .footer-wrap { position: relative; margin-top: 40px; overflow: hidden; }
 .footer-mark { position: relative; display: grid; place-items: center; padding: 40px 0 0; height: clamp(140px, 24vw, 340px); overflow: hidden; mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
-.footer-mark::before { content: ''; position: absolute; left: 50%; top: 45%; width: 70%; height: 60%; transform: translate(-50%, -50%); background: radial-gradient(ellipse at 30% 50%, rgba(39, 116, 63, .5), transparent 62%), radial-gradient(ellipse at 72% 50%, rgba(255, 129, 44, .4), transparent 62%); filter: blur(40px); opacity: 0; transition: opacity 2s ease; }
+.footer-mark::before { content: ''; position: absolute; left: 50%; top: 45%; width: 70%; height: 60%; transform: translate(-50%, -50%); background: radial-gradient(ellipse at 50% 55%, rgba(31, 106, 59, .55), transparent 68%), radial-gradient(ellipse at 50% 100%, rgba(255, 129, 44, .22), transparent 60%); filter: blur(40px); opacity: 0; transition: opacity 2s ease; }
 .footer-mark.is-visible::before { opacity: 1; }
-.footer-mark span { position: relative; display: inline-block; font: 600 clamp(80px, 21vw, 300px)/.9 'Inter', sans-serif; letter-spacing: -.06em; color: transparent; background: linear-gradient(115deg, #f0f2ec 0%, #8fe3a0 16%, #3fae5f 34%, #2f8f4d 46%, #ff812c 64%, #ffb27a 84%, #f0f2ec 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 36px rgba(110, 200, 130, .3)); user-select: none; }
+.footer-mark span { position: relative; display: inline-block; font: 600 clamp(80px, 21vw, 300px)/.9 'Inter', sans-serif; letter-spacing: -.06em; color: transparent; background: linear-gradient(180deg, #ffb27a 0%, #ff812c 9%, #c9641f 15%, #2f8a4c 24%, #1f6a3b 50%, #134628 75%, #0b2a18 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 -6px 22px rgba(255, 129, 44, .35)) drop-shadow(0 0 40px rgba(31, 106, 59, .45)); user-select: none; }
 .footer-mark span::after { content: attr(data-text); position: absolute; inset: 0; color: transparent; background-image: radial-gradient(circle, #050806 0 36%, transparent 42%); background-size: 5px 5px; -webkit-background-clip: text; background-clip: text; opacity: .85; }
-.footer-mark span::before { content: attr(data-text); position: absolute; inset: 0; z-index: 2; color: #ffb27a; mix-blend-mode: screen; opacity: 0; clip-path: inset(40% 0 45% 0); pointer-events: none; }
-.js-motion .footer-mark span { opacity: 0; filter: blur(24px) drop-shadow(0 0 36px rgba(110, 200, 130, .3)); transform: scaleX(1.08); }
-.js-motion .footer-mark.is-visible span { opacity: 1; filter: drop-shadow(0 0 36px rgba(110, 200, 130, .3)); transform: none; transition: opacity 1.4s ease, filter 1.8s ease, transform 1.8s cubic-bezier(.2,.7,.2,1); }
+.footer-mark span::before { content: attr(data-text); position: absolute; inset: 0; z-index: 2; color: #ff812c; mix-blend-mode: screen; opacity: 0; clip-path: inset(40% 0 45% 0); pointer-events: none; }
+.js-motion .footer-mark span { opacity: 0; filter: blur(24px) drop-shadow(0 -6px 22px rgba(255, 129, 44, .35)) drop-shadow(0 0 40px rgba(31, 106, 59, .45)); transform: scaleX(1.08); }
+.js-motion .footer-mark.is-visible span { opacity: 1; filter: drop-shadow(0 -6px 22px rgba(255, 129, 44, .35)) drop-shadow(0 0 40px rgba(31, 106, 59, .45)); transform: none; transition: opacity 1.4s ease, filter 1.8s ease, transform 1.8s cubic-bezier(.2,.7,.2,1); }
 .footer-mark.is-visible span::before { animation: glitch 5s steps(1) 1.6s infinite; }
 @keyframes glitch {
   0%, 82%, 100% { opacity: 0; transform: none; }
