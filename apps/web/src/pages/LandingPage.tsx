@@ -118,14 +118,9 @@ function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }: { chil
   );
 }
 
-function Badge({ children }: { children: string }) {
-  return <span className="badge" data-scramble={children}>{children}</span>;
-}
-
-function SectionHead({ badge, title, children }: { badge: string; title: ReactNode; children?: ReactNode }) {
+function SectionHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
     <Reveal className="section-head">
-      <Badge>{badge}</Badge>
       <h2>{title}</h2>
       {children ? <p>{children}</p> : null}
     </Reveal>
@@ -342,7 +337,6 @@ export default function LandingPage() {
       <section className="hero" aria-labelledby="hero-title">
         <HeroScene />
         <div className="hero-copy">
-          <Reveal><Badge>Permissionless privacy pools</Badge></Reveal>
           <Reveal delay={120}><h1 id="hero-title">The privacy pool factory.</h1></Reveal>
           <Reveal delay={240}>
             <p>Launch a market for any token. Create a pool, add liquidity, and earn fees while anyone can swap without being tracked. Shielded settlement is rolling out; unavailable paths stay disabled.</p>
@@ -365,7 +359,7 @@ export default function LandingPage() {
       </section>
 
       <section className="section" id="features" aria-labelledby="features-title">
-        <SectionHead badge="Features" title={<span id="features-title">Built for creators, private by design.</span>} />
+        <SectionHead title={<span id="features-title">Built for creators, private by design.</span>} />
         <div className="grid-2">
           {featureCards.map((card, index) => (
             <Reveal key={card.title} delay={(index % 2) * 120} className={`card feature-card tone-${card.tone}`}>
@@ -415,7 +409,7 @@ export default function LandingPage() {
             <h3>Pool activity you can actually read.</h3>
             <p>See volume, fees, liquidity, and swaps per pool. Creator and LP shares come straight from the pool’s onchain accounting.</p>
             <div className="ui-panel ui-chart" data-spotlight>
-              <div className="ui-panel-head"><b>Pool analytics</b><span className="live">Preview</span></div>
+              <div className="ui-panel-head"><b>Pool analytics</b></div>
               <div className="legend"><span className="d1">Volume</span><span className="d2">Fees</span><span className="d3">Liquidity</span><span className="d4">Swaps</span></div>
               <div className="bars">
                 {bars.map((group, gi) => (
@@ -441,13 +435,13 @@ export default function LandingPage() {
 
       <section className="section arc-section" id="fees" aria-labelledby="fees-title">
         <div className="arc" aria-hidden="true" />
-        <SectionHead badge="Transparent fees" title={<span id="fees-title">One flat fee. Three clear shares.</span>}>
+        <SectionHead title={<span id="fees-title">One flat fee. Three clear shares.</span>}>
           Every swap pays 1% of gross swap output. The split is fixed by the protocol.
         </SectionHead>
         <Reveal className="toggle" delay={80}>
           <div className="toggle-inner" role="tablist" aria-label="Fee display">
             <button role="tab" type="button" aria-selected={unit === 'percent'} className={unit === 'percent' ? 'is-on' : ''} onClick={() => setUnit('percent')} data-testid="button-fee-percent">Per swap</button>
-            <button role="tab" type="button" aria-selected={unit === 'usd'} className={unit === 'usd' ? 'is-on' : ''} onClick={() => setUnit('usd')} data-testid="button-fee-usd">Per $10k <em className="pill">example</em></button>
+            <button role="tab" type="button" aria-selected={unit === 'usd'} className={unit === 'usd' ? 'is-on' : ''} onClick={() => setUnit('usd')} data-testid="button-fee-usd">Per $10k swap</button>
             <i className="toggle-line" style={{ transform: `translateX(${unit === 'percent' ? 0 : 100}%)` }} />
           </div>
         </Reveal>
@@ -455,7 +449,7 @@ export default function LandingPage() {
           {feeRows.map((fee, index) => (
             <Reveal key={fee.name} delay={index * 110} className={`card plan${fee.featured ? ' is-featured' : ''}`}>
               <div className="card-spot" data-spotlight>
-                <div className="plan-top"><h3>{fee.name}</h3>{fee.featured ? <span className="pill">Largest LP share</span> : null}</div>
+                <div className="plan-top"><h3>{fee.name}</h3></div>
                 <p className="muted">{fee.text}</p>
                 <div className="plan-price"><span key={unit}>{unit === 'percent' ? `${fee.pct.toFixed(1)}%` : `$${Math.round(fee.pct * 100)}`}</span><small>{unit === 'percent' ? 'of gross output' : 'per $10,000 swapped'}</small></div>
                 <p className="plan-label">What’s included:</p>
@@ -468,7 +462,7 @@ export default function LandingPage() {
       </section>
 
       <section className="section" aria-labelledby="principles-title">
-        <SectionHead badge="Design principles" title={<span id="principles-title">Built to be verified.</span>} />
+        <SectionHead title={<span id="principles-title">Built to be verified.</span>} />
         <div className="quote-cols">
           {[0, 1, 2].map((col) => (
             <div className={`quote-col col-${col}`} key={col}>
@@ -500,7 +494,7 @@ export default function LandingPage() {
 
       <section className="section faq-section" id="faq" aria-labelledby="faq-title">
         <FaqRain />
-        <SectionHead badge="FAQs" title={<span id="faq-title">Got questions<br />We’ve got answers.</span>} />
+        <SectionHead title={<span id="faq-title">Got questions<br />We’ve got answers.</span>} />
         <Reveal className="faq">
           <div className="faq-col">{left.map(renderFaq)}</div>
           <div className="faq-col">{right.map(renderFaq)}</div>
@@ -511,7 +505,6 @@ export default function LandingPage() {
       <section className="section cta" aria-labelledby="cta-title">
         <div className="bowl" aria-hidden="true" />
         <Reveal className="cta-panel">
-          <Badge>Get started</Badge>
           <h2 id="cta-title">Launch your token’s private market.</h2>
           <p>Explore permissionless markets, Uniswap v4 hooks, and liquidity aggregation. STRK20 settlement is planned; cross-chain private swaps are not available yet.</p>
           <div className="hero-actions">

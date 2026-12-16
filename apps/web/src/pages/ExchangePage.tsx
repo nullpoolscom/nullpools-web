@@ -1979,7 +1979,6 @@ function ExchangePage() {
         <section className="pool-section aggregator-workspace" id="create-pool" role="tabpanel" aria-labelledby="exchange-tab-create-pool" tabIndex={0} hidden={activeTab !== 'create-pool'} data-testid="panel-create-aggregator">
           <div className="aggregator-heading">
             <div>
-              <span className="aggregator-eyebrow">CREATOR WORKSPACE <span>·</span> ROBINHOOD CHAIN</span>
               <h2 id="pool-title">Create Aggregator Pool</h2>
               <p>Pair verified assets, review the deposit-implied opening ratio, and inspect which routes are genuinely available.</p>
             </div>
@@ -2064,7 +2063,6 @@ function ExchangePage() {
                 </section>
               </div>
               <aside className="pool-review">
-                <span className="aggregator-eyebrow">CONFIGURATION REVIEW</span>
                 <h3>Pool setup</h3>
                 <div className="pool-review-pair">
                   <span>{tokenA.info?.symbol ?? 'Token A'}</span>
