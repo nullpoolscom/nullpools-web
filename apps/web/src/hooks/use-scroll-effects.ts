@@ -13,8 +13,30 @@ export function useScrollEffects() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     root.classList.add('js-motion');
 
+    const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#.(@%';
+    const scramble = (el: HTMLElement) => {
+      if (el.dataset.scrambled) return;
+      el.dataset.scrambled = '1';
+      const finalText = el.dataset.scramble ?? el.textContent ?? '';
+      if (reduce) { el.textContent = finalText; return; }
+      const frames = 22;
+      let frame = 0;
+      const step = () => {
+        frame += 1;
+        const out = finalText.split('').map((ch, i) => {
+          if (ch === ' ') return ch;
+          return frame > 6 + (i / finalText.length) * (frames - 6) ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        }).join('');
+        el.textContent = out;
+        if (frame < frames) setTimeout(step, 36);
+        else el.textContent = finalText;
+      };
+      step();
+    };
+
     const revealed = (el: Element) => {
       el.classList.add('is-visible');
+      el.querySelectorAll<HTMLElement>('[data-scramble]').forEach(scramble);
       el.querySelectorAll<HTMLElement>('[data-count]').forEach(animateCount);
       if (el instanceof HTMLElement && el.dataset.count !== undefined) animateCount(el);
     };
