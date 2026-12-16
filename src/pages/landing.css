@@ -405,6 +405,8 @@
 @media (prefers-reduced-motion: reduce) { .chain-rows { mask-image: none; -webkit-mask-image: none; } .chain-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .chain-track li[aria-hidden] { display: none; } }
 /* the pairs scene fits one screen */
 @media (min-width: 901px) {
+  .pairs { margin-bottom: -100svh; }
+  #features { position: relative; z-index: 3; background: #050806; box-shadow: 0 -30px 60px #050806; }
   .pairs-inner { padding: 50px 0 18px; }
   .pairs-head { margin-bottom: clamp(14px, 3svh, 28px); gap: 8px; }
   .pairs-head { width: min(1120px, calc(100% - 48px)); }
