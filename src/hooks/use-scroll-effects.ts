@@ -80,44 +80,9 @@ export function useScrollEffects() {
       targets.forEach((el) => observer!.observe(el));
     }
 
-    // Shadow zone: a pinned dark dimension below the hero. Scrolling falls in, dives through a vortex, then climbs out.
-    const zone = document.querySelector<HTMLElement>('.shadow-zone');
-    const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-    const ease = (t: number) => t * t * (3 - 2 * t);
-    const updateZone = () => {
-      if (!zone) return;
-      const set = (k: string, v: string) => root.style.setProperty(k, v);
-      if (reduce) {
-        ['--sz-enter', '--sz-cards', '--sz-c1'].forEach((k) => set(k, '1'));
-        ['--sz-exit', '--sz-dive', '--sz-c2', '--sz-out', '--sz-rx'].forEach((k) => set(k, '0'));
-        set('--sz-r', '4000px');
-        return;
-      }
-      const rect = zone.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const reach = Math.hypot(vw / 2, Math.min(rect.height, vh * 1.2)) * 1.08;
-      const enter = ease(clamp01((vh - rect.top) / (vh * 0.95)));
-      const exit = ease(clamp01((vh * 0.98 - rect.bottom) / (vh * 0.85)));
-      // Progress while the dark stage is pinned: 0 when it locks to the top, 1 when it lets go.
-      const p = clamp01(-rect.top / Math.max(1, rect.height - vh));
-      const win = (a: number, b: number) => ease(clamp01((p - a) / (b - a)));
-      set('--sz-enter', enter.toFixed(4));
-      set('--sz-exit', exit.toFixed(4));
-      set('--sz-r', enter >= 0.999 ? '30000px' : `${(enter * reach).toFixed(1)}px`);
-      set('--sz-rx', `${(exit * reach).toFixed(1)}px`);
-      set('--sz-p', p.toFixed(4));
-      set('--sz-c1', (enter * (1 - win(0.26, 0.38))).toFixed(4));
-      set('--sz-cards', (win(0.02, 0.2) * (1 - win(0.26, 0.4))).toFixed(4));
-      set('--sz-dive', win(0.26, 0.7).toFixed(4));
-      set('--sz-c2', (win(0.5, 0.62) * (1 - win(0.8, 0.9))).toFixed(4));
-      set('--sz-out', win(0.82, 1).toFixed(4));
-    };
-
     let frame = 0;
     const update = () => {
       frame = 0;
-      updateZone();
       const y = window.scrollY;
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       root.style.setProperty('--scroll-y', String(Math.round(y)));
@@ -129,10 +94,7 @@ export function useScrollEffects() {
       if (!frame) frame = requestAnimationFrame(update);
     };
     update();
-    if (!reduce) {
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll);
-    }
+    if (!reduce) window.addEventListener('scroll', onScroll, { passive: true });
 
     // Spotlight that follows the cursor over [data-spotlight] cards.
     const onMove = (event: PointerEvent) => {
@@ -147,10 +109,9 @@ export function useScrollEffects() {
     return () => {
       observer?.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
       document.removeEventListener('pointermove', onMove);
       root.classList.remove('js-motion', 'is-scrolled');
-      ['--scroll-y', '--page-progress', '--hero-progress', '--sz-enter', '--sz-exit', '--sz-r', '--sz-rx', '--sz-p', '--sz-c1', '--sz-c2', '--sz-cards', '--sz-dive', '--sz-out'].forEach((name) => root.style.removeProperty(name));
+      ['--scroll-y', '--page-progress', '--hero-progress'].forEach((name) => root.style.removeProperty(name));
     };
   }, []);
 }
