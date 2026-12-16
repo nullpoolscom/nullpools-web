@@ -149,10 +149,12 @@ function IsoShape({ kind }: { kind: 'window' | 'shield' | 'bolt' | 'coin' }) {
 const navItems = [
   { href: '#features', label: 'Architecture' },
   { href: '#flow', label: 'Protocol flow' },
-  { href: '#relayers', label: 'Relayers' },
+  { href: '/become-relayer', label: 'Relayers' },
   { href: '#fees', label: 'Fees' },
   { href: '#faq', label: 'FAQ' },
 ];
+
+const navHref = (home: string, href: string) => (href.startsWith('/') ? href : `${home}${href}`);
 
 const featureCards: { tone: string; title: string; text: string; iso: 'window' | 'shield' | 'bolt' | 'coin'; Icon: typeof Zap }[] = [
   { tone: 'emerald', iso: 'window', Icon: Layers, title: 'Permissionless shadow markets', text: 'Create a market for any token pair on a supported EVM chain. No listing, no approval, creator-owned fee share.' },
@@ -229,7 +231,7 @@ export function Navbar({ home = '' }: { home?: string }) {
       </a>
       <nav className="nav-pill" aria-label="Main navigation">
         {navItems.map((item) => (
-          <a key={item.href} href={`${home}${item.href}`} onClick={close} data-testid={`link-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}>{item.label}</a>
+          <a key={item.href} href={navHref(home, item.href)} onClick={close} data-testid={`link-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}>{item.label}</a>
         ))}
       </nav>
       <a className="btn btn-outline nav-cta" href="/app" data-testid="link-nav-explore">Launch a market</a>
@@ -237,7 +239,7 @@ export function Navbar({ home = '' }: { home?: string }) {
         <span /><span />
       </button>
       <div className="nav-mobile" id="mobile-menu">
-        {navItems.map((item) => <a key={item.href} href={`${home}${item.href}`} onClick={close}>{item.label}</a>)}
+        {navItems.map((item) => <a key={item.href} href={navHref(home, item.href)} onClick={close}>{item.label}</a>)}
         <a className="btn btn-primary" href="/app" onClick={close}>Launch a market</a>
       </div>
     </header>
@@ -284,7 +286,7 @@ export function Footer({ home = '' }: { home?: string }) {
             <span className="nav-logo"><img src="/nullpools-logo.png" alt="" width="22" height="22" /></span><span>Nullpools</span>
           </a>
           <nav className="footer-links" aria-label="Footer navigation">
-            {navItems.map((item) => <a key={item.href} href={`${home}${item.href}`}>{item.label}</a>)}
+            {navItems.map((item) => <a key={item.href} href={navHref(home, item.href)}>{item.label}</a>)}
             <a href={hookDocs} target="_blank" rel="noreferrer" data-testid="link-footer-hooks-docs">Uniswap v4 hooks</a>
             <a href="/changelog">Changelog</a>
           </nav>
