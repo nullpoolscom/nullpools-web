@@ -273,6 +273,23 @@ function FaqRain() {
   );
 }
 
+
+const shortChain = (n: string) => n.replace(/ (C-Chain|One|Pacific|Chain)$/, '');
+/** Split chains into 3 rows of near-equal printed width. */
+function splitRows<T extends { name: string }>(list: readonly T[]): T[][] {
+  const w = (c: T) => shortChain(c.name).length + 7;
+  const total = list.reduce((n, c) => n + w(c), 0);
+  const rows: T[][] = [[], [], []];
+  let acc = 0;
+  list.forEach((c) => {
+    const r = Math.min(2, Math.floor((acc + w(c) / 2) / (total / 3)));
+    rows[r].push(c);
+    acc += w(c);
+  });
+  return rows;
+}
+const chainRows = splitRows(activeEvmChains);
+
 export function Footer({ home = '' }: { home?: string }) {
   return (
     <footer className="footer-wrap">
@@ -379,7 +396,7 @@ export default function LandingPage() {
         <div className="hero-copy">
           <Reveal delay={120}><h1 id="hero-title">Post-quantum shadow pools <span className="hero-line2">for every EVM chain.</span></h1></Reveal>
           <Reveal delay={240}>
-            <p>An interoperable protocol enabling anyone to permissionlessly deploy shadow swap pools across all EVM-compatible chains. Accounts are authorized with NIST-standardized <span className="nowrap">ML-DSA</span> (FIPS 204) post-quantum signatures and kept separate from your wallet. Relayers submit your orders, so your wallet never signs a swap, and funds sit in a shared pool with no owner and no way to change its code. Deposits and withdrawals are public on-chain.</p>
+            <p>Nullpools lets anyone launch a shadow swap pool on any EVM chain, with no permission needed. You trade from a post-quantum <span className="nowrap">ML-DSA</span> (FIPS 204) account that is separate from your wallet. Relayers submit your orders, so your wallet never signs a swap, and funds sit in a shared pool with no owner and no way to change its code. Deposits and withdrawals are public on-chain.</p>
           </Reveal>
           <Reveal delay={360} className="hero-actions">
             <a className="btn btn-glow" href="/app" data-testid="link-hero-markets">Launch a market <Arrow /></a>
@@ -395,18 +412,11 @@ export default function LandingPage() {
             <p id="pairs-title">Any token pair, open to create.</p>
             <p className="muted">Each chain has its own pool and pairs stay on one chain. Anyone can deploy the pool on a chain.</p>
             <div className="chain-rows" aria-label="Supported chains">
-              {[0, 1, 2].map((r) => {
-                const row = activeEvmChains.filter((_, i) => i % 3 === r);
-                return (
-                  <div key={r} className={`chain-row${r === 1 ? ' rev' : ''}`}>
-                    <ul className="chain-track">
-                      {[0, 1].map((copy) => row.map((c) => (
-                        <li key={`${copy}-${c.id}`} aria-hidden={copy === 1 ? true : undefined}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>
-                      )))}
-                    </ul>
-                  </div>
-                );
-              })}
+              {chainRows.map((row, r) => (
+                <ul key={r} className="chain-row">
+                  {row.map((c) => <li key={c.id}><img src={c.logo} alt="" width={20} height={20} />{shortChain(c.name)}</li>)}
+                </ul>
+              ))}
             </div>
           </div>
           <ul className="pair-grid" aria-label="Example token pairs">

@@ -393,14 +393,24 @@
 .chain-logos img { width: 22px; height: 22px; object-fit: contain; border-radius: 50%; }
 .chain-logos li.soon { padding-left: 16px; color: #8da39d; border-style: dashed; background: transparent; }
 
-.chain-rows { display: grid; gap: 12px; margin: 26px auto 0; max-width: 1100px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.chain-row { overflow: hidden; }
-.chain-track { display: flex; gap: 10px; width: max-content; margin: 0; padding: 0; list-style: none; animation: chain-scroll 60s linear infinite; }
-.chain-row.rev .chain-track { animation-direction: reverse; animation-duration: 70s; }
-.chain-row:hover .chain-track { animation-play-state: paused; }
-.chain-track li { display: inline-flex; align-items: center; gap: 9px; padding: 8px 16px 8px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: #d6e6e0; font-size: 14px; white-space: nowrap; }
-.chain-track img { width: 22px; height: 22px; object-fit: contain; border-radius: 50%; }
-@keyframes chain-scroll { to { transform: translateX(calc(-50% - 5px)); } }
-@media (prefers-reduced-motion: reduce) { .chain-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .chain-track li[aria-hidden] { display: none; } }
-
-.footer-social .mask-icon { display: block; width: 20px; height: 20px; background: currentColor; -webkit-mask: url(/dexscreener.png) center / contain no-repeat; mask: url(/dexscreener.png) center / contain no-repeat; }
+.chain-rows { display: grid; gap: 8px; margin: 14px 0 0 calc(50% - min(98vw, 1360px) / 2); width: min(98vw, 1360px); font-size: min(13.5px, .9vw); }
+.chain-row { display: flex; justify-content: center; gap: .45em; margin: 0; padding: 0; list-style: none; }
+.chain-row li { display: inline-flex; align-items: center; gap: .55em; padding: .45em .9em .45em .5em; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: #d6e6e0; font-size: 1em; white-space: nowrap; }
+.chain-row img { width: 1.6em; height: 1.6em; object-fit: contain; border-radius: 50%; }
+@media (max-width: 900px) { .chain-rows { font-size: 12px; } .chain-row { flex-wrap: wrap; } }
+/* the pairs scene fits one screen */
+@media (min-width: 901px) {
+  .pairs-inner { padding: 64px 0 18px; }
+  .pairs-head { margin-bottom: clamp(14px, 3svh, 28px); gap: 8px; }
+  .pairs-head p:first-child { font-size: clamp(28px, 3.6vw, 46px); }
+  .pairs-head p.muted { font-size: 16px; line-height: 1.5; }
+  .pair-grid { gap: 12px; width: min(900px, calc(100% - 48px)); }
+  .pair-card { gap: 10px; padding: 16px 16px 14px; border-radius: 22px; }
+  .pair-card:nth-child(2), .pair-card:nth-child(5) { margin-top: 18px; }
+  .pair-marks .ticker-token-mark, .pair-marks .ticker-token-mark img, .pair-marks .ticker-token-mark span { width: 48px; height: 48px; }
+  .pair-marks .ticker-token-mark + .ticker-token-mark { margin-left: -12px; }
+  .pair-marks .ticker-token-mark svg { width: 26px; height: 26px; }
+  .pair-marks .ticker-token-mark-pons img { width: 30px; height: 30px; }
+  .pair-marks .ticker-token-mark span { font-size: 20px; }
+  .pair-name { font-size: 16px; }
+}
