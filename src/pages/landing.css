@@ -392,3 +392,15 @@
 .chain-logos li { display: inline-flex; align-items: center; gap: 9px; padding: 8px 16px 8px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: #d6e6e0; font-size: 14px; }
 .chain-logos img { width: 22px; height: 22px; object-fit: contain; border-radius: 50%; }
 .chain-logos li.soon { padding-left: 16px; color: #8da39d; border-style: dashed; background: transparent; }
+
+.chain-rows { display: grid; gap: 12px; margin: 26px auto 0; max-width: 1100px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.chain-row { overflow: hidden; }
+.chain-track { display: flex; gap: 10px; width: max-content; margin: 0; padding: 0; list-style: none; animation: chain-scroll 60s linear infinite; }
+.chain-row.rev .chain-track { animation-direction: reverse; animation-duration: 70s; }
+.chain-row:hover .chain-track { animation-play-state: paused; }
+.chain-track li { display: inline-flex; align-items: center; gap: 9px; padding: 8px 16px 8px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: #d6e6e0; font-size: 14px; white-space: nowrap; }
+.chain-track img { width: 22px; height: 22px; object-fit: contain; border-radius: 50%; }
+@keyframes chain-scroll { to { transform: translateX(calc(-50% - 5px)); } }
+@media (prefers-reduced-motion: reduce) { .chain-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .chain-track li[aria-hidden] { display: none; } }
+
+.footer-social .mask-icon { display: block; width: 20px; height: 20px; background: currentColor; -webkit-mask: url(/dexscreener.png) center / contain no-repeat; mask: url(/dexscreener.png) center / contain no-repeat; }
