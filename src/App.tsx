@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { Redirect, Route, Switch } from 'wouter';
 
 import LandingPage from './pages/LandingPage';
+import ShadowGate, { shouldShowGate } from './pages/ShadowGate';
 import './pages/notfound.css';
 
 const AppRoute = lazy(() => import('./pages/AppRoute'));
@@ -19,6 +20,19 @@ function NotFound() {
   );
 }
 
+function AppEntry() {
+  const [gate, setGate] = useState(shouldShowGate);
+  const done = useCallback(() => setGate(false), []);
+  return (
+    <>
+      <Suspense fallback={<main className="route-loading" />}>
+        <AppRoute />
+      </Suspense>
+      {gate && <ShadowGate onDone={done} />}
+    </>
+  );
+}
+
 function App() {
   return (
     <Switch>
@@ -31,9 +45,7 @@ function App() {
         </Suspense>
       </Route>
       <Route path="/app">
-        <Suspense fallback={<main className="route-loading">Loading Nullpools…</main>}>
-          <AppRoute />
-        </Suspense>
+        <AppEntry />
       </Route>
       <Route component={NotFound} />
     </Switch>

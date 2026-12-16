@@ -1,0 +1,17 @@
+.gate { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; background: #050806; color: #f0f2ec; font-family: 'Space Grotesk', 'Inter', sans-serif; transition: opacity .8s ease, filter .8s ease, transform .8s cubic-bezier(.4,0,.2,1); }
+.gate.is-leaving { opacity: 0; filter: blur(22px); transform: scale(1.07); pointer-events: none; }
+.gate-reduced { transition: opacity .3s ease; } .gate-reduced.is-leaving { filter: none; transform: none; }
+.gate-glow { position: absolute; border-radius: 50%; filter: blur(90px); animation: gate-pulse 2.6s ease-in-out infinite alternate; }
+.gate-glow-g { left: 12%; top: 18%; width: 46vw; height: 40vw; background: rgba(39, 116, 63, .55); }
+.gate-glow-o { right: 10%; bottom: 8%; width: 36vw; height: 28vw; background: rgba(255, 129, 44, .3); animation-delay: -1.2s; }
+@keyframes gate-pulse { from { transform: scale(.9); opacity: .55; } to { transform: scale(1.12); opacity: 1; } }
+.gate-dots { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(3, 8, 5, .9) 0 40%, transparent 44%); background-size: 4px 4px; mask-image: radial-gradient(ellipse at 50% 50%, #000 20%, transparent 78%); opacity: .8; }
+.gate-copy { position: relative; display: grid; justify-items: center; gap: 22px; padding: 24px; text-align: center; }
+.gate-title { font-size: clamp(30px, 5.2vw, 68px); line-height: 1.05; font-weight: 500; letter-spacing: -.04em; white-space: pre; background: linear-gradient(180deg, #fff 30%, #a9b8a8); -webkit-background-clip: text; background-clip: text; color: transparent; animation: gate-in 1.1s .1s cubic-bezier(.2,.7,.2,1) both; }
+.gate-lines { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; color: #b3bfb1; font: 500 clamp(12px, 1.4vw, 15px) 'DM Sans', 'Inter', monospace; letter-spacing: .08em; text-transform: uppercase; white-space: pre; }
+.gate-lines li { animation: gate-in .9s both cubic-bezier(.2,.7,.2,1); }
+.gate-lines li:nth-child(3) { color: #ffb27a; }
+@keyframes gate-in { from { opacity: 0; filter: blur(16px); transform: translateY(14px) scale(.97); } to { opacity: 1; filter: none; transform: none; } }
+.gate-bar { width: min(280px, 60vw); height: 2px; margin-top: 10px; border-radius: 2px; background: rgba(240, 242, 236, .12); overflow: hidden; }
+.gate-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #3fae5f, #ff812c); box-shadow: 0 0 14px rgba(255, 129, 44, .7); animation: gate-bar 2.3s .1s cubic-bezier(.5,0,.2,1) forwards; }
+@keyframes gate-bar { to { transform: scaleX(1); } }
