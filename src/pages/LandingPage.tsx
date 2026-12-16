@@ -249,14 +249,10 @@ function HeroScene() {
     <div className="hero-scene" aria-hidden="true">
       <div className="hero-streaks"><b /><b /><b /><i /><i /><i /></div>
       <div className="hero-dither" />
-      <div className="float-card float-card-a">
-        <span className="fc-avatar" /><span className="fc-line w60" /><span className="fc-line w40" />
-        <span className="fc-toggle"><b /><i /></span>
-        <span className="fc-block" /><span className="fc-line w80" /><span className="fc-line w50" />
-      </div>
-      <div className="float-card float-card-b"><span className="fc-avatar sm" /><span className="fc-lines"><i className="w60" /><i className="w90" /><i className="w70" /></span></div>
-      <div className="float-card float-card-c"><span className="fc-block" /><span className="fc-line w80" /><span className="fc-line w50" /></div>
-      <div className="float-card float-card-d"><span className="fc-toggle"><b /><i /></span></div>
+      <div className="float-card float-card-a"><b>order.swap</b><span><i>nonce</i>41</span><span><i>fee_bps</i>10</span><span><i>sig</i>ML-DSA-44</span><span><i></i>2420 B</span></div>
+      <div className="float-card float-card-b"><b>account</b><span><i>id</i>keccak256(pk)</span><span><i></i>0x9f3a…c41e</span></div>
+      <div className="float-card float-card-c"><b>vault</b><span><i>owner</i>0x0</span><span><i>upgradeable</i>false</span><span><i>max_fee_bps</i>100</span></div>
+      <div className="float-card float-card-d"><span><i>signer</i><em>▮▮▮▮▮▮ ▮▮▮</em></span></div>
     </div>
   );
 }
