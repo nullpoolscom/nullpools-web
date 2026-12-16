@@ -1,0 +1,95 @@
+import { useEffect } from 'react';
+
+/**
+ * Scroll-driven effects for the landing page:
+ *  - [data-reveal]      fades/slides in once when entering the viewport (stagger with --reveal-delay)
+ *  - [data-count]       counts up to its target value when revealed
+ *  - --scroll-y/--hero-progress on <html> drive parallax and the top progress bar
+ * Everything is skipped when the user prefers reduced motion.
+ */
+export function useScrollEffects() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.classList.add('js-motion');
+
+    const revealed = (el: Element) => {
+      el.classList.add('is-visible');
+      el.querySelectorAll<HTMLElement>('[data-count]').forEach(animateCount);
+      if (el instanceof HTMLElement && el.dataset.count !== undefined) animateCount(el);
+    };
+
+    const animateCount = (el: HTMLElement) => {
+      if (el.dataset.counted) return;
+      el.dataset.counted = '1';
+      const target = Number(el.dataset.count);
+      const decimals = Number(el.dataset.decimals ?? 0);
+      const suffix = el.dataset.suffix ?? '';
+      if (reduce || Number.isNaN(target)) {
+        el.textContent = `${target.toFixed(decimals)}${suffix}`;
+        return;
+      }
+      const start = performance.now();
+      const duration = 1200;
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = `${(target * eased).toFixed(decimals)}${suffix}`;
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    const targets = Array.from(document.querySelectorAll('[data-reveal]'));
+    let observer: IntersectionObserver | undefined;
+    if (reduce || !('IntersectionObserver' in window)) {
+      targets.forEach(revealed);
+    } else {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            revealed(entry.target);
+            observer?.unobserve(entry.target);
+          }
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+      );
+      targets.forEach((el) => observer!.observe(el));
+    }
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      root.style.setProperty('--scroll-y', String(Math.round(y)));
+      root.style.setProperty('--page-progress', (y / max).toFixed(4));
+      root.style.setProperty('--hero-progress', Math.min(1, y / Math.max(1, window.innerHeight)).toFixed(4));
+      root.classList.toggle('is-scrolled', y > 24);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    if (!reduce) window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Spotlight that follows the cursor over [data-spotlight] cards.
+    const onMove = (event: PointerEvent) => {
+      const card = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-spotlight]');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+    };
+    if (!reduce) document.addEventListener('pointermove', onMove, { passive: true });
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('pointermove', onMove);
+      root.classList.remove('js-motion', 'is-scrolled');
+      ['--scroll-y', '--page-progress', '--hero-progress'].forEach((name) => root.style.removeProperty(name));
+    };
+  }, []);
+}
