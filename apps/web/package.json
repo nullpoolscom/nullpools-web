@@ -80,6 +80,7 @@
   },
   "dependencies": {
     "@reown/appkit": "1.8.24",
+    "@scure/bip39": "^2.4.0",
     "viem": "2.57.10"
   }
 }

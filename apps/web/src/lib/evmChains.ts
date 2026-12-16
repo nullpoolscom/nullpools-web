@@ -1,4 +1,4 @@
-import type { Address } from 'viem';
+import { getAddress, isAddress, type Address } from 'viem';
 
 /**
  * EVM chains for the shared ownerless vault. Phase 1 is EVM only.
@@ -20,7 +20,7 @@ export interface EvmChainInfo {
   vault?: Address;
 }
 
-export const activeEvmChains: readonly EvmChainInfo[] = [
+const baseChains: readonly EvmChainInfo[] = [
   {
     id: 'robinhood',
     name: 'Robinhood Chain',
@@ -94,3 +94,9 @@ export const activeEvmChains: readonly EvmChainInfo[] = [
     l2: false,
   },
 ];
+
+// The vault lives at the same CREATE2 address on every chain. Set it once it is deployed.
+const envVault = import.meta.env?.VITE_VAULT_ADDRESS as string | undefined;
+const vaultAddress = envVault && isAddress(envVault, { strict: false }) ? getAddress(envVault) : undefined;
+
+export const activeEvmChains: readonly EvmChainInfo[] = baseChains.map((c) => ({ ...c, vault: vaultAddress }));

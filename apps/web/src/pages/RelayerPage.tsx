@@ -143,7 +143,6 @@ export default function RelayerPage() {
       <div className="rl-shell">
         <section className="rl-hero">
           <div>
-            <span className="rl-badge">Relayer network</span>
             <h1>Run a relayer. Earn on every action.</h1>
             <p>
               A relayer is a small program that runs around the clock on your own server. It picks up
@@ -239,8 +238,7 @@ export default function RelayerPage() {
             </section>
           </aside>
 
-          <div className="rl-stack">
-            <section className="rl-main" aria-labelledby="chains-title">
+          <section className="rl-main" aria-labelledby="chains-title">
               <div className="rl-main-head">
                 <div>
                   <h2 id="chains-title">2. Choose chains</h2>
@@ -311,44 +309,45 @@ export default function RelayerPage() {
                   <span className="rl-pill idle">Coming soon</span>
                 </li>
               </ul>
-            </section>
-
-            <section className="rl-main" aria-labelledby="run-title">
-              <h2 id="run-title">3. Start your relayer</h2>
-              {chosen.length === 0 ? (
-                <p className="rl-note">Select at least one funded chain to generate the configuration for your server.</p>
-              ) : (
-                <>
-                  <p className="rl-note">
-                    Save this as <code>.env</code> on your server, add the wallet's key there, then start the
-                    process. It keeps running and relays orders on {chosen.map((c) => c.name).join(', ')}.
-                  </p>
-                  <div className="rl-code">
-                    <div className="rl-code-head">
-                      <span>.env</span>
-                      <button type="button" className="rl-btn" onClick={() => void copy(envText, 'env')}>
-                        {copied === 'env' ? 'Copied' : 'Copy'}
-                      </button>
-                    </div>
-                    <pre>{envText}</pre>
-                  </div>
-                  <div className="rl-code">
-                    <div className="rl-code-head">
-                      <span>Run</span>
-                      <button type="button" className="rl-btn" onClick={() => void copy(RELAYER_RUN_COMMANDS, 'run')}>
-                        {copied === 'run' ? 'Copied' : 'Copy'}
-                      </button>
-                    </div>
-                    <pre>{RELAYER_RUN_COMMANDS}</pre>
-                  </div>
-                  <p className="rl-note rl-foot">
-                    Keep the wallet funded. If gas runs out on a chain, the relayer skips it until you top up.
-                  </p>
-                </>
-              )}
-            </section>
-          </div>
+          </section>
         </div>
+
+        <section className="rl-main rl-run" aria-labelledby="run-title">
+          <h2 id="run-title">3. Start your relayer</h2>
+          {chosen.length === 0 ? (
+            <p className="rl-note">Select at least one funded chain to generate the configuration for your server.</p>
+          ) : (
+            <>
+              <p className="rl-note">
+                Save this as <code>.env</code> on your server, add the wallet's key there, then start the
+                process. It keeps running and relays orders on {chosen.map((c) => c.name).join(', ')}.
+              </p>
+              <div className="rl-run-grid">
+                <div className="rl-code">
+                  <div className="rl-code-head">
+                    <span>.env</span>
+                    <button type="button" className="rl-btn" onClick={() => void copy(envText, 'env')}>
+                      {copied === 'env' ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <pre>{envText}</pre>
+                </div>
+                <div className="rl-code">
+                  <div className="rl-code-head">
+                    <span>Run</span>
+                    <button type="button" className="rl-btn" onClick={() => void copy(RELAYER_RUN_COMMANDS, 'run')}>
+                      {copied === 'run' ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <pre>{RELAYER_RUN_COMMANDS}</pre>
+                </div>
+              </div>
+              <p className="rl-note rl-foot">
+                Keep the wallet funded. If gas runs out on a chain, the relayer skips it until you top up.
+              </p>
+            </>
+          )}
+        </section>
       </div>
     </main>
   );
