@@ -6,7 +6,6 @@ import { SiApple, SiBitcoin, SiEthereum, SiNvidia, SiTesla } from 'react-icons/s
 import { useScrollEffects } from '@/hooks/use-scroll-effects';
 import './landing.css';
 
-const hookDocs = 'https://developers.uniswap.org/docs/protocols/v4/concepts/hooks';
 
 type TickerPair = readonly [string, string];
 
@@ -151,6 +150,7 @@ const navItems = [
   { href: '/protocol-flow', label: 'Protocol flow' },
   { href: '/become-relayer', label: 'Relayers' },
   { href: '/fees', label: 'Fees' },
+  { href: '/docs/introduction', label: 'Docs' },
   { href: '#faq', label: 'FAQ' },
 ];
 
@@ -328,7 +328,7 @@ export function Footer({ home = '' }: { home?: string }) {
           </a>
           <nav className="footer-links" aria-label="Footer navigation">
             {navItems.map((item) => <a key={item.href} href={navHref(home, item.href)}>{item.label}</a>)}
-            <a href={hookDocs} target="_blank" rel="noreferrer" data-testid="link-footer-hooks-docs">Uniswap v4 hooks</a>
+            <a href="/docs/introduction" data-testid="link-footer-docs">Docs</a>
             <a href="/changelog">Changelog</a>
           </nav>
         </div>
@@ -605,7 +605,7 @@ export default function LandingPage() {
           <div className="faq-col">{left.map(renderFaq)}</div>
           <div className="faq-col">{right.map(renderFaq)}</div>
         </Reveal>
-        <Reveal className="faq-note"><p>Need the technical detail? Read the <a href={hookDocs} target="_blank" rel="noreferrer">Uniswap v4 hooks documentation</a>.</p></Reveal>
+        <Reveal className="faq-note"><p>Need the technical detail? Read the <a href="/docs/introduction">documentation</a>.</p></Reveal>
       </section>
 
       <section className="section cta" aria-labelledby="cta-title">

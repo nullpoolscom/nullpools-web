@@ -5,6 +5,7 @@ import LandingPage from './pages/LandingPage';
 import ShadowGate, { shouldShowGate } from './pages/ShadowGate';
 import './pages/notfound.css';
 
+const DocsPage = lazy(() => import('./pages/docs/DocsPage'));
 const AppRoute = lazy(() => import('./pages/AppRoute'));
 const BecomeRelayerPage = lazy(() => import('./pages/BecomeRelayerPage'));
 const ArchitecturePage = lazy(() => import('./pages/ArchitecturePage'));
@@ -67,6 +68,10 @@ function App() {
         <Suspense fallback={<main className="route-loading" />}>
           <BecomeRelayerPage />
         </Suspense>
+      </Route>
+      <Route path="/docs"><Redirect to="/docs/introduction" replace /></Route>
+      <Route path="/docs/:slug">
+        {(p) => <Suspense fallback={<main className="route-loading" />}><DocsPage slug={p.slug} /></Suspense>}
       </Route>
       <Route path="/app">
         <AppEntry />

@@ -65,6 +65,7 @@ export function DepositDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => vo
             {link.address && meta && <p className="mt-2 text-[10px] text-[#8b8499]">Wallet balance: {have === undefined ? '…' : formatAmount(have, meta.decimals)} {meta.symbol}{have ? <button className="ml-2 underline" onClick={() => setAmount(formatAmount(have, meta.decimals, 18))}>Max</button> : null}</p>}
           </div>
           <div className="space-y-1 rounded-xl border border-white/[.08] bg-white/[.025] p-3 text-[10px] text-[#9d96b2]"><p>Credited to account</p><p className={`${codeClass} break-all text-[#e9e4f5]`}>{account.accountId}</p><p className="pt-1">Your wallet has no rights over it afterwards. Only your recovery words do.</p></div>
+          <button type="button" onClick={() => ctx.open('transfer-deposit')} className="w-full rounded-xl border border-white/[.1] bg-white/[.03] px-4 py-3 text-left text-[12px] text-[#cfc8e4] transition hover:bg-white/[.07]"><b className="text-white">Deposit by transfer</b> Get an address to send to from any wallet or exchange.</button>
           <PrivateLink ctx={ctx} kind="deposit" />
           {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
           {a.busy ? <Progress step={a.step} /> : !link.address ? (
