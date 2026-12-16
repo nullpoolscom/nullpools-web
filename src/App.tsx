@@ -6,6 +6,7 @@ import ShadowGate, { shouldShowGate } from './pages/ShadowGate';
 import './pages/notfound.css';
 
 const AppRoute = lazy(() => import('./pages/AppRoute'));
+const BecomeRelayerPage = lazy(() => import('./pages/BecomeRelayerPage'));
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'));
 
 function NotFound() {
@@ -42,6 +43,11 @@ function App() {
       <Route path="/changelog">
         <Suspense fallback={<main className="route-loading">Loading changelog…</main>}>
           <ChangelogPage />
+        </Suspense>
+      </Route>
+      <Route path="/become-relayer">
+        <Suspense fallback={<main className="route-loading" />}>
+          <BecomeRelayerPage />
         </Suspense>
       </Route>
       <Route path="/app">

@@ -1,0 +1,246 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Eye, Fuel, Lock, Play, Send, Server, ShieldCheck, Wallet, X } from 'lucide-react';
+import { activeEvmChains } from '../lib/evmChains';
+import { useScrollEffects } from '@/hooks/use-scroll-effects';
+import { Arrow, Footer, HeroScene, Navbar, Reveal, SectionHead } from './LandingPage';
+import './landing.css';
+import './relayer-page.css';
+
+const repo = 'https://github.com/nullpoolscom/nullpools-relayer';
+
+const setup = `git clone ${repo} && cd nullpools-relayer
+cp .env.example .env     # fill RELAYER_PRIVATE_KEY, CHAINS, VAULT_ADDRESS, API_URL
+pnpm install
+set -a; . ./.env; set +a
+pnpm start`;
+
+const docker = 'docker build -t nullpools-relayer . && docker run -d --restart unless-stopped --env-file .env nullpools-relayer';
+
+const settings: [string, string][] = [
+  ['RELAYER_PRIVATE_KEY', 'The wallet key. It stays on your server and is never entered on a website.'],
+  ['CHAINS', 'Which chains you serve, as a comma list.'],
+  ['VAULT_ADDRESS', 'The vault address, the same on every chain.'],
+  ['API_URL', 'The order feed API.'],
+  ['POLL_SECONDS', 'How often to look for orders. Default 5.'],
+  ['RPC_URL_<chainId>', 'Use your own RPC for a chain. Public RPCs are the default.'],
+  ['TOKEN_MIN_FEE', 'ERC-20 fee tokens you accept and the smallest fee for each.'],
+  ['LEDGER_ADDRESS', 'Optional. Also read orders from the Starknet ledger, read only.'],
+];
+
+const steps: { Icon: typeof Eye; title: string; text: string; skip: string }[] = [
+  { Icon: Eye, title: 'Read', text: 'Watch the signed-order feed. You can also read the Starknet ledger over a public RPC.', skip: 'Expired, cancelled or already executed orders are dropped.' },
+  { Icon: ShieldCheck, title: 'Check', text: 'Verify the ML-DSA signature yourself when an order comes from the ledger.', skip: 'Orders reserved for another relayer are skipped.' },
+  { Icon: Play, title: 'Simulate', text: 'Dry-run the transaction against the vault before spending any gas.', skip: 'If the simulation fails, nothing is sent.' },
+  { Icon: Send, title: 'Send', text: 'Submit it from your own wallet when the signed fee beats the gas cost.', skip: 'Fee below 110% of gas? Skipped, no transaction.' },
+];
+
+const locked = ['Chain', 'Vault address', 'Token', 'Amount', 'Destination or swap route', 'Minimum output', 'Relayer fee', 'Nonce', 'Deadline'];
+
+const risks = [
+  'Other relayers can race you for the same order on chains with a public mempool.',
+  'Your IP address is visible to the RPC and to the order feed.',
+  'If your gas runs out on a chain, the relayer stops serving it until you top it up.',
+  'An order that keeps being skipped usually has a fee that is too small for current gas.',
+  'Nullpools is unaudited and not on mainnet yet. Do not put in more gas than you can afford to lose.',
+];
+
+function Window({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="rp-window">
+      <div className="rp-window-bar"><i /><i /><i /><span>{title}</span></div>
+      <pre>{children}</pre>
+    </div>
+  );
+}
+
+function FlowNode({ label, sub, hot, children }: { label: string; sub: string; hot?: boolean; children: ReactNode }) {
+  return (
+    <div className={`rp-node${hot ? ' is-hot' : ''}`}>
+      <span className="rp-node-ico">{children}</span>
+      <b>{label}</b>
+      <small>{sub}</small>
+    </div>
+  );
+}
+
+function Link() {
+  return <span className="rp-link" aria-hidden="true"><i /></span>;
+}
+
+export default function BecomeRelayerPage() {
+  useScrollEffects();
+  const [copied, setCopied] = useState('');
+  const copy = (id: string, text: string) => {
+    void navigator.clipboard?.writeText(text);
+    setCopied(id);
+    window.setTimeout(() => setCopied(''), 1400);
+  };
+
+  useEffect(() => {
+    document.documentElement.classList.add('theme-landing');
+    const prev = document.title;
+    document.title = 'Become a relayer';
+    window.scrollTo(0, 0);
+    return () => { document.documentElement.classList.remove('theme-landing'); document.title = prev; };
+  }, []);
+
+  return (
+    <main className="landing rp" id="top">
+      <div className="progress-bar" aria-hidden="true" />
+      <Navbar home="/" />
+
+      <section className="rp-hero" aria-labelledby="rp-title">
+        <HeroScene cards={false} />
+        <div className="rp-hero-copy">
+          <Reveal delay={100}><h1 id="rp-title">Run a relayer. <span className="hero-line2">Earn on every action.</span></h1></Reveal>
+          <Reveal delay={220}>
+            <p>A relayer carries signed orders to the vault and keeps the fee the user signed. Anyone can run one. Fund a wallet with gas, pick your chains and start serving. No permission needed.</p>
+          </Reveal>
+          <Reveal delay={340} className="hero-actions">
+            <a className="btn btn-glow" href="/app#network" data-testid="link-rp-setup">Set up in the app <Arrow /></a>
+            <a className="btn btn-ghost" href={repo} target="_blank" rel="noreferrer" data-testid="link-rp-repo">View the relayer code</a>
+          </Reveal>
+        </div>
+        <Reveal delay={460} className="rp-flow" >
+          <FlowNode label="Trader signs" sub="ML-DSA order, with a fee inside"><Lock size={20} /></FlowNode>
+          <Link />
+          <FlowNode label="Feed or ledger" sub="Public, holds no funds"><Server size={20} /></FlowNode>
+          <Link />
+          <FlowNode label="You, the relayer" sub="Simulate, then send" hot><Send size={20} /></FlowNode>
+          <Link />
+          <FlowNode label="Vault pays out" sub="Fee comes to your wallet"><Wallet size={20} /></FlowNode>
+        </Reveal>
+      </section>
+
+      <section className="section" aria-labelledby="rp-job">
+        <SectionHead title={<span id="rp-job">What your relayer does with every order.</span>}>
+          It runs 24/7. For each order it reads, it decides on its own whether the order is worth sending. It never sends a transaction it expects to lose money on.
+        </SectionHead>
+        <div className="rp-steps">
+          {steps.map(({ Icon, title, text, skip }, i) => (
+            <Reveal key={title} delay={i * 90} className="rp-step">
+              <span className="rp-step-n">0{i + 1}</span>
+              <span className="rp-step-ico"><Icon size={22} /></span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <em><X size={13} />{skip}</em>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="rp-earn">
+        <SectionHead title={<span id="rp-earn">How you get paid.</span>}>
+          Every trader signs a relayer fee into their own order. You earn that fee, minus gas, paid in the same transaction. The vault never lets a fee go above 1%.
+        </SectionHead>
+        <div className="rp-earn">
+          <Reveal className="rp-panel">
+            <h3>Fee the trader signs</h3>
+            <p className="muted">As a share of the amount sold.</p>
+            <div className="rp-bars">
+              {[['0.1%', 'Default', 14], ['0.3%', '', 40], ['1%', 'Vault cap', 100]].map(([v, tag, h]) => (
+                <div key={String(v)} className="rp-bar"><span style={{ height: `${h}%` }} /><b>{v}</b><small>{tag}</small></div>
+              ))}
+            </div>
+          </Reveal>
+          <Reveal delay={120} className="rp-panel">
+            <h3>When you send</h3>
+            <p className="muted">Your relayer only sends when the fee clears the gas bar.</p>
+            <div className="rp-gauge" aria-label="Fee must be at least 110 percent of gas cost">
+              <div className="rp-gauge-row"><small>Gas cost</small><div><span style={{ width: '60%' }} /></div></div>
+              <div className="rp-gauge-row"><small>Signed fee</small><div className="is-fee"><span style={{ width: '82%' }} /><u style={{ left: '66%' }}><em>110% of gas</em></u></div></div>
+              <p className="rp-gauge-note"><Fuel size={14} />Native-token fees must reach 110% of the gas cost. ERC-20 fees are taken only for tokens you list.</p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="rp-trust">
+        <SectionHead title={<span id="rp-trust">You carry orders. You can't change them.</span>}>
+          Everything that matters is locked inside the user's signature. A relayer only chooses when to send.
+        </SectionHead>
+        <div className="rp-trust">
+          <Reveal className="rp-order">
+            <div className="rp-order-head"><b>Signed order</b><span>ML-DSA</span></div>
+            <ul>{locked.map((f) => <li key={f}><Lock size={13} />{f}</li>)}</ul>
+          </Reveal>
+          <Reveal delay={120} className="rp-can">
+            <div className="rp-can-col">
+              <h3>You decide</h3>
+              <ul>
+                <li>Which chains to serve</li>
+                <li>Which orders are worth the gas</li>
+                <li>Which fee tokens to accept</li>
+                <li>Your own RPC and polling speed</li>
+              </ul>
+            </div>
+            <div className="rp-can-col is-no">
+              <h3>You can never</h3>
+              <ul>
+                <li><X size={14} />Redirect a withdrawal</li>
+                <li><X size={14} />Raise the fee</li>
+                <li><X size={14} />Sign for a user</li>
+                <li><X size={14} />Hold a user's funds</li>
+              </ul>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="rp-need">
+        <SectionHead title={<span id="rp-need">What you need.</span>} />
+        <div className="rp-need">
+          <Reveal className="rp-panel"><Server size={22} /><h3>A machine that stays on</h3><p>Runs 24/7 on Node 22 or in Docker.</p></Reveal>
+          <Reveal delay={90} className="rp-panel"><Wallet size={22} /><h3>A fresh wallet</h3><p>Used only for this, holding only gas money. The key stays on your server.</p></Reveal>
+          <Reveal delay={180} className="rp-panel"><Fuel size={22} /><h3>Gas on each chain</h3><p>Native gas on every chain you serve. Fees arrive in the same transactions.</p></Reveal>
+        </div>
+        <Reveal className="rp-chains">
+          <ul className="chain-logos" aria-label="Chains you can serve">
+            {activeEvmChains.map((c) => <li key={c.id}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>)}
+            <li className="soon">More coming soon</li>
+          </ul>
+        </Reveal>
+      </section>
+
+      <section className="section" id="start" aria-labelledby="rp-start">
+        <SectionHead title={<span id="rp-start">Start in five commands.</span>}>
+          Or let the app check your balances and write the .env file for you.
+        </SectionHead>
+        <div className="rp-start">
+          <Reveal>
+            <Window title="terminal">{setup}</Window>
+            <button type="button" className="rp-copy" onClick={() => copy('setup', setup)}>{copied === 'setup' ? 'Copied' : 'Copy commands'}</button>
+            <p className="rp-or">Prefer Docker?</p>
+            <Window title="docker">{docker}</Window>
+            <button type="button" className="rp-copy" onClick={() => copy('docker', docker)}>{copied === 'docker' ? 'Copied' : 'Copy command'}</button>
+          </Reveal>
+          <Reveal delay={120} className="rp-settings">
+            <h3>Settings in .env</h3>
+            <dl>
+              {settings.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+            </dl>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="rp-risk">
+        <SectionHead title={<span id="rp-risk">Know the risks first.</span>} />
+        <Reveal className="rp-risks">
+          <ul>{risks.map((r) => <li key={r}>{r}</li>)}</ul>
+        </Reveal>
+      </section>
+
+      <section className="section cta" aria-labelledby="rp-cta">
+        <SectionHead title={<span id="rp-cta">Ready to serve orders?</span>}>
+          The app checks your wallet's gas on every chain and writes your setup file.
+        </SectionHead>
+        <Reveal className="hero-actions">
+          <a className="btn btn-glow" href="/app#network" data-testid="link-rp-cta">Open the relayer setup <Arrow /></a>
+          <a className="btn btn-ghost" href={repo} target="_blank" rel="noreferrer">View the code</a>
+        </Reveal>
+      </section>
+
+      <Footer home="/" />
+    </main>
+  );
+}

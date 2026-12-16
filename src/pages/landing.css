@@ -65,7 +65,7 @@
 .nav-mobile { display: none; }
 
 /* hero */
-.hero { position: relative; min-height: 100svh; display: grid; place-items: center; padding: 120px 24px 120px; overflow: hidden; text-align: center; isolation: isolate; background: #030604; }
+.hero { position: relative; min-height: 100svh; display: grid; place-items: center; padding: 170px 24px 80px; overflow: hidden; text-align: center; isolation: isolate; background: #030604; }
 .hero-scene { position: absolute; inset: 0; z-index: -1; transform: translateY(calc(var(--hero-progress, 0) * 90px)); animation: scene-in 2.2s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes scene-in { from { opacity: 0; filter: blur(28px); transform: scale(1.12); } to { opacity: 1; filter: blur(0); } }
 .hero-streaks { position: absolute; inset: 0; overflow: hidden; }
@@ -87,10 +87,10 @@
 /* fine halftone screen over the light */
 .hero-dither { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(2,10,8,.92) 0 42%, transparent 46%); background-size: 4px 4px; opacity: .9; mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%); }
 .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 55%, rgba(2,10,8,.55), transparent 55%), linear-gradient(180deg, transparent 55%, #050806 100%); }
-.hero-copy { max-width: 1180px; display: grid; justify-items: center; gap: 28px; transform: translateY(calc(var(--hero-out, 0) * -40px)) scale(calc(1 - var(--hero-out, 0) * .05)); opacity: calc(1 - var(--hero-out, 0) * 1.1); filter: blur(calc(var(--hero-out, 0) * 16px)); }
-.hero h1 { font-size: clamp(34px, 4.7vw, 64px); line-height: 1.04; text-wrap: balance; font-weight: 500; letter-spacing: -.045em; background: linear-gradient(180deg, #fff 30%, #a9b8a8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-copy { max-width: 1240px; display: grid; justify-items: center; gap: 28px; transform: translateY(calc(var(--hero-out, 0) * -40px)) scale(calc(1 - var(--hero-out, 0) * .05)); opacity: calc(1 - var(--hero-out, 0) * 1.1); filter: blur(calc(var(--hero-out, 0) * 16px)); }
+.hero h1 { font-size: clamp(36px, 5vw, 70px); line-height: 1.04; text-wrap: balance; font-weight: 500; letter-spacing: -.045em; background: linear-gradient(180deg, #fff 30%, #a9b8a8); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .nowrap { white-space: nowrap; }
-.hero p { max-width: 900px; color: #b3bfb1; font-size: 18px; line-height: 1.65; text-wrap: balance; }
+.hero p { max-width: 960px; color: #b3bfb1; font-size: 20px; line-height: 1.65; text-wrap: balance; }
 .hero .hero-line2 { display: block; margin-top: .18em; font-size: .72em; letter-spacing: -.035em; background: linear-gradient(180deg, #d8e3d3 20%, #6d7f6c); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 /* intro: each hero piece fades from blur to sharp in sequence */

@@ -79,7 +79,7 @@ function ArchitectureGlyph({ type }: { type: 'pool' | 'hooks' | 'liquidity' | 'p
 }
 
 
-function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }: { children: ReactNode; delay?: number; className?: string; as?: 'div' | 'section' | 'li' | 'article' }) {
+export function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }: { children: ReactNode; delay?: number; className?: string; as?: 'div' | 'section' | 'li' | 'article' }) {
   return (
     <Tag className={`reveal ${className}`} data-reveal style={{ '--reveal-delay': `${delay}ms` } as CSSProperties}>
       {children}
@@ -87,7 +87,7 @@ function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }: { chil
   );
 }
 
-function SectionHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
+export function SectionHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
     <Reveal className="section-head">
       <h2>{title}</h2>
@@ -218,18 +218,18 @@ const faqs = [
   { q: 'How do I become a relayer?', a: 'Open the relayer page, create a relayer wallet, send gas to it and tick the chains you want to serve. A chain switches on only when the wallet holds enough gas for several actions.' },
 ];
 
-function Navbar() {
+export function Navbar({ home = '' }: { home?: string }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
     <header className="nav" data-open={open}>
-      <a className="nav-brand" href="#top" onClick={close} aria-label="Nullpools home" data-testid="link-brand-home">
+      <a className="nav-brand" href={`${home || ''}${home ? '' : '#top'}` || '/'} onClick={close} aria-label="Nullpools home" data-testid="link-brand-home">
         <span className="nav-logo"><img src="/nullpools-logo.png" alt="" width="22" height="22" /></span>
         <span>Nullpools</span>
       </a>
       <nav className="nav-pill" aria-label="Main navigation">
         {navItems.map((item) => (
-          <a key={item.href} href={item.href} onClick={close} data-testid={`link-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}>{item.label}</a>
+          <a key={item.href} href={`${home}${item.href}`} onClick={close} data-testid={`link-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}>{item.label}</a>
         ))}
       </nav>
       <a className="btn btn-outline nav-cta" href="/app" data-testid="link-nav-explore">Launch a market</a>
@@ -237,22 +237,24 @@ function Navbar() {
         <span /><span />
       </button>
       <div className="nav-mobile" id="mobile-menu">
-        {navItems.map((item) => <a key={item.href} href={item.href} onClick={close}>{item.label}</a>)}
+        {navItems.map((item) => <a key={item.href} href={`${home}${item.href}`} onClick={close}>{item.label}</a>)}
         <a className="btn btn-primary" href="/app" onClick={close}>Launch a market</a>
       </div>
     </header>
   );
 }
 
-function HeroScene() {
+export function HeroScene({ cards = true }: { cards?: boolean }) {
   return (
     <div className="hero-scene" aria-hidden="true">
       <div className="hero-streaks"><b /><b /><b /><i /><i /><i /></div>
       <div className="hero-dither" />
+      {cards && <>
       <div className="float-card float-card-a"><b>order.swap</b><span><i>nonce</i>41</span><span><i>fee_bps</i>10</span><span><i>sig</i>ML-DSA-44</span><span><i></i>2420 B</span></div>
       <div className="float-card float-card-b"><b>account</b><span><i>id</i>keccak256(pk)</span><span><i></i>0x9f3a…c41e</span></div>
       <div className="float-card float-card-c"><b>vault</b><span><i>owner</i>0x0</span><span><i>upgradeable</i>false</span><span><i>max_fee_bps</i>100</span></div>
       <div className="float-card float-card-d"><span><i>signer</i><em>▮▮▮▮▮▮ ▮▮▮</em></span></div>
+      </>}
     </div>
   );
 }
@@ -267,6 +269,32 @@ function FaqRain() {
     <div className="rain" aria-hidden="true">
       {lines.map((line, i) => <i key={i} className={line.hot ? 'hot' : undefined} style={{ left: line.left, '--h': `${line.h}%`, '--o': line.o, animationDelay: `-${line.d}s` } as CSSProperties} />)}
     </div>
+  );
+}
+
+export function Footer({ home = '' }: { home?: string }) {
+  return (
+    <footer className="footer-wrap">
+      <div className="footer-mark" aria-hidden="true" data-reveal>
+        <span data-text="Nullpools">Nullpools</span>
+      </div>
+      <div className="footer">
+        <div className="footer-main">
+          <a className="nav-brand" href={home || '#top'} aria-label="Nullpools home" data-testid="link-footer-home">
+            <span className="nav-logo"><img src="/nullpools-logo.png" alt="" width="22" height="22" /></span><span>Nullpools</span>
+          </a>
+          <nav className="footer-links" aria-label="Footer navigation">
+            {navItems.map((item) => <a key={item.href} href={`${home}${item.href}`}>{item.label}</a>)}
+            <a href={hookDocs} target="_blank" rel="noreferrer" data-testid="link-footer-hooks-docs">Uniswap v4 hooks</a>
+            <a href="/changelog">Changelog</a>
+          </nav>
+        </div>
+        <div className="footer-bottom">
+          <p>Shadow markets. Post-quantum accounts.</p>
+          <span>Create → Deposit → Sign → Relay → Settle</span>
+        </div>
+      </div>
+    </footer>
   );
 }
 
@@ -344,7 +372,7 @@ export default function LandingPage() {
           </Reveal>
           <Reveal delay={360} className="hero-actions">
             <a className="btn btn-glow" href="/app" data-testid="link-hero-markets">Launch a market <Arrow /></a>
-            <a className="btn btn-ghost" href="/app#network" data-testid="link-hero-relayer">Become a relayer</a>
+            <a className="btn btn-ghost" href="/become-relayer" data-testid="link-hero-relayer">Become a relayer</a>
           </Reveal>
         </div>
       </section>
@@ -449,7 +477,7 @@ export default function LandingPage() {
           Relayers submit signed orders onchain and keep the fee the user signed. Fund a wallet with gas, pick your chains, and start serving. No permission needed.
         </SectionHead>
         <Reveal className="hero-actions relayers-actions">
-          <a className="btn btn-glow" href="/app#network" data-testid="link-relayers-become">Become a relayer <Arrow /></a>
+          <a className="btn btn-glow" href="/become-relayer" data-testid="link-relayers-become">Become a relayer <Arrow /></a>
         </Reveal>
       </section>
 
@@ -534,27 +562,7 @@ export default function LandingPage() {
         </Reveal>
       </section>
 
-      <footer className="footer-wrap">
-        <div className="footer-mark" aria-hidden="true" data-reveal>
-          <span data-text="Nullpools">Nullpools</span>
-        </div>
-        <div className="footer">
-          <div className="footer-main">
-            <a className="nav-brand" href="#top" aria-label="Nullpools home" data-testid="link-footer-home">
-              <span className="nav-logo"><img src="/nullpools-logo.png" alt="" width="22" height="22" /></span><span>Nullpools</span>
-            </a>
-            <nav className="footer-links" aria-label="Footer navigation">
-              {navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
-              <a href={hookDocs} target="_blank" rel="noreferrer" data-testid="link-footer-hooks-docs">Uniswap v4 hooks</a>
-              <a href="/changelog">Changelog</a>
-            </nav>
-          </div>
-          <div className="footer-bottom">
-            <p>Shadow markets. Post-quantum accounts.</p>
-            <span>Create → Deposit → Sign → Relay → Settle</span>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }
