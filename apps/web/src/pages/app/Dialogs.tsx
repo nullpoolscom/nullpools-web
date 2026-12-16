@@ -29,10 +29,36 @@ function PrivateLink({ ctx, kind }: { ctx: AppCtx; kind: 'deposit' | 'withdraw' 
   );
 }
 
+type DepositMethod = 'transfer' | 'route' | 'wallet';
+const DEPOSIT_METHODS: { id: DepositMethod; title: string; text: string }[] = [
+  { id: 'transfer', title: 'Deposit by transfer', text: 'Get an address and send to it from any wallet or exchange. Not private: the transfer and the deposit are public.' },
+  { id: 'route', title: 'Private route', text: 'Pay through an exchange route so your wallet is not linked to your account on-chain. Takes a few minutes and has exchange fees.' },
+  { id: 'wallet', title: 'From my wallet', text: 'Connect a wallet and deposit straight into the vault. That wallet is linked to your account on-chain.' },
+];
+
+/** First step of Deposit: pick how, then continue. Nothing connects until the next step. */
+function DepositChoice({ onContinue }: { onContinue: (m: DepositMethod) => void }) {
+  const [picked, setPicked] = useState<DepositMethod | null>(null);
+  return (
+    <div className="space-y-5">
+      <div role="radiogroup" aria-label="How do you want to deposit?" className="space-y-2.5">
+        {DEPOSIT_METHODS.map((m) => (
+          <button key={m.id} type="button" role="radio" aria-checked={picked === m.id} onClick={() => setPicked(m.id)} className={`w-full rounded-xl border px-4 py-3.5 text-left transition ${picked === m.id ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03] hover:bg-white/[.06]'}`}>
+            <span className="block text-sm font-semibold text-white">{m.title}</span>
+            <span className="mt-1 block text-[12px] leading-5 text-[#9d96b2]">{m.text}</span>
+          </button>
+        ))}
+      </div>
+      <button className={primaryBtn + ' w-full'} disabled={!picked} onClick={() => picked && onContinue(picked)}>Continue</button>
+    </div>
+  );
+}
+
 export function DepositDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => void }) {
   const { chain, setChain, account, view, link } = ctx;
   const [token, setToken] = useState<string>(view.tokens[0]?.address ?? '');
   const [amount, setAmount] = useState('');
+  const [step, setStep] = useState<'choose' | 'wallet'>('choose');
   const a = useAction();
   const getWallet = useWalletClient(link, chain);
   const meta = view.tokens.find((t) => t.address.toLowerCase() === token.toLowerCase()) ?? view.tokens[0];
@@ -51,8 +77,10 @@ export function DepositDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => vo
   });
 
   return (
-    <Modal title="Deposit" subtitle="Move tokens from your wallet into the vault, credited to your shadow account." onClose={onClose} locked={a.busy}>
-      {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : a.done ? <Done done={a.done} chain={chain} onClose={onClose} /> : (
+    <Modal title="Deposit" subtitle={step === 'choose' ? 'Choose how to put funds into your shadow account.' : 'Move tokens from your wallet into the vault, credited to your shadow account.'} onClose={onClose} locked={a.busy}>
+      {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : a.done ? <Done done={a.done} chain={chain} onClose={onClose} /> : step === 'choose' ? (
+        <DepositChoice onContinue={(m) => (m === 'wallet' ? setStep('wallet') : ctx.open(m === 'transfer' ? 'transfer-deposit' : 'route-deposit'))} />
+      ) : (
         <div className="space-y-5">
           <ChainPicker value={chain} onChange={setChain} />
           {(!chain.vault || ctx.activation.of(chain) === 'inactive') && <NotDeployed ctx={ctx} onClose={onClose} />}
@@ -65,9 +93,8 @@ export function DepositDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => vo
             {link.address && meta && <p className="mt-2 text-[10px] text-[#8b8499]">Wallet balance: {have === undefined ? '…' : formatAmount(have, meta.decimals)} {meta.symbol}{have ? <button className="ml-2 underline" onClick={() => setAmount(formatAmount(have, meta.decimals, 18))}>Max</button> : null}</p>}
           </div>
           <div className="space-y-1 rounded-xl border border-white/[.08] bg-white/[.025] p-3 text-[10px] text-[#9d96b2]"><p>Credited to account</p><p className={`${codeClass} break-all text-[#e9e4f5]`}>{account.accountId}</p><p className="pt-1">Your wallet has no rights over it afterwards. Only your recovery words do.</p></div>
-          <button type="button" onClick={() => ctx.open('transfer-deposit')} className="w-full rounded-xl border border-white/[.1] bg-white/[.03] px-4 py-3 text-left text-[12px] text-[#cfc8e4] transition hover:bg-white/[.07]"><b className="text-white">Deposit by transfer</b> Get an address to send to from any wallet or exchange.</button>
-          <PrivateLink ctx={ctx} kind="deposit" />
           {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
+          {!a.busy && <button type="button" className="text-[12px] text-[#9d96b2] underline underline-offset-4" onClick={() => setStep('choose')}>Back to deposit options</button>}
           {a.busy ? <Progress step={a.step} /> : !link.address ? (
             <button className={primaryBtn + ' w-full'} onClick={link.connect}>Connect wallet</button>
           ) : (
