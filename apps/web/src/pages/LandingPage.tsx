@@ -1,3 +1,4 @@
+import { activeEvmChains } from '../lib/evmChains';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, ChevronDown, CircleDashed, Copy, Layers, Link2, LoaderCircle, Route, Scan, Shuffle, ShieldCheck, Zap } from 'lucide-react';
 import type { IconType } from 'react-icons';
@@ -354,7 +355,13 @@ export default function LandingPage() {
       <section className="logos" aria-labelledby="pairs-title">
         <Reveal className="logos-head">
           <p id="pairs-title">Any token pair, open to create.</p>
-          <p className="muted">Built for Robinhood Chain, Ethereum, HyperEVM, Elysium, BNB Chain, Base and Polygon. More chains coming soon.</p>
+          <p className="muted">Each chain has its own vault and pairs stay on one chain. More chains coming soon.</p>
+          <ul className="chain-logos" aria-label="Supported chains">
+            {activeEvmChains.map((c) => (
+              <li key={c.id}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>
+            ))}
+            <li className="soon">More coming soon</li>
+          </ul>
         </Reveal>
         <div className="ticker-stack">
           {tickerRows.map((row) => <TickerRow key={row.direction} {...row} />)}

@@ -8,6 +8,8 @@ import type { Address } from 'viem';
 export interface EvmChainInfo {
   id: string;
   name: string;
+  /** Official chain logo served from /chains. */
+  logo: string;
   chainId: number;
   nativeSymbol: string;
   rpcUrl: string | null;
@@ -22,6 +24,7 @@ export const activeEvmChains: readonly EvmChainInfo[] = [
   {
     id: 'robinhood',
     name: 'Robinhood Chain',
+    logo: '/chains/robinhood.svg',
     chainId: 4663,
     nativeSymbol: 'ETH',
     rpcUrl: '/api/robinhood-rpc',
@@ -31,6 +34,7 @@ export const activeEvmChains: readonly EvmChainInfo[] = [
   {
     id: 'ethereum',
     name: 'Ethereum',
+    logo: '/chains/ethereum.svg',
     chainId: 1,
     nativeSymbol: 'ETH',
     rpcUrl: 'https://ethereum-rpc.publicnode.com',
@@ -40,6 +44,7 @@ export const activeEvmChains: readonly EvmChainInfo[] = [
   {
     id: 'hyperevm',
     name: 'HyperEVM',
+    logo: '/chains/hyperevm.svg',
     chainId: 999,
     nativeSymbol: 'HYPE',
     rpcUrl: 'https://rpc.hyperliquid.xyz/evm',
@@ -49,17 +54,19 @@ export const activeEvmChains: readonly EvmChainInfo[] = [
   {
     id: 'elysium',
     name: 'Elysium',
+    logo: '/chains/elysium.png',
     chainId: 99901,
     nativeSymbol: 'HYPE',
-    // Mainnet chain id is confirmed by several indexers, but no official public RPC URL
-    // was found. Set VITE_ELYSIUM_RPC_URL once the endpoint is verified.
-    rpcUrl: (import.meta.env.VITE_ELYSIUM_RPC_URL as string | undefined) || null,
+    // Public endpoint as listed in the ethereum-lists/chains registry (chain id 99901).
+    // Override with VITE_ELYSIUM_RPC_URL if Kinetiq publishes a different one.
+    rpcUrl: (import.meta.env?.VITE_ELYSIUM_RPC_URL as string | undefined) || 'https://rpc.elysium.kinetiq.xyz',
     explorerUrl: null,
     l2: true,
   },
   {
     id: 'bnb',
     name: 'BNB Chain',
+    logo: '/chains/bnb.svg',
     chainId: 56,
     nativeSymbol: 'BNB',
     rpcUrl: 'https://bsc-rpc.publicnode.com',
@@ -69,6 +76,7 @@ export const activeEvmChains: readonly EvmChainInfo[] = [
   {
     id: 'base',
     name: 'Base',
+    logo: '/chains/base.svg',
     chainId: 8453,
     nativeSymbol: 'ETH',
     rpcUrl: 'https://base-rpc.publicnode.com',
@@ -78,6 +86,7 @@ export const activeEvmChains: readonly EvmChainInfo[] = [
   {
     id: 'polygon',
     name: 'Polygon',
+    logo: '/chains/polygon.svg',
     chainId: 137,
     nativeSymbol: 'POL',
     rpcUrl: 'https://polygon-bor-rpc.publicnode.com',

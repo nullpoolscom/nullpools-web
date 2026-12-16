@@ -145,5 +145,32 @@
 
 .rl-hero h1 { text-wrap: balance; }
 .rl-address + .rl-note { margin-bottom: 18px; }
-.rl-side { position: sticky; top: 88px; }
-@media (max-width: 960px) { .rl-side { position: static; } }
+
+.rl-logo { flex: none; width: 40px; height: 40px; border-radius: 12px; object-fit: contain; background: rgba(255,255,255,.04); padding: 4px; }
+.rl-logo[src$='.png'] { padding: 0; border-radius: 50%; }
+.rl-plus { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px dashed var(--rl-line-strong); color: var(--rl-muted); }
+.rl-stack { display: grid; gap: 24px; min-width: 0; }
+.rl-field { display: grid; gap: 8px; margin-bottom: 14px; font-size: 12.5px; color: var(--rl-muted); }
+.rl-field input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--rl-line-strong); background: var(--rl-panel-2); color: var(--rl-text); font: 13px ui-monospace, monospace; }
+.rl-field input:focus { outline: 2px solid rgba(31, 212, 154, .5); outline-offset: 1px; }
+.rl-field input[aria-invalid='true'] { border-color: var(--rl-danger); }
+.rl-error { margin: -6px 0 12px; color: var(--rl-danger); font-size: 12.5px; }
+.rl-chain-foot { align-items: center; justify-content: space-between; gap: 8px; }
+.rl-sent { color: var(--rl-muted); font-size: 12px; }
+.rl-code { margin-top: 14px; border: 1px solid var(--rl-line); border-radius: 12px; overflow: hidden; background: #060f0c; }
+.rl-code-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--rl-line); color: var(--rl-muted); font-size: 12px; }
+.rl-code-head .rl-btn { padding: 5px 12px; font-size: 12.5px; }
+.rl-code pre { margin: 0; padding: 14px; overflow-x: auto; font: 12.5px/1.65 ui-monospace, monospace; color: #cfe3dc; }
+.rl-note code { padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.07); font-size: 12.5px; }
+.rl-foot { margin: 14px 0 0; }
+.rl-note b { color: var(--rl-text); font-weight: 600; }
+
+.relayer .rl-note { margin-bottom: 16px; }
+.relayer .rl-main-head .rl-note { margin-bottom: 18px; }
+.relayer .rl-note.rl-foot { margin: 14px 0 0; }
+.relayer .rl-error { margin: -6px 0 12px; }
+
+.rl-stack { grid-template-columns: minmax(0, 1fr); }
+.rl-grid > * { min-width: 0; }
+.rl-code { min-width: 0; }
+.rl-code pre { max-width: 100%; }
