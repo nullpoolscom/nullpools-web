@@ -1,5 +1,5 @@
 import { activeEvmChains } from '../lib/evmChains';
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, ChevronDown, CircleDashed, Copy, Layers, Link2, LoaderCircle, Route, Scan, Shuffle, ShieldCheck, Zap } from 'lucide-react';
 import type { IconType } from 'react-icons';
 import { SiApple, SiBitcoin, SiEthereum, SiNvidia, SiTesla } from 'react-icons/si';
@@ -20,18 +20,8 @@ const tickerTokens: Record<string, { name: string; Icon?: IconType; img?: string
   TSLA: { name: 'Tesla', Icon: SiTesla, fallback: 'T' },
 };
 
-const tickerRows: { direction: 'right' | 'left'; label: string; pairs: TickerPair[] }[] = [
-  {
-    direction: 'right',
-    label: 'Compatible token pair examples moving left to right',
-    pairs: [['ETH', 'USDG'], ['ETH', 'NVDA'], ['ETH', 'PONS'], ['AAPL', 'PONS'], ['ETH', 'BTC'], ['ETH', 'TSLA']],
-  },
-  {
-    direction: 'left',
-    label: 'Compatible token pair examples moving right to left',
-    pairs: [['USDG', 'PONS'], ['ETH', 'AAPL'], ['PONS', 'BTC'], ['NVDA', 'USDG'], ['TSLA', 'PONS'], ['BTC', 'AAPL']],
-  },
-];
+/** A short, curated set. Any pair can be created; these are examples. */
+const featuredPairs: readonly TickerPair[] = [['ETH', 'BTC'], ['ETH', 'TSLA'], ['ETH', 'USDG'], ['USDG', 'PONS'], ['BTC', 'AAPL'], ['ETH', 'NVDA']];
 
 function TokenMark({ symbol }: { symbol: string }) {
   const token = tickerTokens[symbol];
@@ -48,38 +38,129 @@ function TokenMark({ symbol }: { symbol: string }) {
   );
 }
 
-function TickerPairCard({ pair }: { pair: TickerPair }) {
+function PairCard({ pair, index, side }: { pair: TickerPair; index: number; side: 'l' | 'r' }) {
   return (
-    <div className="ticker-card" role="listitem">
-      <span className="ticker-token">
-        <TokenMark symbol={pair[0]} />
-        <span>{pair[0]}</span>
-      </span>
+    <li className={`sz-pair sz-pair-${side}`} style={{ '--i': index } as CSSProperties}>
+      <span className="ticker-token"><TokenMark symbol={pair[0]} /><span>{pair[0]}</span></span>
       <span className="ticker-separator" aria-hidden="true">/</span>
-      <span className="ticker-token">
-        <TokenMark symbol={pair[1]} />
-        <span>{pair[1]}</span>
-      </span>
-    </div>
+      <span className="ticker-token"><TokenMark symbol={pair[1]} /><span>{pair[1]}</span></span>
+    </li>
   );
 }
 
-function TickerRow({ direction, label, pairs }: { direction: 'right' | 'left'; label: string; pairs: TickerPair[] }) {
+/** Thousands of tiny particles falling around a dark core. Drawn on a canvas; scroll sets zoom and tilt through CSS variables. */
+function VortexDust() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const root = document.documentElement;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const small = window.innerWidth < 900;
+    const count = small ? 3000 : 8000;
+    const rmin = 0.46;
+    const rmax = 1.0;
+    const tint = [[116, 216, 135], [116, 216, 135], [120, 230, 150], [214, 255, 220], [255, 129, 44], [255, 170, 100]];
+    const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+    const born = (initial: boolean) => {
+      const u = Math.random();
+      const r = initial ? rmin + (rmax - rmin) * u * u : rmax * (0.92 + Math.random() * 0.1);
+      const arm = Math.floor(Math.random() * 5);
+      const diffuse = Math.random() < 0.38;
+      return {
+        r,
+        th: diffuse ? Math.random() * Math.PI * 2 : (arm * Math.PI * 2) / 5 + 3.2 * Math.log(r / rmin) + gauss() * 0.55,
+        sz: 0.7 + Math.random() * 1.5,
+        a: 0.35 + Math.random() * 0.65,
+        c: tint[Math.floor(Math.random() * tint.length)]!,
+      };
+    };
+    const dust = Array.from({ length: count }, () => born(true));
+    let W = 0; let H = 0; let dpr = 1;
+    const resize = () => {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    };
+    resize();
+    const ro = new ResizeObserver(resize); ro.observe(canvas);
+    const num = (k: string) => parseFloat(root.style.getPropertyValue(k)) || 0;
+    let raf = 0; let last = performance.now(); let visible = true;
+    const draw = (now: number) => {
+      raf = 0;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const enter = reduce ? 1 : num('--sz-enter'); const dive = num('--sz-dive'); const out = num('--sz-out');
+      const alpha = enter * (1 - out * 0.96);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (alpha > 0.01) {
+        const mobile = W <= 900;
+        const D = mobile ? Math.min(W * 0.78, H * 0.38) : Math.min(W * 0.5, H * 0.52);
+        const R0 = D / 2;
+        const scale = 0.5 + enter * 0.5 + dive * 3.9 - out * 2.6;
+        const squash = Math.max(0.25, Math.cos(out * 1.26));
+        const cx = W / 2; const cy = H * (mobile ? 0.25 : 0.41);
+        ctx.globalCompositeOperation = 'lighter';
+        const grow = 1 + Math.max(0, scale - 1) * 0.18;
+        for (const p of dust) {
+          if (!reduce) {
+            p.th += (dt * 0.62) / Math.pow(p.r / rmin, 1.5);
+            p.r -= dt * 0.012 * (1 + dive * 2);
+            if (p.r < rmin) Object.assign(p, born(false));
+          }
+          const rr = p.r * R0 * scale;
+          const x = cx + Math.cos(p.th) * rr; const y = cy + Math.sin(p.th) * rr * squash;
+          if (x < -8 || x > W + 8 || y < -8 || y > H + 8) continue;
+          const near = 1 - (p.r - rmin) / (rmax - rmin);
+          const al = Math.min(1, p.a * (0.4 + near * 0.9) * alpha);
+          const s = p.sz * grow * (0.7 + near * 0.6);
+          ctx.fillStyle = `rgba(${p.c[0]},${p.c[1]},${p.c[2]},${al.toFixed(3)})`;
+          ctx.fillRect(x - s / 2, y - s / 2, s, s);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      if (!reduce && visible) raf = requestAnimationFrame(draw);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      visible = !!e?.isIntersecting;
+      if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(draw); }
+    });
+    io.observe(canvas);
+    raf = requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); };
+  }, []);
+  return <canvas ref={ref} className="vx-dust" aria-hidden="true" />;
+}
+
+function Vortex() {
   return (
-    <div className="ticker-viewport" role="group" aria-label={label}>
-      <div className={`ticker-track ticker-track-${direction}`}>
-        {[0, 1, 2, 3].map((copy) => (
-          <div
-            className={`ticker-group${copy > 0 ? ' ticker-group-duplicate' : ''}`}
-            key={copy}
-            role={copy === 0 ? 'list' : 'presentation'}
-            aria-hidden={copy === 0 ? undefined : true}
-          >
-            {pairs.map((pair) => <TickerPairCard key={`${copy}-${pair.join('/')}`} pair={pair} />)}
-          </div>
-        ))}
-      </div>
-    </div>
+    <>
+      <VortexDust />
+      <div className="vx" aria-hidden="true"><i className="vx-core" /></div>
+    </>
+  );
+}
+
+/** The dark dimension behind the token-pair section. Purely visual; its reveal is driven by scroll. */
+function ShadowBackdrop() {
+  const motes = useMemo(() => Array.from({ length: 30 }, (_, i) => {
+    const r = (n: number) => { const x = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+    return { left: `${(r(1) * 100).toFixed(1)}%`, size: `${(1.5 + r(2) * 2.5).toFixed(1)}px`, delay: `${(-r(3) * 16).toFixed(1)}s`, dur: `${(11 + r(4) * 12).toFixed(1)}s`, warm: r(5) > 0.82 };
+  }), []);
+  return (
+    <>
+      <div className="sz-bg" aria-hidden="true"><div className="sz-bg-in">
+        <i className="sz-fog sz-fog-a" /><i className="sz-fog sz-fog-b" /><i className="sz-fog sz-fog-c" />
+        <i className="sz-beam sz-beam-a" /><i className="sz-beam sz-beam-b" /><i className="sz-beam sz-beam-c" />
+        <div className="sz-floor" />
+        <div className="sz-motes">{motes.map((m, i) => <b key={i} className={m.warm ? 'warm' : undefined} style={{ left: m.left, width: m.size, height: m.size, animationDelay: m.delay, animationDuration: m.dur }} />)}</div>
+        <div className="sz-scan" /><div className="sz-vignette" />
+      </div></div>
+      <div className="sz-ring sz-ring-in" aria-hidden="true" />
+      <div className="sz-ring sz-ring-out" aria-hidden="true" />
+      <div className="sz-flare" aria-hidden="true" />
+    </>
   );
 }
 
@@ -352,19 +433,32 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="logos" aria-labelledby="pairs-title">
-        <Reveal className="logos-head">
-          <p id="pairs-title">Any token pair, open to create.</p>
-          <p className="muted">Each chain has its own vault and pairs stay on one chain. More chains coming soon.</p>
-          <ul className="chain-logos" aria-label="Supported chains">
-            {activeEvmChains.map((c) => (
-              <li key={c.id}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>
-            ))}
-            <li className="soon">More coming soon</li>
-          </ul>
-        </Reveal>
-        <div className="ticker-stack">
-          {tickerRows.map((row) => <TickerRow key={row.direction} {...row} />)}
+      <section className="shadow-zone" aria-labelledby="pairs-title">
+        <ShadowBackdrop />
+        <div className="sz-pin">
+          <div className="sz-stage">
+            <Vortex />
+            <ul className="sz-pairs sz-pairs-l" aria-label="Example token pairs">
+              {featuredPairs.slice(0, 3).map((pair, i) => <PairCard key={pair.join('/')} pair={pair} index={i} side="l" />)}
+            </ul>
+            <ul className="sz-pairs sz-pairs-r" aria-label="More example token pairs">
+              {featuredPairs.slice(3).map((pair, i) => <PairCard key={pair.join('/')} pair={pair} index={i} side="r" />)}
+            </ul>
+            <div className="sz-copy sz-copy-1">
+              <h2 id="pairs-title">Any token pair, open to create.</h2>
+              <p>Pick two tokens on one chain and publish the market. Nobody has to approve it.</p>
+            </div>
+            <div className="sz-copy sz-copy-2">
+              <h3>Each chain has its own vault.</h3>
+              <p>Pairs stay on one chain. More chains coming soon.</p>
+              <ul className="chain-logos" aria-label="Supported chains">
+                {activeEvmChains.map((c) => (
+                  <li key={c.id}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>
+                ))}
+                <li className="soon">More coming soon</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
