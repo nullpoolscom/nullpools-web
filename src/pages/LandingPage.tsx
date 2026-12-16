@@ -1,5 +1,5 @@
 import { activeEvmChains } from '../lib/evmChains';
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, ChevronDown, CircleDashed, Copy, Layers, Link2, LoaderCircle, Route, Scan, Shuffle, ShieldCheck, Zap } from 'lucide-react';
 import type { IconType } from 'react-icons';
 import { SiApple, SiBitcoin, SiEthereum, SiNvidia, SiTesla } from 'react-icons/si';
@@ -20,18 +20,7 @@ const tickerTokens: Record<string, { name: string; Icon?: IconType; img?: string
   TSLA: { name: 'Tesla', Icon: SiTesla, fallback: 'T' },
 };
 
-const tickerRows: { direction: 'right' | 'left'; label: string; pairs: TickerPair[] }[] = [
-  {
-    direction: 'right',
-    label: 'Compatible token pair examples moving left to right',
-    pairs: [['ETH', 'USDG'], ['ETH', 'NVDA'], ['ETH', 'PONS'], ['AAPL', 'PONS'], ['ETH', 'BTC'], ['ETH', 'TSLA']],
-  },
-  {
-    direction: 'left',
-    label: 'Compatible token pair examples moving right to left',
-    pairs: [['USDG', 'PONS'], ['ETH', 'AAPL'], ['PONS', 'BTC'], ['NVDA', 'USDG'], ['TSLA', 'PONS'], ['BTC', 'AAPL']],
-  },
-];
+const featuredPairs: TickerPair[] = [['ETH', 'BTC'], ['ETH', 'USDG'], ['ETH', 'NVDA'], ['AAPL', 'PONS'], ['ETH', 'TSLA'], ['BTC', 'AAPL']];
 
 function TokenMark({ symbol }: { symbol: string }) {
   const token = tickerTokens[symbol];
@@ -48,38 +37,15 @@ function TokenMark({ symbol }: { symbol: string }) {
   );
 }
 
-function TickerPairCard({ pair }: { pair: TickerPair }) {
+function PairCard({ pair, index }: { pair: TickerPair; index: number }) {
   return (
-    <div className="ticker-card" role="listitem">
-      <span className="ticker-token">
+    <li className="pair-card" style={{ '--i': index } as CSSProperties}>
+      <span className="pair-marks" aria-hidden="true">
         <TokenMark symbol={pair[0]} />
-        <span>{pair[0]}</span>
-      </span>
-      <span className="ticker-separator" aria-hidden="true">/</span>
-      <span className="ticker-token">
         <TokenMark symbol={pair[1]} />
-        <span>{pair[1]}</span>
       </span>
-    </div>
-  );
-}
-
-function TickerRow({ direction, label, pairs }: { direction: 'right' | 'left'; label: string; pairs: TickerPair[] }) {
-  return (
-    <div className="ticker-viewport" role="group" aria-label={label}>
-      <div className={`ticker-track ticker-track-${direction}`}>
-        {[0, 1, 2, 3].map((copy) => (
-          <div
-            className={`ticker-group${copy > 0 ? ' ticker-group-duplicate' : ''}`}
-            key={copy}
-            role={copy === 0 ? 'list' : 'presentation'}
-            aria-hidden={copy === 0 ? undefined : true}
-          >
-            {pairs.map((pair) => <TickerPairCard key={`${copy}-${pair.join('/')}`} pair={pair} />)}
-          </div>
-        ))}
-      </div>
-    </div>
+      <span className="pair-name">{pair[0]}<i>/</i>{pair[1]}</span>
+    </li>
   );
 }
 
@@ -312,6 +278,35 @@ export default function LandingPage() {
   useScrollEffects();
   const [openFaq, setOpenFaq] = useState(0);
   const [unit, setUnit] = useState<FeeUnit>('percent');
+  const pairsRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const el = pairsRef.current;
+      if (!el) return;
+      const vh = window.innerHeight;
+      const top = el.getBoundingClientRect().top;
+      // 0 while the section is below the fold, 1 once its top reaches 18% of the viewport
+      const into = Math.min(1, Math.max(0, (vh - top) / (vh * 0.82)));
+      const out = Math.min(1, Math.max(0, window.scrollY / (vh * 0.9)));
+      root.style.setProperty('--pairs-p', into.toFixed(3));
+      root.style.setProperty('--hero-out', out.toFixed(3));
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+      root.style.removeProperty('--pairs-p');
+      root.style.removeProperty('--hero-out');
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.add('theme-landing');
@@ -352,19 +347,21 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="logos" aria-labelledby="pairs-title">
-        <Reveal className="logos-head">
-          <p id="pairs-title">Any token pair, open to create.</p>
-          <p className="muted">Each chain has its own vault and pairs stay on one chain. More chains coming soon.</p>
-          <ul className="chain-logos" aria-label="Supported chains">
-            {activeEvmChains.map((c) => (
-              <li key={c.id}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>
-            ))}
-            <li className="soon">More coming soon</li>
+      <section className="pairs" ref={pairsRef} aria-labelledby="pairs-title">
+        <div className="pairs-inner">
+          <div className="pairs-head">
+            <p id="pairs-title">Any token pair, open to create.</p>
+            <p className="muted">Each chain has its own vault and pairs stay on one chain. More chains coming soon.</p>
+            <ul className="chain-logos" aria-label="Supported chains">
+              {activeEvmChains.map((c) => (
+                <li key={c.id}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>
+              ))}
+              <li className="soon">More coming soon</li>
+            </ul>
+          </div>
+          <ul className="pair-grid" aria-label="Example token pairs">
+            {featuredPairs.map((pair, i) => <PairCard key={pair.join('/')} pair={pair} index={i} />)}
           </ul>
-        </Reveal>
-        <div className="ticker-stack">
-          {tickerRows.map((row) => <TickerRow key={row.direction} {...row} />)}
         </div>
       </section>
 
