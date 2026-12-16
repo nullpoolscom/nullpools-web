@@ -377,9 +377,9 @@ export default function LandingPage() {
       <section className="hero" aria-labelledby="hero-title">
         <HeroScene />
         <div className="hero-copy">
-          <Reveal delay={120}><h1 id="hero-title">Shadow swap pools on any EVM chain. <span className="hero-line2">Trade from an account that is not your wallet.</span></h1></Reveal>
+          <Reveal delay={120}><h1 id="hero-title">Post-quantum shadow pools <span className="hero-line2">for every EVM chain.</span></h1></Reveal>
           <Reveal delay={240}>
-            <p>Nullpools lets anyone deploy a shadow swap pool for any token pair on any EVM-compatible chain, with no permission needed. You trade from a post-quantum <span className="nowrap">ML-DSA</span> account that is separate from your wallet, relayers submit your orders so your wallet never signs a swap, and your funds sit in a shared pool with no owner and no way to change its code. Deposits and withdrawals are public on-chain.</p>
+            <p>An interoperable protocol enabling anyone to permissionlessly deploy shadow swap pools across all EVM-compatible chains. Accounts are authorized with NIST-standardized <span className="nowrap">ML-DSA</span> (FIPS 204) post-quantum signatures and kept separate from your wallet. Relayers submit your orders, so your wallet never signs a swap, and funds sit in a shared pool with no owner and no way to change its code. Deposits and withdrawals are public on-chain.</p>
           </Reveal>
           <Reveal delay={360} className="hero-actions">
             <a className="btn btn-glow" href="/app" data-testid="link-hero-markets">Launch a market <Arrow /></a>
