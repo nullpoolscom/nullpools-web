@@ -456,7 +456,7 @@ export default function LandingPage() {
       </section>
 
       <section className="section" id="features" aria-labelledby="features-title">
-        <SectionHead title={<span id="features-title">Built for creators, private by design.</span>} />
+        <SectionHead title={<span id="features-title">Permissionless, ownerless and secured by post-quantum keys.</span>} />
         <div className="grid-2">
           {featureCards.map((card, index) => (
             <Reveal key={card.title} delay={(index % 2) * 120} className={`card feature-card tone-${card.tone}`}>

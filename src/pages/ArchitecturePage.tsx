@@ -202,7 +202,7 @@ export default function ArchitecturePage() {
         <Reveal className="rp-risks"><ul>{limits.map((l) => <li key={l}>{l}</li>)}</ul></Reveal>
       </section>
 
-      <CtaSection id="ar-cta" title="Follow one order end to end." text="From recovery words to a settled swap, step by step.">
+      <CtaSection id="ar-cta" title="Follow one order end to end." text="Create an account, sign an order, settle a swap. Step by step.">
         <a className="btn btn-glow" href="/protocol-flow">See the protocol flow <Arrow /></a>
         <a className="btn btn-ghost" href="/fees">How fees work</a>
       </CtaSection>
