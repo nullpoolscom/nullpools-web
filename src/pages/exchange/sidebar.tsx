@@ -60,3 +60,7 @@ export function useWordCheck(words: string) {
   const ok = picks.every((p, i) => (typed[i] ?? '').trim().toLowerCase() === list[p]);
   return { picks, typed, setTyped, ok };
 }
+
+export function Spin() {
+  return <span className="ex-spin" aria-hidden="true" />;
+}

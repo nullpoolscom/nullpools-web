@@ -8,7 +8,7 @@ import { cancelOnChain, depositToVault, isNonceUsed, selfRelay } from '../../lib
 import { formatAmount, parseAmount, shortHex } from '../../lib/vault/format';
 import { relayerFeeFor, signCancel, signSwap, signWithdraw, toFeedBody, type OrderContext } from '../../lib/vault/trade';
 import { cancelOrderCalldata, submitOrderCalldata, type OrderBody } from '../../lib/starknet/ledgerCodec';
-import type { SignRequest } from './sidebar';
+import { Spin, type SignRequest } from './sidebar';
 import type { StarknetLink } from '../../lib/starknet/ledgerWallet';
 import { publicClientFor, useWalletClient, type VaultView, type WalletLink } from './data';
 import { loadLocalOrders, saveLocalOrder } from './localOrders';
@@ -51,10 +51,11 @@ function Result({ chain, a }: { chain: EvmChainInfo; a: ReturnType<typeof useAct
   const url = a.done?.hash ? explorerTxUrl(chain, a.done.hash) : null;
   return (
     <>
-      {a.busy && a.step && <p className="ex-msg">{a.step}…</p>}
+      {a.busy && <div className="ex-progress" role="status"><Spin /><span>{a.step ?? 'Working'}<i className="ex-dots" aria-hidden="true" /></span><em className="ex-bar" aria-hidden="true" /></div>}
       {a.error && <p className="ex-msg ex-bad" role="alert">{a.error}</p>}
       {a.done && (
-        <p className="ex-msg ex-good" role="status">
+        <p className="ex-msg ex-good ex-pop" role="status">
+          <svg className="ex-check" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="9" /><path d="M5.5 10.5l3 3 6-6.5" /></svg>
           {a.done.message}
           {a.done.hash && (url ? <> <a href={url} target="_blank" rel="noreferrer">{shortHex(a.done.hash)}</a></> : <> {shortHex(a.done.hash)}</>)}
         </p>
@@ -156,7 +157,7 @@ export function DepositPanel({ chain, account, view, link }: PanelProps) {
           <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.0" />
         </label>
         {link.address
-          ? <button className="ex-btn ex-primary" type="submit" disabled={a.busy || !enough}>{a.busy ? 'Working…' : parsed !== null && !enough ? 'Not enough in wallet' : 'Deposit'}</button>
+          ? <button className="ex-btn ex-primary" type="submit" disabled={a.busy || !enough}>{a.busy ? <><Spin />Working…</> : parsed !== null && !enough ? 'Not enough in wallet' : 'Deposit'}</button>
           : <button className="ex-btn ex-primary" type="button" onClick={link.connect}>Connect wallet</button>}
         <Result chain={chain} a={a} />
       </form>
@@ -213,10 +214,10 @@ function SendButtons({ disabled, busy, onLedger: runLedger, onFeed: runFeed, onS
     <div className="ex-actions">
       {stark.configured ? (
         <button className="ex-btn ex-primary" type="button" disabled={(disabled && !needsStarkWallet) || busy} onClick={needsStarkWallet ? () => { const w = stark.wallets[0]; if (w) void stark.connect(w).catch(() => undefined); } : onLedger}>
-          {busy ? 'Working…' : needsStarkWallet ? (stark.wallets.length ? 'Connect Starknet wallet' : 'No Starknet wallet found') : 'Sign and post to ledger'}
+          {busy ? <><Spin />Working…</> : needsStarkWallet ? (stark.wallets.length ? 'Connect Starknet wallet' : 'No Starknet wallet found') : 'Sign and post to ledger'}
         </button>
       ) : null}
-      <button className={`ex-btn${stark.configured ? '' : ' ex-primary'}`} type="button" disabled={disabled || busy} onClick={onFeed}>{busy ? 'Working…' : 'Sign and send to relayer feed'}</button>
+      <button className={`ex-btn${stark.configured ? '' : ' ex-primary'}`} type="button" disabled={disabled || busy} onClick={onFeed}>{busy ? <><Spin />Working…</> : 'Sign and send to relayer feed'}</button>
       <button className="ex-btn" type="button" disabled={busy || (!!link.address && disabled)} onClick={link.address ? onSelf : link.connect}>{link.address ? 'Sign and execute myself' : 'Connect wallet to execute myself'}</button>
     </div>
   );

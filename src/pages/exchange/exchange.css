@@ -136,3 +136,32 @@
 .ex .ex-flow span { color: var(--muted); font-size: 12.5px; }
 .ex .ex-verify { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .ex .ex-sign { border-color: var(--line-strong); }
+
+/* Motion */
+@keyframes ex-spin { to { transform: rotate(360deg); } }
+@keyframes ex-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ex-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+@keyframes ex-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%, 100% { content: '...'; } }
+@keyframes ex-draw { to { stroke-dashoffset: 0; } }
+@keyframes ex-shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+@keyframes ex-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(207,214,218,0); } 50% { box-shadow: 0 0 0 4px rgba(207,214,218,.14); } }
+.ex .ex-spin { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ex-spin .7s linear infinite; }
+.ex .ex-btn:disabled .ex-spin { opacity: .8; }
+.ex .ex-progress { position: relative; display: flex; align-items: center; gap: 0; padding: 12px 14px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); color: var(--text); font-size: 13.5px; overflow: hidden; animation: ex-rise .25s ease both; }
+.ex .ex-progress .ex-spin { margin-right: 10px; }
+.ex .ex-dots::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: ex-dots 1.2s steps(1) infinite; }
+.ex .ex-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 40%; background: linear-gradient(90deg, transparent, #cfd6da, transparent); animation: ex-slide 1.3s ease-in-out infinite; }
+.ex .ex-pop { display: flex; align-items: flex-start; gap: 8px; animation: ex-rise .3s ease both; }
+.ex .ex-check { flex: none; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.ex .ex-check path { stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; animation: ex-draw .45s .15s ease forwards; }
+.ex .ex-check circle { opacity: .5; }
+.ex p.ex-bad { animation: ex-shake .35s ease both; }
+.ex .ex-panel { animation: ex-rise .25s ease both; }
+.ex .ex-card.ex-sign { animation: ex-rise .3s ease both, ex-glow 2.2s ease-in-out .3s 2; }
+.ex .ex-card { animation: ex-rise .3s ease both; }
+.ex .ex-btn { transition: transform .12s, border-color .15s, background .15s, opacity .15s; }
+.ex .ex-btn:not(:disabled):active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) {
+  .ex *, .ex *::before, .ex *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
+  .ex .ex-check path { stroke-dashoffset: 0; }
+}

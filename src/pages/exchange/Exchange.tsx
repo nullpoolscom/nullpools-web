@@ -7,7 +7,7 @@ import { publicClientFor, useVaultView, type WalletLink } from './data';
 import { BalancesPanel, DepositPanel, OrdersPanel, SwapPanel, WithdrawPanel } from './panels';
 import { accountFromSeed } from '../../lib/mldsa/orders';
 import { wordsToSeed } from '../../lib/vault/seedVault';
-import { KeyFlow, SignRequestCard, useWordCheck, type SignRequest } from './sidebar';
+import { KeyFlow, SignRequestCard, Spin, useWordCheck, type SignRequest } from './sidebar';
 import { useShadowAccount } from './useShadowAccount';
 import './exchange.css';
 
@@ -82,7 +82,7 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
         {mismatch && <p className="ex-msg ex-bad">The passphrases do not match.</p>}
         {s.error && <p className="ex-msg ex-bad">{s.error}</p>}
         <div className="ex-actions">
-          <button className="ex-btn ex-primary" type="button" disabled={!saved || !check.ok || pass.length < 8 || pass !== pass2 || s.busy} onClick={() => void s.confirmBackup(pass).then(reset)}>{s.busy ? 'Securing…' : 'Create account'}</button>
+          <button className="ex-btn ex-primary" type="button" disabled={!saved || !check.ok || pass.length < 8 || pass !== pass2 || s.busy} onClick={() => void s.confirmBackup(pass).then(reset)}>{s.busy ? <><Spin />Securing…</> : 'Create account'}</button>
           <button className="ex-btn" type="button" onClick={() => { s.cancelCreate(); reset(); }}>Cancel</button>
         </div>
       </section>
@@ -97,7 +97,7 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
         <form className="ex-stack" onSubmit={(e) => { e.preventDefault(); void s.unlock(pass).then(() => setPass('')); }}>
           <label className="ex-field"><span>Passphrase</span><input type="password" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
           {s.error && <p className="ex-msg ex-bad">{s.error}</p>}
-          <button className="ex-btn ex-primary" type="submit" disabled={!pass || s.busy}>{s.busy ? 'Unlocking…' : 'Unlock'}</button>
+          <button className="ex-btn ex-primary" type="submit" disabled={!pass || s.busy}>{s.busy ? <><Spin />Unlocking…</> : 'Unlock'}</button>
         </form>
         <button type="button" className="ex-link" onClick={() => { s.setError(null); setRestoring(true); }}>Use recovery words instead</button>
       </section>
@@ -126,7 +126,7 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
           <label className="ex-field"><span>New passphrase for this browser</span><input type="password" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="At least 8 characters" /></label>
           {s.error && <p className="ex-msg ex-bad">{s.error}</p>}
           <div className="ex-actions">
-            <button className="ex-btn ex-primary" type="submit" disabled={!phrase.trim() || pass.length < 8 || s.busy}>{s.busy ? 'Restoring…' : 'Restore'}</button>
+            <button className="ex-btn ex-primary" type="submit" disabled={!phrase.trim() || pass.length < 8 || s.busy}>{s.busy ? <><Spin />Restoring…</> : 'Restore'}</button>
             <button className="ex-btn" type="button" onClick={() => { s.setError(null); reset(); }}>Back</button>
           </div>
         </form>
@@ -196,7 +196,7 @@ export default function Exchange({ link }: { link: WalletLink }) {
             <div className="ex-tabs" role="tablist">
               {TABS.map(([id, label]) => <button key={id} role="tab" type="button" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>)}
             </div>
-            <div className="ex-panel">
+            <div className="ex-panel" key={tab}>
               <label className="ex-chainpick">
                 <img src={chain.logo} alt="" width={20} height={20} />
                 <span>Chain</span>
