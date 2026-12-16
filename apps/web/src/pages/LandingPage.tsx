@@ -13,7 +13,7 @@ const tickerTokens: Record<string, { name: string; Icon?: IconType; img?: string
   ETH: { name: 'Ethereum', Icon: SiEthereum, fallback: 'E' },
   USDG: { name: 'USDG', img: '/tokens/usdg.png', fallback: 'U' },
   NVDA: { name: 'NVIDIA', Icon: SiNvidia, fallback: 'N' },
-  PONS: { name: 'PONS', fallback: 'P' },
+  PONS: { name: 'PONS', img: '/tokens/pons.png', fallback: 'P' },
   AAPL: { name: 'Apple', Icon: SiApple, fallback: 'A' },
   BTC: { name: 'Bitcoin', Icon: SiBitcoin, fallback: 'B' },
   TSLA: { name: 'Tesla', Icon: SiTesla, fallback: 'T' },

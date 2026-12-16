@@ -133,6 +133,7 @@
 .ticker-token-mark { display: inline-grid; width: 32px; height: 32px; place-items: center; }
 .ticker-token-mark svg { width: 28px; height: 28px; }
 .ticker-token-mark img { width: 32px; height: 32px; border-radius: 50%; display: block; }
+.ticker-token-mark-pons img { border-radius: 0; object-fit: contain; }
 .ticker-token-mark span { font: 600 18px 'Inter', sans-serif; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(31, 212, 154, .14); color: #7fe8c4; }
 .ticker-token-mark-eth { color: #8d9fff; } .ticker-token-mark-nvda { color: #82bf46; } .ticker-token-mark-btc { color: #f2a84a; } .ticker-token-mark-tsla { color: #e76b6b; }
 .ticker-separator { color: var(--muted); }
