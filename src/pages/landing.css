@@ -393,7 +393,7 @@
 .chain-logos img { width: 22px; height: 22px; object-fit: contain; border-radius: 50%; }
 .chain-logos li.soon { padding-left: 16px; color: #8da39d; border-style: dashed; background: transparent; }
 
-.chain-rows { display: grid; gap: 8px; margin: 14px 0 0 calc(50% - min(98vw, 1360px) / 2); width: min(98vw, 1360px); font-size: min(14px, 1.05vw); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.chain-rows { display: grid; gap: 8px; --cw: min(max(70vw, 640px), 96vw, 960px); margin: 14px 0 0 calc(50% - var(--cw) / 2); width: var(--cw); font-size: min(14px, 1.05vw); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
 .chain-row { overflow: hidden; }
 .chain-track { display: flex; gap: .45em; width: max-content; margin: 0; padding: 0; list-style: none; animation: chain-scroll 55s linear infinite; }
 .chain-row.rev .chain-track { animation-direction: reverse; animation-duration: 65s; }
