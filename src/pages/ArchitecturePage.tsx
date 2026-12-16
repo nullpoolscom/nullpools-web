@@ -24,8 +24,8 @@ export default function ArchitecturePage() {
     <PageShell title="Architecture">
       <PageHero
         id="ar-title"
-        line1="One pool per chain."
-        line2="The rest carries messages."
+        line1="Decentralized, ownerless"
+        line2="shared pools on every chain."
         text="Money moves in exactly one place: the shared pool contract on each EVM chain. Your key, the relayers and the Starknet ledger only carry signed messages."
         actions={<><a className="btn btn-glow" href="/protocol-flow">See the protocol flow <Arrow /></a><a className="btn btn-ghost" href="/app">Launch a market</a></>}
       >

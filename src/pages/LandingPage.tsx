@@ -258,46 +258,19 @@ function codeLine(seed: number): string {
   }
   return parts.join(' ');
 }
-/** Soft, blurred scatter of random code fragments behind the hero. No frames, no grid, never in front of the headline. */
+/** Soft, blurred columns of random code scrolling behind the hero. No frames, never in front of the headline. */
 function CodeField() {
-  const bits = useMemo(() => {
-    let x = 4242;
-    const rnd = () => { x = (x * 9301 + 49297) % 233280; return x / 233280; };
-    return Array.from({ length: 80 }, (_, i) => {
-      const left = rnd() * 96, top = rnd() * 96;
-      const hot = rnd() > 0.78;
-      return {
-        t: codeLine(i * 37 + 11),
-        style: {
-          left: `${left}%`, top: `${top}%`,
-          fontSize: `${12 + Math.floor(rnd() * 12)}px`,
-          opacity: 0.4 + rnd() * 0.6,
-          filter: `blur(${(3.6 + rnd() * 1.6).toFixed(1)}px)`,
-          transform: `rotate(${(rnd() * 30 - 15).toFixed(1)}deg)`,
-          color: hot ? 'rgba(255,150,80,.5)' : 'rgba(150,200,165,.5)',
-          '--dx': `${Math.round(rnd() * 80 - 40)}px`,
-          '--dy': `${Math.round(rnd() * 80 - 40)}px`,
-          animationDuration: `${(18 + rnd() * 28).toFixed(1)}s`,
-          animationDelay: `-${(rnd() * 30).toFixed(1)}s`,
-        } as CSSProperties,
-      };
-    });
-  }, []);
-  const [texts, setTexts] = useState(() => bits.map((b) => b.t));
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = window.setInterval(() => {
-      setTexts((prev) => {
-        const next = prev.slice();
-        for (let k = 0; k < 4; k++) next[Math.floor(Math.random() * next.length)] = codeLine(Math.floor(Math.random() * 1e6));
-        return next;
-      });
-    }, 450);
-    return () => window.clearInterval(id);
-  }, []);
+  const cols = useMemo(() => Array.from({ length: 7 }, (_, c) => {
+    const lines = Array.from({ length: 34 }, (_, i) => codeLine(c * 101 + i + 7));
+    return { lines, dur: 70 + c * 9, delay: -(c * 11) };
+  }), []);
   return (
     <div className="code-field">
-      {bits.map((b, i) => <span key={i} style={b.style}>{texts[i]}</span>)}
+      {cols.map((col, c) => (
+        <div key={c} className="code-col" style={{ '--dur': `${col.dur}s`, animationDelay: `${col.delay}s` } as CSSProperties}>
+          <div>{[...col.lines, ...col.lines].map((l, i) => <p key={i}>{l}</p>)}</div>
+        </div>
+      ))}
     </div>
   );
 }

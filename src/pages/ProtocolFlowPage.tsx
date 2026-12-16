@@ -16,8 +16,8 @@ export default function ProtocolFlowPage() {
     <PageShell title="Protocol flow">
       <PageHero
         id="pf-title"
-        line1="From recovery words"
-        line2="to a settled swap."
+        line1="Create an account, sign an order,"
+        line2="settle a swap."
         text="Five steps, and only one of them needs an EVM wallet. Here is exactly what happens, what you sign and who does what."
         actions={<><a className="btn btn-glow" href="/app">Try the app <Arrow /></a><a className="btn btn-ghost" href="/architecture">How it is built</a></>}
       >
