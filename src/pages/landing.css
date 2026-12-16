@@ -382,7 +382,7 @@
 .chain-logos img { width: 22px; height: 22px; object-fit: contain; border-radius: 50%; }
 .chain-logos li.soon { padding-left: 16px; color: #8da39d; border-style: dashed; background: transparent; }
 
-.chain-rows { display: grid; gap: 8px; --cw: min(max(70vw, 640px), 96vw, 960px); margin: 14px 0 0 calc(50% - var(--cw) / 2); width: var(--cw); font-size: min(14px, 1.05vw); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.chain-rows { display: grid; gap: 8px; --cw: min(max(78vw, 680px), 96vw, 1060px); margin: 14px 0 0 calc(50% - var(--cw) / 2); width: var(--cw); font-size: min(14px, 1.05vw); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
 .chain-row { overflow: hidden; }
 .chain-track { display: flex; gap: .45em; width: max-content; margin: 0; padding: 0; list-style: none; animation: chain-scroll 55s linear infinite; }
 .chain-row.rev .chain-track { animation-direction: reverse; animation-duration: 65s; }
@@ -412,7 +412,7 @@
   .pair-name { font-size: 16px; }
 }
 
-.code-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: .85; -webkit-mask-image: radial-gradient(ellipse 52% 44% at 50% 52%, rgba(0,0,0,.05), #000 85%), linear-gradient(180deg, transparent 0, #000 22%); -webkit-mask-composite: source-in; mask-image: radial-gradient(ellipse 52% 44% at 50% 52%, rgba(0,0,0,.05), #000 85%), linear-gradient(180deg, transparent 0, #000 22%); mask-composite: intersect; }
+.code-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: .7; -webkit-mask-image: radial-gradient(ellipse 52% 44% at 50% 52%, rgba(0,0,0,.05), #000 85%), linear-gradient(180deg, transparent 0, #000 22%); -webkit-mask-composite: source-in; mask-image: radial-gradient(ellipse 52% 44% at 50% 52%, rgba(0,0,0,.05), #000 85%), linear-gradient(180deg, transparent 0, #000 22%); mask-composite: intersect; }
 .code-field span { position: absolute; white-space: nowrap; font-family: var(--mono); animation: code-drift 30s ease-in-out infinite alternate; }
 @keyframes code-drift { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
 @media (max-width: 900px) { .code-field { opacity: .35; } .code-field span:nth-child(n+24) { display: none; } }

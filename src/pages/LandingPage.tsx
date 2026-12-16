@@ -270,9 +270,9 @@ function CodeField() {
         t: codeLine(i * 37 + 11),
         style: {
           left: `${left}%`, top: `${top}%`,
-          fontSize: `${10 + Math.floor(rnd() * 16)}px`,
-          opacity: 0.35 + rnd() * 0.65,
-          filter: `blur(${(1.5 + rnd() * 4).toFixed(1)}px)`,
+          fontSize: `${12 + Math.floor(rnd() * 12)}px`,
+          opacity: 0.4 + rnd() * 0.6,
+          filter: `blur(${(3.6 + rnd() * 1.6).toFixed(1)}px)`,
           transform: `rotate(${(rnd() * 30 - 15).toFixed(1)}deg)`,
           color: hot ? 'rgba(255,150,80,.5)' : 'rgba(150,200,165,.5)',
           '--dx': `${Math.round(rnd() * 80 - 40)}px`,
@@ -283,9 +283,21 @@ function CodeField() {
       };
     });
   }, []);
+  const [texts, setTexts] = useState(() => bits.map((b) => b.t));
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      setTexts((prev) => {
+        const next = prev.slice();
+        for (let k = 0; k < 4; k++) next[Math.floor(Math.random() * next.length)] = codeLine(Math.floor(Math.random() * 1e6));
+        return next;
+      });
+    }, 450);
+    return () => window.clearInterval(id);
+  }, []);
   return (
     <div className="code-field">
-      {bits.map((b, i) => <span key={i} style={b.style}>{b.t}</span>)}
+      {bits.map((b, i) => <span key={i} style={b.style}>{texts[i]}</span>)}
     </div>
   );
 }
