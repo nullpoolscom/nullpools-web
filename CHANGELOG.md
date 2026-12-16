@@ -2,6 +2,17 @@
 
 What ships, with the date and the public code behind it. Also at https://nullpools.com/changelog. The contracts are unaudited and not deployed to mainnet yet.
 
+## 2026-12-16 · Starknet ledger for signed orders
+
+Signed orders can now be posted to a small Starknet contract, and relayers read them from there. Funds never leave the EVM vault.
+
+- New Starknet ledger contract: it only records signed orders and cancels as events. It has no owner, no upgrade key and holds no funds. Not yet compiled or deployed.
+- The exchange can post a signed swap or withdrawal to the ledger with a Starknet wallet, or keep using the relayer feed.
+- The relayer reads the ledger over a public Starknet RPC, checks every ML-DSA signature itself, and ignores forged or changed orders. Tests cover this.
+- The vault still checks the signature again before moving anything.
+
+Code: [nullpools-docs](https://github.com/nullpoolscom/nullpools-docs)
+
 ## 2026-12-16 · Exchange rebuilt on the shared vault
 
 The exchange now works directly against the ownerless vault on any supported chain.
