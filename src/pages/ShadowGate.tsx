@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import './shadowgate.css';
 
 const GLYPHS = '01<>/\\|=+*#%&$';
-const LINES = ['Post-quantum ML-DSA account', 'Shared vault, no owner', 'Pseudonymous by design'];
+const LINES = ['Post-quantum ML-DSA account', 'Shared vault, no owner'];
 const SEEN_KEY = 'np-gate-at';
 const COOLDOWN_MS = 10 * 60 * 1000;
 

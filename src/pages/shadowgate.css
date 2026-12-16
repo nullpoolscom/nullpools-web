@@ -10,7 +10,7 @@
 .gate-title { font-size: clamp(30px, 5.2vw, 68px); line-height: 1.05; font-weight: 500; letter-spacing: -.04em; white-space: pre; background: linear-gradient(180deg, #fff 30%, #a9b8a8); -webkit-background-clip: text; background-clip: text; color: transparent; animation: gate-in 1.1s .1s cubic-bezier(.2,.7,.2,1) both; }
 .gate-lines { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; color: #b3bfb1; font: 500 clamp(12px, 1.4vw, 15px) 'DM Sans', 'Inter', monospace; letter-spacing: .08em; text-transform: uppercase; white-space: pre; }
 .gate-lines li { animation: gate-in .9s both cubic-bezier(.2,.7,.2,1); }
-.gate-lines li:nth-child(3) { color: #ffb27a; }
+.gate-lines li:nth-child(2) { color: #ffb27a; }
 @keyframes gate-in { from { opacity: 0; filter: blur(16px); transform: translateY(14px) scale(.97); } to { opacity: 1; filter: none; transform: none; } }
 .gate-bar { width: min(280px, 60vw); height: 2px; margin-top: 10px; border-radius: 2px; background: rgba(240, 242, 236, .12); overflow: hidden; }
 .gate-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #3fae5f, #ff812c); box-shadow: 0 0 14px rgba(255, 129, 44, .7); animation: gate-bar 2.3s .1s cubic-bezier(.5,0,.2,1) forwards; }
