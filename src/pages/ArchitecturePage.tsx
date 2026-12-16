@@ -150,6 +150,12 @@ export default function ArchitecturePage() {
         <SectionHead title={<span id="ar-ledger">Starknet is a mailbox.</span>}>
           The ledger carries orders so any relayer can read them. The pool never reads it, so a wrong or offline ledger cannot touch your funds.
         </SectionHead>
+        <Reveal className="ip-card ip-wide" >
+          <h4>Why Starknet?</h4>
+          <p className="ip-why">Starknet’s proofs are built on hash functions, not elliptic curves, so the STARK math behind it is designed to hold up against quantum computers.</p>
+          <p className="ip-why">Its accounts are smart contracts, so an account can check any signature scheme. Post-quantum accounts already run there, and StarkWare has signed an ML-DSA transaction on its test network. Nullpools uses ML-DSA too, so the two fit.</p>
+        </Reveal>
+        <div style={{ height: 24 }} />
         <div className="ip-wide ip-table-wrap">
           <table className="ip-table">
             <thead><tr><th>Part</th><th>Holds</th><th>Never holds</th></tr></thead>
