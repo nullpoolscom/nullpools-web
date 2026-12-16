@@ -116,7 +116,7 @@ export function useVaultView(chain: EvmChainInfo, accountId: Hex | null, owner: 
         }
         setError(null);
       } catch (e) {
-        if (!cancelled) setError('Could not read balances from the RPC. Try again in a moment.');
+        if (!cancelled) setError(typeof navigator !== 'undefined' && !navigator.onLine ? 'You are offline. Balances load again when you reconnect.' : 'Could not read balances from the RPC. Try again in a moment.');
       } finally {
         if (!cancelled) setLoading(false);
       }

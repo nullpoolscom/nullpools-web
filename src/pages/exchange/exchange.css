@@ -165,3 +165,18 @@
   .ex *, .ex *::before, .ex *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
   .ex .ex-check path { stroke-dashoffset: 0; }
 }
+
+.ex ol.ex-steps { list-style: none; display: grid; gap: 8px; margin: 0 0 14px; padding: 0; counter-reset: st; }
+.ex .ex-steps li { display: grid; gap: 2px; padding: 10px 12px 10px 42px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); position: relative; counter-increment: st; }
+.ex .ex-steps li::before { content: counter(st); position: absolute; left: 12px; top: 11px; width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; font: 600 11.5px 'Inter', sans-serif; color: var(--muted); }
+.ex .ex-steps li.done::before { content: '✓'; background: #cfd6da; color: #040d0a; border-color: #cfd6da; }
+.ex .ex-steps b { font: 600 13px 'Inter', sans-serif; }
+.ex .ex-steps span { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.ex p.ex-conn { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
+.ex p.ex-conn.on { border-color: rgba(232, 176, 74, .35); color: #e8b04a; }
+.ex p.ex-conn.off { border-color: rgba(120, 200, 150, .35); color: #8fd6a9; }
+.ex .ex-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.ex .ex-conn.on .ex-dot { animation: ex-glow 1.6s ease-in-out infinite; }
+.ex .ex-card p.ex-conn { margin: 0 0 14px; }
+.ex .ex-card .ex-actions + .ex-link { display: block; margin-top: 12px; }
+.ex .ex-card .ex-actions ~ .ex-note { margin-top: 14px; }

@@ -7,7 +7,7 @@ import { publicClientFor, useVaultView, type WalletLink } from './data';
 import { BalancesPanel, DepositPanel, OrdersPanel, SwapPanel, WithdrawPanel } from './panels';
 import { accountFromSeed } from '../../lib/mldsa/orders';
 import { wordsToSeed } from '../../lib/vault/seedVault';
-import { KeyFlow, SignRequestCard, Spin, useWordCheck, type SignRequest } from './sidebar';
+import { KeyFlow, OfflineGate, SignRequestCard, Spin, useOnline, useWordCheck, type SignRequest } from './sidebar';
 import { useShadowAccount } from './useShadowAccount';
 import './exchange.css';
 
@@ -37,7 +37,10 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
   const [phrase, setPhrase] = useState('');
   const [restoring, setRestoring] = useState(false);
   const [copied, setCopied] = useState(false);
-  const reset = () => { setPass(''); setPass2(''); setSaved(false); setPhrase(''); setRestoring(false); };
+  const [gate, setGate] = useState(false);
+  const [created, setCreated] = useState(false);
+  const online = useOnline();
+  const reset = () => { setGate(false); setPass(''); setPass2(''); setSaved(false); setPhrase(''); setRestoring(false); };
   const mismatch = pass2.length > 0 && pass !== pass2;
   const check = useWordCheck(s.words ?? '');
   const previewId = useMemo(() => {
@@ -49,6 +52,7 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
       <section className="ex-card" aria-labelledby="acct-title">
         <h2 id="acct-title">Shadow account</h2>
         <p className="ex-note">Unlocked in this tab. It locks itself after 15 quiet minutes.</p>
+        {created && !online && <p className="ex-msg ex-conn off" role="status"><span className="ex-dot" aria-hidden="true" />Account created. You can turn your internet back on now.</p>}
         <div className="ex-id">
           <span>Account ID</span>
           <code>{accountId}</code>
@@ -70,6 +74,7 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
       <section className="ex-card" aria-labelledby="acct-title">
         <h2 id="acct-title">Write down your recovery words</h2>
         <p className="ex-note">These 24 words are your account. Anyone with them can move your funds, and nobody can recover them for you.</p>
+        {online && <p className="ex-msg ex-conn on" role="status"><span className="ex-dot" aria-hidden="true" />You are online. It is safer to stay offline until your words are written down.</p>}
         <KeyFlow />
         <ol className="ex-words">{list.map((w, i) => <li key={i}><span>{i + 1}</span>{w}</li>)}</ol>
         <div className="ex-stack">
@@ -82,7 +87,7 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
         {mismatch && <p className="ex-msg ex-bad">The passphrases do not match.</p>}
         {s.error && <p className="ex-msg ex-bad">{s.error}</p>}
         <div className="ex-actions">
-          <button className="ex-btn ex-primary" type="button" disabled={!saved || !check.ok || pass.length < 8 || pass !== pass2 || s.busy} onClick={() => void s.confirmBackup(pass).then(reset)}>{s.busy ? <><Spin />Securing…</> : 'Create account'}</button>
+          <button className="ex-btn ex-primary" type="button" disabled={!saved || !check.ok || pass.length < 8 || pass !== pass2 || s.busy} onClick={() => void s.confirmBackup(pass).then(() => { reset(); setCreated(true); })}>{s.busy ? <><Spin />Securing…</> : 'Create account'}</button>
           <button className="ex-btn" type="button" onClick={() => { s.cancelCreate(); reset(); }}>Cancel</button>
         </div>
       </section>
@@ -104,6 +109,10 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
     );
   }
 
+  if (gate && s.phase === 'none' && !restoring) {
+    return <OfflineGate onGo={() => { setGate(false); s.startCreate(); }} onCancel={() => setGate(false)} />;
+  }
+
   if (restoring || s.phase === 'none') {
     if (!restoring) {
       return (
@@ -111,7 +120,7 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
           <h2 id="acct-title">Shadow account</h2>
           <p className="ex-note">Your trading identity inside the vault. It is a post-quantum ML-DSA key, separate from your wallet, so deposits and trades are not signed by the wallet that funded them.</p>
           <div className="ex-actions">
-            <button className="ex-btn ex-primary" type="button" onClick={s.startCreate}>Create account</button>
+            <button className="ex-btn ex-primary" type="button" onClick={() => setGate(true)}>Create account</button>
             <button className="ex-btn" type="button" onClick={() => setRestoring(true)}>Restore from words</button>
           </div>
         </section>

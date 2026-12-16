@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 /** What the user is about to sign, shown in the sidebar before the key is used. */
 export interface SignRequest {
@@ -63,4 +63,39 @@ export function useWordCheck(words: string) {
 
 export function Spin() {
   return <span className="ex-spin" aria-hidden="true" />;
+}
+
+export function useOnline(): boolean {
+  const [on, setOn] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
+  useEffect(() => {
+    const up = () => setOn(true);
+    const down = () => setOn(false);
+    window.addEventListener('online', up);
+    window.addEventListener('offline', down);
+    return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); };
+  }, []);
+  return on;
+}
+
+/** First step of onboarding: the words are made while the device is offline. */
+export function OfflineGate({ onGo, onCancel }: { onGo: () => void; onCancel: () => void }) {
+  const online = useOnline();
+  return (
+    <section className="ex-card" aria-labelledby="acct-title">
+      <h2 id="acct-title">Before you create your account</h2>
+      <p className="ex-note">Your 24 words are made on this device. For the safest start, create them with the internet off, so nothing can see them while they exist on screen.</p>
+      <ol className="ex-steps">
+        <li className={online ? '' : 'done'}><b>Turn off Wi-Fi and mobile data</b><span>This page is already loaded, so it keeps working.</span></li>
+        <li><b>Generate and write down your 24 words</b><span>On paper. Not a screenshot, not a note app.</span></li>
+        <li><b>Turn the internet back on</b><span>After your account is created.</span></li>
+      </ol>
+      <p className={`ex-msg ex-conn ${online ? 'on' : 'off'}`} role="status"><span className="ex-dot" aria-hidden="true" />{online ? 'You are online right now.' : 'You are offline. Good to go.'}</p>
+      <div className="ex-actions">
+        <button className="ex-btn ex-primary" type="button" disabled={online} onClick={onGo}>Generate my words</button>
+        <button className="ex-btn" type="button" onClick={onCancel}>Back</button>
+      </div>
+      {online && <button type="button" className="ex-link" onClick={onGo}>Continue online instead (less safe)</button>}
+      <p className="ex-note">Going offline lowers the risk, it does not remove it. Use a device you trust and a browser without unknown extensions.</p>
+    </section>
+  );
 }
