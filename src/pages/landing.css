@@ -89,6 +89,7 @@
 .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 55%, rgba(2,10,8,.55), transparent 55%), linear-gradient(180deg, transparent 55%, #050806 100%); }
 .hero-copy { max-width: 1180px; display: grid; justify-items: center; gap: 28px; transform: translateY(calc(var(--hero-out, 0) * -40px)) scale(calc(1 - var(--hero-out, 0) * .05)); opacity: calc(1 - var(--hero-out, 0) * 1.1); filter: blur(calc(var(--hero-out, 0) * 16px)); }
 .hero h1 { font-size: clamp(34px, 4.7vw, 64px); line-height: 1.04; text-wrap: balance; font-weight: 500; letter-spacing: -.045em; background: linear-gradient(180deg, #fff 30%, #a9b8a8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nowrap { white-space: nowrap; }
 .hero p { max-width: 720px; color: #b3bfb1; font-size: 18px; line-height: 1.65; text-wrap: pretty; }
 .hero .hero-line2 { display: block; margin-top: .18em; font-size: .72em; letter-spacing: -.035em; background: linear-gradient(180deg, #d8e3d3 20%, #6d7f6c); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }

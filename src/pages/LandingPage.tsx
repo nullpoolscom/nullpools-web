@@ -340,7 +340,7 @@ export default function LandingPage() {
         <div className="hero-copy">
           <Reveal delay={120}><h1 id="hero-title">Permissionless privacy pools factory. <span className="hero-line2">Launch a shadow market for any token.</span></h1></Reveal>
           <Reveal delay={240}>
-            <p>Nullpools is a permissionless privacy pools factory. Anyone can launch a shadow market for any token on EVM chains. Your trading account is a post-quantum ML-DSA key kept separate from your wallet, and your funds sit in a shared vault with no owner and no way to change its code.</p>
+            <p>Nullpools is a permissionless privacy pools factory. Anyone can launch a shadow market for any token on EVM chains. Your trading account is a post-quantum <span className="nowrap">ML-DSA</span> key kept separate from your wallet, and your funds sit in a shared vault with no owner and no way to change its code.</p>
           </Reveal>
           <Reveal delay={360} className="hero-actions">
             <a className="btn btn-glow" href="/app" data-testid="link-hero-markets">Launch a market <Arrow /></a>
