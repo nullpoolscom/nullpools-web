@@ -35,7 +35,7 @@ export default function ChainsSection({ ctx }: { ctx: AppCtx }) {
                 <p className="truncate text-[13px] font-semibold">{c.name}</p>
                 <p className={`text-[10px] ${st === 'active' ? 'text-[#a3f0a3]' : 'text-[#8b8499]'}`}>{st === 'checking' ? <span className="inline-flex items-center gap-1.5"><Spinner />{LABEL[st]}</span> : LABEL[st]} · ID {c.chainId}</p>
               </div>
-              {c.explorerUrl && c.vault && <a aria-label={`${c.name} explorer`} className="text-[#8b8499] hover:text-white" href={`${c.explorerUrl}/address/${c.vault}`} target="_blank" rel="noreferrer"><ExternalLink size={14} /></a>}
+              {st === 'active' && c.explorerUrl && c.vault && <a aria-label={`${c.name} explorer`} className="text-[#8b8499] hover:text-white" href={`${c.explorerUrl}/address/${c.vault}`} target="_blank" rel="noreferrer"><ExternalLink size={14} /></a>}
               {st === 'active' ? <button className={secondaryBtn + ' !px-3 !py-2 text-[12px]'} onClick={() => { ctx.setChain(c); ctx.go('swap'); }}>Open</button>
                 : st === 'inactive' ? <button className={secondaryBtn + ' !px-3 !py-2 text-[12px]'} onClick={() => ctx.activate(c)}>Deploy</button>
                 : st === 'unknown' ? <button className={secondaryBtn + ' !px-3 !py-2 text-[12px]'} onClick={() => ctx.activation.refresh(c)}>Retry</button> : null}
