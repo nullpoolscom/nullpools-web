@@ -201,7 +201,7 @@ const principles = [
   { tag: 'Honest privacy', text: 'Accounts are pseudonymous inside a shared pool. Privacy grows with the number of people using it.' },
   { tag: 'Open relaying', text: 'Anyone can relay an order. Relayers hold no custody and cannot change what you signed.' },
   { tag: 'Fees', text: 'The 1% swap fee splits 0.5 / 0.3 / 0.2. The relayer fee is signed into your order and capped at 1%.' },
-  { tag: 'Fail-closed', text: 'A chain goes live only after its vault is deployed and audited. Until then it is marked coming soon.' },
+  { tag: 'Fail-closed', text: 'A chain counts as live only where the pool’s code exists at its fixed address. The app checks that on-chain. The contracts are unaudited.' },
 ];
 
 const stats = [
@@ -216,7 +216,7 @@ const faqs = [
   { q: 'What does ML-DSA protect?', a: 'Account authorization. Moving funds needs an ML-DSA (FIPS 204) signature. The chains, token contracts and Uniswap still use classical cryptography, so this does not make funds quantum-proof on its own.' },
   { q: 'Can anyone control the vault?', a: 'No. It has no owner, no proxy and no pause. The trade-off is that bugs cannot be patched in place, so upgrades are new vaults you opt into. Issuers with blacklists, such as USDC and USDT, can still freeze the vault’s balance of their token.' },
   { q: 'Who earns fees?', a: 'The 1% swap fee splits 0.5% to the creator, 0.3% to LPs and 0.2% to the treasury. Relayers earn a separate fee signed into your order, 0.1% by default and capped at 1%.' },
-  { q: 'Which chains, and can I trade today?', a: 'Built for Robinhood Chain, Ethereum, HyperEVM, Elysium, BNB Chain, Base and Polygon, with more coming soon. Each chain has its own vault and pairs stay on one chain. Nothing is live yet: the contracts are unaudited and a chain opens only after its vault is deployed and audited.' },
+  { q: 'Which chains, and can I trade today?', a: `Built for ${activeEvmChains.length} EVM chains, from Ethereum, Base and BNB Chain to Arbitrum, Optimism and Avalanche. Each chain has its own pool and pairs stay on one chain. Anyone can deploy the pool on a chain from their wallet by paying the one-time gas. Nothing is live yet: the contracts are unaudited and not on mainnet.` },
   { q: 'How do I become a relayer?', a: 'Open the relayer page, create a relayer wallet, send gas to it and tick the chains you want to serve. A chain switches on only when the wallet holds enough gas for several actions.' },
 ];
 
@@ -383,12 +383,11 @@ export default function LandingPage() {
           <div className="pairs-fade">
           <div className="pairs-head">
             <p id="pairs-title">Any token pair, open to create.</p>
-            <p className="muted">Each chain has its own vault and pairs stay on one chain. More chains coming soon.</p>
+            <p className="muted">Each chain has its own pool and pairs stay on one chain. Anyone can deploy the pool on a chain.</p>
             <ul className="chain-logos" aria-label="Supported chains">
               {activeEvmChains.map((c) => (
                 <li key={c.id}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>
               ))}
-              <li className="soon">More coming soon</li>
             </ul>
           </div>
           <ul className="pair-grid" aria-label="Example token pairs">

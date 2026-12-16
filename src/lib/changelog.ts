@@ -15,6 +15,31 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-16',
+    title: '40 chains, and anyone can deploy one',
+    summary: 'The app now lists 40 EVM chains instead of seven, all on public RPC endpoints. If the pool is not deployed on a chain you want, you can deploy it from your own wallet.',
+    items: [
+      'A new Chains page shows where the pool is deployed, found by looking for its code at the fixed address on each chain.',
+      'Deploying on a chain sends three fixed contracts through the standard CREATE2 proxy. The address is the same everywhere, you pay the one-time gas, and you get no special rights.',
+      'Before anything is sent, the app tests that the chain can run the contracts (Cancun opcodes) and has the CREATE2 proxy.',
+      'Checked against each chain’s documentation: Metis, Kava and Polygon zkEVM cannot run the verifier and are left out. The compatibility table is in the docs.',
+      'The Overview shows only chains where the pool is deployed. Chain pickers are searchable.',
+    ],
+    source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
+  },
+  {
+    date: '2026-12-16',
+    title: 'Pools, liquidity and fee claims',
+    summary: 'The vault contract now supports creating a market for any token pair, adding and removing liquidity, swapping through a pool, and claiming fees. All of it is covered by tests. None of it is audited or on mainnet.',
+    items: [
+      'One constant-product pool per token pair per chain, priced by the first deposit. The price follows trades and arbitrage; there is no oracle.',
+      'The 1% swap fee splits 50% to the market creator, 20% to a treasury address fixed at deployment, and 30% stays in the pool for liquidity providers.',
+      'Every action is a signed ML-DSA order that any relayer can send. The Starknet ledger and relayer accept the new order kinds.',
+      'The app has market creation, add and remove liquidity, pool swaps and fee claims. They work once the pool is live on a chain.',
+    ],
+    source: { label: 'nullpools-docs', href: `${org}/nullpools-docs` },
+  },
+  {
+    date: '2026-12-16',
     title: 'One app for everything',
     summary: 'The exchange and relayer pages are now a single app at /app, with a sidebar for Overview, Swap, Liquidity, Shadow markets, Orders, Network and Account.',
     items: [

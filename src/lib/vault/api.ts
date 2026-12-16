@@ -14,7 +14,7 @@ async function json<T>(res: Response): Promise<T> {
 
 export interface FeedOrder {
   id: Hex;
-  kind: 'withdraw' | 'swap';
+  kind: 'withdraw' | 'swap' | 'poolSwap' | 'createMarket' | 'addLiquidity' | 'removeLiquidity' | 'claimFees';
   chainId: number;
   vault: Address;
   account: Hex;

@@ -1,7 +1,8 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronDown, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
+import { useActivationView } from './activation';
 
 export const codeClass = 'font-mono text-[11px] tracking-[.02em]';
 export const inputClass = 'w-full rounded-xl border border-white/[.11] bg-[#100d20]/70 px-3.5 py-3 text-sm text-[#f3efff] outline-none transition placeholder:text-[#746d89] focus:border-[#a78bfa]/70';
@@ -83,6 +84,13 @@ export function ChainPicker({ value, onChange, label = 'Chain', chains = activeE
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
   }, [open]);
+  const act = useActivationView();
+  const [q, setQ] = useState('');
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    const rows = chains.filter((c) => !needle || c.name.toLowerCase().includes(needle) || String(c.chainId) === needle);
+    return act ? [...rows].sort((a, b) => Number(act.of(b) === 'active') - Number(act.of(a) === 'active')) : rows;
+  }, [chains, q, act]);
   return (
     <div ref={box} className="relative">
       {label && <span className={fieldLabel}>{label}</span>}
@@ -92,14 +100,15 @@ export function ChainPicker({ value, onChange, label = 'Chain', chains = activeE
       <AnimatePresence>
         {open && (
           <motion.ul role="listbox" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: .14 }} className="absolute z-40 mt-2 max-h-[320px] w-full overflow-y-auto rounded-xl border border-white/[.12] bg-[#19152d] p-1.5 shadow-2xl">
-            {chains.map((c) => (
+            {chains.length > 8 && <li className="sticky top-0 bg-[#0d1710] p-1.5"><input autoFocus className={inputClass + ' !py-2 text-[12px]'} placeholder="Search chains" value={q} onChange={(e) => setQ(e.target.value)} /></li>}
+            {shown.map((c) => (
               <li key={c.id}>
-                <button type="button" role="option" aria-selected={c.id === value.id} onClick={() => { onChange(c); setOpen(false); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] text-[#e9e4f5] transition hover:bg-white/[.07]">
-                  <ChainLogo chain={c} size={22} /><span className="flex-1">{c.name}</span>{c.id === value.id && <Check size={14} className="text-[#a3f0a3]" />}
+                <button type="button" role="option" aria-selected={c.id === value.id} onClick={() => { onChange(c); setOpen(false); setQ(''); }} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] text-[#e9e4f5] transition hover:bg-white/[.07]">
+                  <ChainLogo chain={c} size={22} /><span className="flex-1">{c.name}</span>{act && act.of(c) === 'inactive' && <span className="text-[10px] text-[#7d768f]">Not deployed</span>}{c.id === value.id && <Check size={14} className="text-[#a3f0a3]" />}
                 </button>
               </li>
             ))}
-            <li className="px-3 py-2 text-[10px] text-[#7d768f]">More chains coming soon</li>
+            {shown.length === 0 && <li className="px-3 py-2 text-[11px] text-[#7d768f]">No chain matches.</li>}
           </motion.ul>
         )}
       </AnimatePresence>

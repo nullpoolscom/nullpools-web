@@ -3,9 +3,11 @@ import type { EvmChainInfo } from '../../lib/evmChains';
 import type { StarknetLink } from '../../lib/starknet/ledgerWallet';
 import type { ShadowAccount } from '../../lib/mldsa/orders';
 import type { VaultView, WalletLink } from './data';
+import type { ActivationView } from './activation';
+import type { MarketsView } from './markets';
 import type { useShadowAccount } from './useShadowAccount';
 
-export type Section = 'overview' | 'swap' | 'liquidity' | 'markets' | 'orders' | 'network' | 'account';
+export type Section = 'overview' | 'swap' | 'liquidity' | 'markets' | 'orders' | 'chains' | 'network' | 'account';
 export type DialogKind = 'deposit' | 'withdraw' | 'create-market' | null;
 
 export interface AppCtx {
@@ -14,6 +16,10 @@ export interface AppCtx {
   acct: ReturnType<typeof useShadowAccount>;
   account: ShadowAccount | null;
   view: VaultView;
+  markets: MarketsView;
+  activation: ActivationView;
+  /** Opens the dialog that lets the user deploy the pool on a chain from their wallet. */
+  activate: (c: EvmChainInfo) => void;
   link: WalletLink;
   stark: StarknetLink;
   go: (s: Section) => void;

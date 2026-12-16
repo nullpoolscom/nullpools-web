@@ -10,7 +10,7 @@ import { publicClientFor, useWalletClient } from './data';
 import { AccountGate } from './AccountSection';
 import { ChainPicker, Modal, Progress, SuccessMark, TokenPicker, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
 
-function Done({ done, chain, onClose }: { done: { message: string; hash?: string }; chain: AppCtx['chain']; onClose: () => void }) {
+export function Done({ done, chain, onClose }: { done: { message: string; hash?: string }; chain: AppCtx['chain']; onClose: () => void }) {
   return (
     <div className="flex flex-col items-start gap-4 text-[#a3f0a3]">
       <div className="flex items-center gap-3"><SuccessMark /><p className="text-sm text-[#e9e4f5]">{done.message}</p></div>

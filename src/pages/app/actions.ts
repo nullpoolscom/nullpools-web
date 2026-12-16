@@ -7,12 +7,12 @@ import type { StarknetLink } from '../../lib/starknet/ledgerWallet';
 import { postOrder } from '../../lib/vault/api';
 import { selfRelay } from '../../lib/vault/chain';
 import { shortHex } from '../../lib/vault/format';
-import { toFeedBody, type OrderContext, type signSwap, type signWithdraw } from '../../lib/vault/trade';
+import { toFeedBody, type OrderContext, type SignedOrder } from '../../lib/vault/trade';
 import { saveLocalOrder } from './localOrders';
 import { publicClientFor, type VaultView, type WalletLink } from './data';
 import type { ActionDone } from './kit';
 
-export type Signed = ReturnType<typeof signWithdraw> | ReturnType<typeof signSwap>;
+export type Signed = SignedOrder;
 export type Delivery = 'feed' | 'ledger' | 'self';
 
 export const FEE_CHOICES = [

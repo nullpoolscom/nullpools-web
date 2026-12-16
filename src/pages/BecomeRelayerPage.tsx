@@ -197,7 +197,6 @@ export default function BecomeRelayerPage() {
         <Reveal className="rp-chains">
           <ul className="chain-logos" aria-label="Chains you can serve">
             {activeEvmChains.map((c) => <li key={c.id}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>)}
-            <li className="soon">More coming soon</li>
           </ul>
         </Reveal>
       </section>

@@ -55,8 +55,17 @@ export function useOrders(chain: EvmChainInfo, account: ShadowAccount | null, vi
       const m = t(o.order.token);
       return { title: `Withdraw · ${m?.symbol ?? shortHex(o.order.token ?? '')}`, detail: `${m ? formatAmount(BigInt(o.order.amount!), m.decimals) : o.order.amount} ${m?.symbol ?? ''}`.trim() };
     }
-    const i = t(o.order.tokenIn); const m = t(o.order.tokenOut);
-    return { title: `Swap · ${i?.symbol ?? shortHex(o.order.tokenIn ?? '')} → ${m?.symbol ?? shortHex(o.order.tokenOut ?? '')}`, detail: `${i ? formatAmount(BigInt(o.order.amountIn!), i.decimals) : o.order.amountIn} ${i?.symbol ?? ''}`.trim() };
+    const sym = (addr?: string) => t(addr)?.symbol ?? shortHex(addr ?? '');
+    const amt = (addr: string | undefined, v: string | undefined) => { const m = t(addr); return `${m ? formatAmount(BigInt(v ?? '0'), m.decimals) : v} ${m?.symbol ?? ''}`.trim(); };
+    const pair = `${sym(o.order.token0)} / ${sym(o.order.token1)}`;
+    switch (o.kind) {
+      case 'poolSwap': return { title: `Pool swap · ${sym(o.order.tokenIn)} → ${sym(o.order.tokenOut)}`, detail: amt(o.order.tokenIn, o.order.amountIn) };
+      case 'createMarket': return { title: `Create market · ${pair}`, detail: `${amt(o.order.token0, o.order.amount0)} + ${amt(o.order.token1, o.order.amount1)}` };
+      case 'addLiquidity': return { title: `Add liquidity · ${pair}`, detail: `up to ${amt(o.order.token0, o.order.amount0Max)} + ${amt(o.order.token1, o.order.amount1Max)}` };
+      case 'removeLiquidity': return { title: `Remove liquidity · ${pair}`, detail: `${o.order.shares} shares` };
+      case 'claimFees': return { title: `Claim creator fees · ${pair}`, detail: 'Creator fees to your balance' };
+      default: return { title: `Swap · ${sym(o.order.tokenIn)} → ${sym(o.order.tokenOut)}`, detail: amt(o.order.tokenIn, o.order.amountIn) };
+    }
   }, [view]);
 
   const cancel = useCallback((o: FeedOrder) => a.run(async (step) => {

@@ -6,6 +6,22 @@
   <id>https://nullpools.com/changelog</id>
   <updated>2026-12-16T00:00:00Z</updated>
   <entry>
+    <title>40 chains, and anyone can deploy one</title>
+    <link href="https://github.com/nullpoolscom/nullpools-web"/>
+    <id>https://nullpools.com/changelog#2026-12-16-40-chains-and-anyone-can-deploy-one</id>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary>The app now lists 40 EVM chains instead of seven, all on public RPC endpoints. If the pool is not deployed on a chain you want, you can deploy it from your own wallet.</summary>
+    <content type="html">&lt;ul&gt;&lt;li&gt;A new Chains page shows where the pool is deployed, found by looking for its code at the fixed address on each chain.&lt;/li&gt;&lt;li&gt;Deploying on a chain sends three fixed contracts through the standard CREATE2 proxy. The address is the same everywhere, you pay the one-time gas, and you get no special rights.&lt;/li&gt;&lt;li&gt;Before anything is sent, the app tests that the chain can run the contracts (Cancun opcodes) and has the CREATE2 proxy.&lt;/li&gt;&lt;li&gt;Checked against each chain’s documentation: Metis, Kava and Polygon zkEVM cannot run the verifier and are left out. The compatibility table is in the docs.&lt;/li&gt;&lt;li&gt;The Overview shows only chains where the pool is deployed. Chain pickers are searchable.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>Pools, liquidity and fee claims</title>
+    <link href="https://github.com/nullpoolscom/nullpools-docs"/>
+    <id>https://nullpools.com/changelog#2026-12-16-pools-liquidity-and-fee-claims</id>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary>The vault contract now supports creating a market for any token pair, adding and removing liquidity, swapping through a pool, and claiming fees. All of it is covered by tests. None of it is audited or on mainnet.</summary>
+    <content type="html">&lt;ul&gt;&lt;li&gt;One constant-product pool per token pair per chain, priced by the first deposit. The price follows trades and arbitrage; there is no oracle.&lt;/li&gt;&lt;li&gt;The 1% swap fee splits 50% to the market creator, 20% to a treasury address fixed at deployment, and 30% stays in the pool for liquidity providers.&lt;/li&gt;&lt;li&gt;Every action is a signed ML-DSA order that any relayer can send. The Starknet ledger and relayer accept the new order kinds.&lt;/li&gt;&lt;li&gt;The app has market creation, add and remove liquidity, pool swaps and fee claims. They work once the pool is live on a chain.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
     <title>One app for everything</title>
     <link href="https://github.com/nullpoolscom/nullpools-web"/>
     <id>https://nullpools.com/changelog#2026-12-16-one-app-for-everything</id>
@@ -24,7 +40,7 @@
   <entry>
     <title>Exchange rebuilt on the shared pool</title>
     <link href="https://github.com/nullpoolscom/nullpools-web"/>
-    <id>https://nullpools.com/changelog#2026-12-16-exchange-rebuilt-on-the-shared-vault</id>
+    <id>https://nullpools.com/changelog#2026-12-16-exchange-rebuilt-on-the-shared-pool</id>
     <updated>2026-12-16T00:00:00Z</updated>
     <summary>The exchange now works directly against the ownerless vault on any supported chain.</summary>
     <content type="html">&lt;ul&gt;&lt;li&gt;Shadow account: create it with 24 recovery words, restore it from them, and lock or unlock it in the browser.&lt;/li&gt;&lt;li&gt;Deposit, swap, withdraw and orders tabs, with a chain picker for all seven chains.&lt;/li&gt;&lt;li&gt;Sign and send an order to relayers, or execute it yourself from your own wallet.&lt;/li&gt;&lt;li&gt;Tests prove a relayer cannot redirect a withdrawal or raise its fee, and that deposit, self-relay, replay protection and cancel work against the real ML-DSA verifier.&lt;/li&gt;&lt;li&gt;Removed the old Shield, Unshield, STRK20 and LayerZero screens.&lt;/li&gt;&lt;/ul&gt;</content>

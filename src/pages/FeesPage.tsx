@@ -91,11 +91,11 @@ export default function FeesPage() {
         >
           <p>On Nullpools pools, every swap pays 1% of the gross output. It is taken from what the swap produces, then split by the protocol rather than by the pool, so no pool can change its own share.</p>
           <ul>
-            <li>Creators and liquidity providers claim their share with a signed order. Liquidity providers earn in proportion to their position.</li>
+            <li>The creator claims their 50% with a signed order. The treasury share is sent to a fixed address chosen at deployment. Liquidity providers do not claim anything: their 30% stays in the pool, so their shares are worth more over time.</li>
             <li>Anyone can read the split in the pool accounting.</li>
           </ul>
         </Split>
-        <Reveal className="ip-note"><Info size={18} /><span>Status: pool creation, liquidity and fee claims are planned and not built yet. Today the vault supports deposit, withdraw, swap and cancel. The contracts are unaudited and not on mainnet.</span></Reveal>
+        <Reveal className="ip-note"><Info size={18} /><span>Status: the vault contract supports deposit, withdraw, swap, pool creation, liquidity and fee claims, and is covered by tests. The contracts are unaudited and not on mainnet yet.</span></Reveal>
       </section>
 
       <section className="section" aria-labelledby="fe-relay">

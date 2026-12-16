@@ -187,13 +187,12 @@ export default function ArchitecturePage() {
       </section>
 
       <section className="section" aria-labelledby="ar-chains">
-        <SectionHead title={<span id="ar-chains">Seven chains. One pool each.</span>}>
-          Each chain has its own pool and pairs stay on one chain. Nothing crosses chains, so there is no bridge. One ML-DSA seed gives the same account ID everywhere.
+        <SectionHead title={<span id="ar-chains">{activeEvmChains.length} chains. One pool each.</span>}>
+          Each chain has its own pool and pairs stay on one chain. Nothing crosses chains, so there is no bridge. Anyone can deploy the pool on a chain from their wallet and pay the one-time gas. One ML-DSA seed gives the same account ID everywhere.
         </SectionHead>
         <Reveal className="rp-chains">
           <ul className="chain-logos" aria-label="Supported chains">
             {activeEvmChains.map((c) => <li key={c.id}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>)}
-            <li className="soon">More coming soon</li>
           </ul>
         </Reveal>
       </section>

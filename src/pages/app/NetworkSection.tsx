@@ -70,7 +70,7 @@ export default function NetworkSection() {
         <div className={`${subCard} p-5 sm:p-6`}>
           <h2 className="np-display text-lg font-semibold tracking-[-.03em]">2. Choose chains</h2>
           <p className="mt-1.5 text-[11px] leading-5 text-[#9d96b2]">A chain counts once the wallet has enough gas for a few relayed actions.</p>
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-4 max-h-[460px] space-y-2 overflow-y-auto pr-1">
             {activeEvmChains.map((c) => {
               const r = readings[c.id] ?? empty; const st = statuses[c.id];
               return (
@@ -83,7 +83,7 @@ export default function NetworkSection() {
               );
             })}
           </ul>
-          <p className="mt-3 text-[10px] text-[#7d768f]">More chains coming soon.</p>
+          
         </div>
       </div>
       <div className={`${subCard} mt-5 space-y-5 p-5 sm:p-6`}>
