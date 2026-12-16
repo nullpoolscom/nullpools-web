@@ -212,7 +212,7 @@ function Navbar() {
 function HeroScene() {
   return (
     <div className="hero-scene" aria-hidden="true">
-      <div className="hero-streaks"><i /><i /><i /></div>
+      <div className="hero-streaks"><b /><b /><b /><i /><i /><i /></div>
       <div className="hero-dither" />
       <div className="float-card float-card-a">
         <span className="fc-avatar" /><span className="fc-line w60" /><span className="fc-line w40" />
@@ -394,7 +394,11 @@ export default function LandingPage() {
         </Reveal>
       </section>
 
-      <footer className="footer">
+      <footer className="footer-wrap">
+        <div className="footer-mark" aria-hidden="true" data-reveal>
+          <span data-text="Nullpools">Nullpools</span>
+        </div>
+      <div className="footer">
         <div className="footer-main">
           <a className="nav-brand" href="#top" aria-label="Nullpools home" data-testid="link-footer-home">
             <span className="nav-logo"><img src="/nullpools-logo.png" alt="" width="22" height="22" /></span><span>Nullpools</span>
@@ -408,6 +412,7 @@ export default function LandingPage() {
           <p>Permissionless markets. Shielded settlement.</p>
           <span>Create → Aggregate → Swap → Shield → Prove → Settle</span>
         </div>
+      </div>
       </footer>
     </main>
   );
