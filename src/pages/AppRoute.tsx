@@ -2,13 +2,13 @@ import { AppKitProvider, useAppKit, useAppKitAccount, useAppKitNetwork, useAppKi
 import { useMemo } from 'react';
 import type { Address, EIP1193Provider } from 'viem';
 import { activeEvmChains, appKitNetworkFor } from '../lib/evmChains';
-import Exchange from './exchange/Exchange';
-import type { WalletLink } from './exchange/data';
+import AppShell from './app/AppShell';
+import type { WalletLink } from './app/data';
 
 const projectId = import.meta.env.VITE_REOWN_PROJECT_ID as string | undefined;
 const networks = activeEvmChains.map(appKitNetworkFor);
 
-function ConnectedExchange() {
+function ConnectedApp() {
   const { open } = useAppKit();
   const account = useAppKitAccount({ namespace: 'eip155' });
   const network = useAppKitNetwork();
@@ -23,7 +23,7 @@ function ConnectedExchange() {
       if (target) await network.switchNetwork(target as never);
     },
   }), [account.isConnected, account.address, walletProvider, network, open]);
-  return <Exchange link={link} />;
+  return <AppShell link={link} />;
 }
 
 const noWallet: WalletLink = {
@@ -31,8 +31,8 @@ const noWallet: WalletLink = {
   switchChain: async () => { throw new Error('Connect a wallet first.'); },
 };
 
-export default function ExchangeRoute() {
-  if (!projectId) return <Exchange link={noWallet} />;
+export default function AppRoute() {
+  if (!projectId) return <AppShell link={noWallet} />;
   return (
     <AppKitProvider
       projectId={projectId}
@@ -42,7 +42,7 @@ export default function ExchangeRoute() {
       features={{ analytics: false }}
       themeMode="dark"
     >
-      <ConnectedExchange />
+      <ConnectedApp />
     </AppKitProvider>
   );
 }

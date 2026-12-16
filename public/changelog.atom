@@ -6,6 +6,14 @@
   <id>https://nullpools.com/changelog</id>
   <updated>2026-12-16T00:00:00Z</updated>
   <entry>
+    <title>One app for everything</title>
+    <link href="https://github.com/nullpoolscom/nullpools-web"/>
+    <id>https://nullpools.com/changelog#2026-12-16-one-app-for-everything</id>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary>The exchange and relayer pages are now a single app at /app, with a sidebar for Overview, Swap, Liquidity, Shadow markets, Orders, Network and Account.</summary>
+    <content type="html">&lt;ul&gt;&lt;li&gt;Balances, swaps, deposits, withdrawals and orders work as before, now in one place. Old /exchange and /relayer links redirect.&lt;/li&gt;&lt;li&gt;Relayer setup moved into the Network section.&lt;/li&gt;&lt;li&gt;Real logos for all seven chains, Starknet, common tokens and Nullpools.&lt;/li&gt;&lt;li&gt;Liquidity, Shadow markets and Create market are previews with sample data. They are clearly marked and cannot move funds until the liquidity contract exists.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
     <title>Starknet ledger for signed orders</title>
     <link href="https://github.com/nullpoolscom/nullpools-docs"/>
     <id>https://nullpools.com/changelog#2026-12-16-starknet-ledger-for-signed-orders</id>

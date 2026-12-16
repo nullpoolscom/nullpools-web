@@ -1,0 +1,132 @@
+import { useMemo, useState } from 'react';
+import { isAddress, type Address } from 'viem';
+import { explorerTxUrl } from '../../lib/evmChains';
+import { depositToVault } from '../../lib/vault/chain';
+import { formatAmount, parseAmount, shortHex } from '../../lib/vault/format';
+import { signWithdraw } from '../../lib/vault/trade';
+import { DELIVERY_LABEL, FEE_CHOICES, sendSigned, useAction, type Delivery } from './actions';
+import type { AppCtx } from './ctx';
+import { publicClientFor, useWalletClient } from './data';
+import { AccountGate } from './AccountSection';
+import { ChainPicker, Modal, Progress, SuccessMark, TokenPicker, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
+
+function Done({ done, chain, onClose }: { done: { message: string; hash?: string }; chain: AppCtx['chain']; onClose: () => void }) {
+  return (
+    <div className="flex flex-col items-start gap-4 text-[#a3f0a3]">
+      <div className="flex items-center gap-3"><SuccessMark /><p className="text-sm text-[#e9e4f5]">{done.message}</p></div>
+      {done.hash && /^0x[0-9a-fA-F]{64}$/.test(done.hash) && chain.explorerUrl && <a className={`${codeClass} text-[#cfc8e4] underline underline-offset-4`} href={explorerTxUrl(chain, done.hash) ?? undefined} target="_blank" rel="noreferrer">View {shortHex(done.hash)}</a>}
+      <button className={secondaryBtn} onClick={onClose}>Close</button>
+    </div>
+  );
+}
+
+export function DepositDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => void }) {
+  const { chain, setChain, account, view, link } = ctx;
+  const [token, setToken] = useState<string>(view.tokens[0]?.address ?? '');
+  const [amount, setAmount] = useState('');
+  const a = useAction();
+  const getWallet = useWalletClient(link, chain);
+  const meta = view.tokens.find((t) => t.address.toLowerCase() === token.toLowerCase()) ?? view.tokens[0];
+  const parsed = meta ? parseAmount(amount, meta.decimals) : null;
+  const have = meta ? view.wallet[meta.address.toLowerCase()] : undefined;
+  const tooMuch = parsed !== null && have !== undefined && parsed > have;
+  const options = view.tokens.map((t) => ({ address: t.address, symbol: t.symbol }));
+
+  const submit = () => a.run(async (step) => {
+    const pub = publicClientFor(chain);
+    if (!pub || !account || !chain.vault || !link.address || !meta || parsed === null) throw new Error('Connect a wallet and enter an amount.');
+    const wallet = await getWallet();
+    const hash = await depositToVault(pub, wallet, { vault: chain.vault, account: account.accountId, token: meta.address as Address, amount: parsed, owner: link.address }, step);
+    view.refresh();
+    return { message: `Deposited ${amount} ${meta.symbol} into your shadow account.`, hash };
+  });
+
+  return (
+    <Modal title="Deposit" subtitle="Move tokens from your wallet into the vault, credited to your shadow account." onClose={onClose} locked={a.busy}>
+      {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : a.done ? <Done done={a.done} chain={chain} onClose={onClose} /> : (
+        <div className="space-y-5">
+          <ChainPicker value={chain} onChange={setChain} />
+          {!chain.vault && <p className={warnBox}>The vault is not deployed on {chain.name} yet.</p>}
+          <div>
+            <span className={fieldLabel}>Amount</span>
+            <div className="flex items-center gap-3 rounded-xl border border-white/[.11] bg-[#100d20]/70 p-2 pl-4">
+              <input inputMode="decimal" className="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-[#746d89]" placeholder="0.0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount" />
+              <div className="w-[130px]"><TokenPicker chain={chain} value={token} onChange={setToken} options={options} /></div>
+            </div>
+            {link.address && meta && <p className="mt-2 text-[10px] text-[#8b8499]">Wallet balance: {have === undefined ? '…' : formatAmount(have, meta.decimals)} {meta.symbol}{have ? <button className="ml-2 underline" onClick={() => setAmount(formatAmount(have, meta.decimals, 18))}>Max</button> : null}</p>}
+          </div>
+          <div className="space-y-1 rounded-xl border border-white/[.08] bg-white/[.025] p-3 text-[10px] text-[#9d96b2]"><p>Credited to account</p><p className={`${codeClass} break-all text-[#e9e4f5]`}>{account.accountId}</p><p className="pt-1">Your wallet has no rights over it afterwards. Only your recovery words do.</p></div>
+          {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
+          {a.busy ? <Progress step={a.step} /> : !link.address ? (
+            <button className={primaryBtn + ' w-full'} onClick={link.connect}>Connect wallet</button>
+          ) : (
+            <button className={primaryBtn + ' w-full'} disabled={!chain.vault || parsed === null || parsed === 0n || tooMuch} onClick={() => void submit()}>{tooMuch ? 'More than your wallet holds' : 'Deposit'}</button>
+          )}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => void }) {
+  const { chain, setChain, account, view, link, stark } = ctx;
+  const [token, setToken] = useState<string>(view.tokens[0]?.address ?? '');
+  const [amount, setAmount] = useState('');
+  const [to, setTo] = useState('');
+  const [fee, setFee] = useState<bigint>(10n);
+  const [via, setVia] = useState<Delivery>('feed');
+  const a = useAction();
+  const getWallet = useWalletClient(link, chain);
+  const meta = view.tokens.find((t) => t.address.toLowerCase() === token.toLowerCase()) ?? view.tokens[0];
+  const parsed = meta ? parseAmount(amount, meta.decimals) : null;
+  const have = meta ? view.vault[meta.address.toLowerCase()] ?? 0n : 0n;
+  const dest = to.trim() || link.address || '';
+  const destOk = isAddress(dest, { strict: false });
+  const options = useMemo(() => view.tokens.map((t) => ({ address: t.address, symbol: t.symbol })), [view.tokens]);
+
+  const submit = () => a.run(async (step) => {
+    if (!account || !chain.vault || !meta || parsed === null) throw new Error('Check the amount and destination.');
+    step('Signing with your ML-DSA key');
+    const signed = signWithdraw({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee }, { token: meta.address as Address, amount: parsed, to: dest as Address });
+    return sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
+  });
+
+  return (
+    <Modal title="Withdraw" subtitle="Sign a withdrawal. A relayer sends it, so you do not need a wallet or gas." onClose={onClose} locked={a.busy}>
+      {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : a.done ? <Done done={a.done} chain={chain} onClose={onClose} /> : (
+        <div className="space-y-5">
+          <ChainPicker value={chain} onChange={setChain} />
+          <div>
+            <span className={fieldLabel}>Amount</span>
+            <div className="flex items-center gap-3 rounded-xl border border-white/[.11] bg-[#100d20]/70 p-2 pl-4">
+              <input inputMode="decimal" className="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-[#746d89]" placeholder="0.0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount" />
+              <div className="w-[130px]"><TokenPicker chain={chain} value={token} onChange={setToken} options={options} /></div>
+            </div>
+            {meta && <p className="mt-2 text-[10px] text-[#8b8499]">In vault: {formatAmount(have, meta.decimals)} {meta.symbol}</p>}
+          </div>
+          <label className="block"><span className={fieldLabel}>Send to</span><input className={inputClass} placeholder={link.address ?? '0x… destination address'} value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} /></label>
+          <Options fee={fee} setFee={setFee} via={via} setVia={setVia} ledger={stark.configured} />
+          {parsed !== null && parsed > have && <p className="text-[12px] text-[#ff9b86]">More than your vault balance.</p>}
+          {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
+          {a.busy ? <Progress step={a.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || parsed === null || parsed === 0n || parsed > have || !destOk} onClick={() => void submit()}>Sign and send</button>}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+export function Options({ fee, setFee, via, setVia, ledger }: { fee: bigint; setFee: (b: bigint) => void; via: Delivery; setVia: (d: Delivery) => void; ledger: boolean }) {
+  const deliveries: Delivery[] = ledger ? ['feed', 'ledger', 'self'] : ['feed', 'self'];
+  return (
+    <div className="space-y-4">
+      <div><span className={fieldLabel}>Relayer fee (signed inside the order)</span>
+        <div className="grid grid-cols-3 gap-2">{FEE_CHOICES.map((f) => <button key={f.label} type="button" onClick={() => setFee(f.bps)} aria-pressed={fee === f.bps} className={`rounded-xl border px-3 py-2.5 text-left transition ${fee === f.bps ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03] hover:bg-white/[.06]'}`}><span className="block text-sm font-semibold">{f.label}</span><span className="block text-[10px] text-[#8b8499]">{f.hint}</span></button>)}</div>
+      </div>
+      <div><span className={fieldLabel}>Deliver through</span>
+        <div className={`grid gap-2 ${deliveries.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>{deliveries.map((d) => <button key={d} type="button" onClick={() => setVia(d)} aria-pressed={via === d} className={`rounded-xl border px-3 py-2.5 text-[12px] font-semibold transition ${via === d ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03] hover:bg-white/[.06]'}`}>{DELIVERY_LABEL[d]}</button>)}</div>
+        <p className="mt-2 text-[10px] leading-5 text-[#8b8499]">{via === 'feed' ? 'No wallet or gas. A relayer picks it up.' : via === 'ledger' ? 'Posted on Starknet with a Starknet wallet. Relayers read it from there.' : 'You send it yourself from an EVM wallet and pay the gas.'}</p>
+      </div>
+    </div>
+  );
+}
+

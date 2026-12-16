@@ -266,13 +266,13 @@ function Navbar() {
           <a key={item.href} href={item.href} onClick={close} data-testid={`link-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}>{item.label}</a>
         ))}
       </nav>
-      <a className="btn btn-outline nav-cta" href="/exchange" data-testid="link-nav-explore">Launch a market</a>
+      <a className="btn btn-outline nav-cta" href="/app" data-testid="link-nav-explore">Launch a market</a>
       <button className="nav-toggle" type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label="Toggle menu" onClick={() => setOpen(!open)} data-testid="button-menu-toggle">
         <span /><span />
       </button>
       <div className="nav-mobile" id="mobile-menu">
         {navItems.map((item) => <a key={item.href} href={item.href} onClick={close}>{item.label}</a>)}
-        <a className="btn btn-primary" href="/exchange" onClick={close}>Launch a market</a>
+        <a className="btn btn-primary" href="/app" onClick={close}>Launch a market</a>
       </div>
     </header>
   );
@@ -346,8 +346,8 @@ export default function LandingPage() {
             <p>Launch a shadow market for any token. Accounts are authorized with post-quantum ML-DSA signatures, and funds sit in a shared vault with no owner and no upgrade key.</p>
           </Reveal>
           <Reveal delay={360} className="hero-actions">
-            <a className="btn btn-glow" href="/exchange" data-testid="link-hero-markets">Launch a market <Arrow /></a>
-            <a className="btn btn-ghost" href="/relayer" data-testid="link-hero-relayer">Become a relayer</a>
+            <a className="btn btn-glow" href="/app" data-testid="link-hero-markets">Launch a market <Arrow /></a>
+            <a className="btn btn-ghost" href="/app#network" data-testid="link-hero-relayer">Become a relayer</a>
           </Reveal>
         </div>
       </section>
@@ -448,7 +448,7 @@ export default function LandingPage() {
           Relayers submit signed orders onchain and keep the fee the user signed. Fund a wallet with gas, pick your chains, and start serving. No permission needed.
         </SectionHead>
         <Reveal className="hero-actions relayers-actions">
-          <a className="btn btn-glow" href="/relayer" data-testid="link-relayers-become">Become a relayer <Arrow /></a>
+          <a className="btn btn-glow" href="/app#network" data-testid="link-relayers-become">Become a relayer <Arrow /></a>
         </Reveal>
       </section>
 
@@ -473,7 +473,7 @@ export default function LandingPage() {
                 <div className="plan-price"><span key={unit}>{unit === 'percent' ? `${fee.pct.toFixed(1)}%` : `$${Math.round(fee.pct * 100)}`}</span><small>{unit === 'percent' ? 'of gross output' : 'per $10,000 swapped'}</small></div>
                 <p className="plan-label">What’s included:</p>
                 <ul>{fee.items.map((item) => <li key={item}><Check aria-hidden="true" />{item}</li>)}</ul>
-                <a className={`btn plan-btn ${fee.featured ? 'btn-glow' : 'btn-outline'}`} href="/exchange">Launch a market <Arrow /></a>
+                <a className={`btn plan-btn ${fee.featured ? 'btn-glow' : 'btn-outline'}`} href="/app">Launch a market <Arrow /></a>
               </div>
             </Reveal>
           ))}
@@ -527,8 +527,8 @@ export default function LandingPage() {
           <h2 id="cta-title">Launch your token’s shadow market.</h2>
           <p>Permissionless markets, post-quantum account authorization, and a vault with no owner. Chains open one by one after audit.</p>
           <div className="hero-actions">
-            <a className="btn btn-glow" href="/exchange" data-testid="link-cta-create">Launch a market <Arrow /></a>
-            <a className="btn btn-ghost" href="/relayer" data-testid="link-cta-relayer">Become a relayer</a>
+            <a className="btn btn-glow" href="/app" data-testid="link-cta-create">Launch a market <Arrow /></a>
+            <a className="btn btn-ghost" href="/app#network" data-testid="link-cta-relayer">Become a relayer</a>
           </div>
         </Reveal>
       </section>

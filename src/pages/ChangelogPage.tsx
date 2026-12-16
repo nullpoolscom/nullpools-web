@@ -13,8 +13,8 @@ export default function ChangelogPage() {
         <Link href="/" className="cl-brand"><img src="/nullpools-logo.png" alt="" width={26} height={26} />Nullpools</Link>
         <nav aria-label="Primary">
           <Link href="/">Home</Link>
-          <Link href="/exchange">Exchange</Link>
-          <Link href="/relayer">Relayer</Link>
+          <Link href="/app">App</Link>
+          <Link href="/app#network">Relayer</Link>
           <span className="cl-current">Changelog</span>
         </nav>
       </header>

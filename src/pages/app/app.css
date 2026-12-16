@@ -1,0 +1,142 @@
+.np-shell {
+  --np-ink: #050806;
+  --np-panel: #0c1710;
+  --np-panel-soft: #142219;
+  --np-line: rgba(184, 211, 184, 0.14);
+  --np-muted: #a6b2a5;
+  --np-green: #74d887;
+  --np-green-bright: #a3f0a3;
+  --np-orange: #ff812c;
+  --np-orange-light: #ffad62;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(27, 103, 54, 0.22), transparent 36rem),
+    radial-gradient(ellipse at 3% 44%, rgba(255, 116, 39, 0.08), transparent 30rem),
+    #050806;
+  color: #f0f2ec;
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.np-shell * { box-sizing: border-box; }
+.np-shell > main { position: relative; z-index: 1; }
+.np-shell::before,
+.np-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.np-shell::before {
+  opacity: 0.25;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 900'%3E%3Cfilter id='rough'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009 .035' numOctaves='2' seed='17'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='42'/%3E%3C/filter%3E%3Cpath d='M-80 670 C180 380 345 820 590 420 S1000 390 1290 130' fill='none' stroke='%23ff812c' stroke-width='125' opacity='.25' filter='url(%23rough)'/%3E%3Cpath d='M-50 170 C250 460 390 30 660 300 S1020 650 1260 450' fill='none' stroke='%232b8f4c' stroke-width='180' opacity='.23' filter='url(%23rough)'/%3E%3C/svg%3E") center / cover no-repeat,
+    repeating-linear-gradient(132deg, rgba(194, 207, 177, 0.025) 0 1px, transparent 1px 7px);
+  mix-blend-mode: screen;
+}
+.np-shell::after {
+  background:
+    radial-gradient(ellipse at 78% 16%, rgba(39, 116, 63, 0.18), transparent 34%),
+    radial-gradient(ellipse at 21% 77%, rgba(255, 126, 42, 0.075), transparent 30%),
+    radial-gradient(ellipse at 48% 51%, rgba(26, 66, 36, 0.12), transparent 40%);
+  mix-blend-mode: screen;
+}
+.np-display { font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif; }
+.np-pool-scene { perspective: 900px; }
+.np-pool-orbit {
+  transform: rotateX(62deg) rotateZ(-25deg);
+  border-color: rgba(99, 201, 105, 0.64);
+  box-shadow: 0 0 50px rgba(40, 126, 55, 0.2), inset 0 0 28px rgba(255, 128, 43, 0.15);
+  animation: np-float 7s ease-in-out infinite;
+}
+.np-pool-core {
+  background:
+    radial-gradient(circle at 38% 32%, rgba(255, 255, 255, 0.95) 0 2%, rgba(255, 158, 75, 0.9) 3% 8%, transparent 10%),
+    radial-gradient(circle at 57% 60%, rgba(86, 190, 91, 0.82), transparent 25%),
+    radial-gradient(circle at 40% 40%, #3c9b4a, #174526 48%, #0a170d 78%);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42), inset -16px -14px 30px rgba(3, 10, 5, 0.68), inset 9px 8px 22px rgba(209, 241, 198, 0.23);
+}
+.np-grid {
+  background-image: linear-gradient(rgba(145, 202, 138, 0.065) 1px, transparent 1px), linear-gradient(90deg, rgba(145, 202, 138, 0.065) 1px, transparent 1px);
+  background-size: 30px 30px;
+  mask-image: linear-gradient(to bottom, black, transparent 88%);
+}
+@keyframes np-float { 0%, 100% { transform: rotateX(62deg) rotateZ(-25deg) translateY(0); } 50% { transform: rotateX(62deg) rotateZ(-25deg) translateY(-8px); } }
+@keyframes np-pulse { 0%, 100% { opacity: .38; transform: scale(.92); } 50% { opacity: .9; transform: scale(1.08); } }
+.np-pulse { animation: np-pulse 2.4s ease-in-out infinite; }
+
+/* Recolor the existing utility classes without changing their layout or behavior. */
+.np-shell [class*="bg-[#100d20]"] { background-color: rgba(5, 8, 6, 0.94) !important; }
+.np-shell [class*="bg-[#070610]"] { background-color: #050806 !important; }
+.np-shell :is(
+  [class*="bg-[#151329]"], [class*="bg-[#171329]"], [class*="bg-[#17152b]"],
+  [class*="bg-[#181129]"], [class*="bg-[#19152d]"], [class*="bg-[#1a1530]"],
+  [class*="bg-[#1b1632]"], [class*="bg-[#1d1833]"], [class*="bg-[#211b3b]"],
+  [class*="bg-[#211c38]"], [class*="bg-[#221b3b]"], [class*="bg-[#29233f]"],
+  [class*="bg-[#292440]"]
+) { background-color: #102017 !important; }
+.np-shell [class*="bg-[linear-gradient(135deg,#221b3b"] {
+  background: linear-gradient(135deg, #16321d 0%, #0d1a11 57%, #080d09 100%) !important;
+}
+
+.np-shell [class~="bg-[#a78bfa]"] { background-color: var(--np-orange) !important; }
+.np-shell [class*="bg-[#a78bfa]/"] { background-color: rgba(255, 129, 44, 0.14) !important; }
+.np-shell [class*="bg-[#6ce8ef]"] { background-color: rgba(67, 171, 79, 0.12) !important; }
+.np-shell [class*="bg-[#ff8d70]"] { background-color: rgba(255, 129, 44, 0.14) !important; }
+.np-shell [class*="bg-[#7f65d0]"] { background-color: rgba(42, 110, 53, 0.12) !important; }
+.np-shell [class*="border-[#a78bfa]"] { border-color: rgba(255, 151, 72, 0.32) !important; }
+.np-shell [class*="border-[#6ce8ef]"] { border-color: rgba(116, 216, 135, 0.3) !important; }
+.np-shell [class*="border-[#ff8d70]"] { border-color: rgba(255, 129, 44, 0.32) !important; }
+.np-shell [class*="border-[#9e83fa]"] { border-color: rgba(116, 216, 135, 0.42) !important; }
+.np-shell [class*="text-[#a78bfa]"],
+.np-shell :is(
+  [class*="text-[#9e83fa]"], [class*="text-[#b29aff]"], [class*="text-[#b79cff]"],
+  [class*="text-[#b8a5ff]"], [class*="text-[#b9a4ff]"], [class*="text-[#baa5ff]"],
+  [class*="text-[#baa8ff]"], [class*="text-[#bba8ff]"], [class*="text-[#bba9ff]"],
+  [class*="text-[#bcaaff]"], [class*="text-[#bdaaff]"], [class*="text-[#c1afff]"],
+  [class*="text-[#c1b0ff]"], [class*="text-[#c1b3fa]"], [class*="text-[#c2b1ff]"], [class*="text-[#c2b5ee]"],
+  [class*="text-[#c3b2ff]"], [class*="text-[#c5b8f7]"], [class*="text-[#c8b7ff]"],
+  [class*="text-[#c8bded]"], [class*="text-[#d0c2ff]"], [class*="text-[#d3c6ff]"],
+  [class*="text-[#d3c7ff]"], [class*="text-[#d5cfff]"]
+) { color: var(--np-orange-light) !important; }
+.np-shell [class*="text-[#6ce8ef]"],
+.np-shell :is(
+  [class*="text-[#83e3e6]"], [class*="text-[#8ee7e9]"], [class*="text-[#8fe9eb]"],
+  [class*="text-[#90e8eb]"], [class*="text-[#99e9eb]"], [class*="text-[#9aedef]"],
+  [class*="text-[#9cebed]"], [class*="text-[#9debed]"], [class*="text-[#9ee9eb]"],
+  [class*="text-[#9eeaed]"], [class*="text-[#9fe9eb]"], [class*="text-[#a1e9eb]"],
+  [class*="text-[#a7f3f5]"], [class*="text-[#a8ebec]"], [class*="text-[#b8eff0]"]
+) { color: var(--np-green-bright) !important; }
+.np-shell [class*="text-[#ff8d70]"],
+.np-shell :is(
+  [class*="text-[#ff9c80]"], [class*="text-[#ff9d82]"], [class*="text-[#ff9e84]"],
+  [class*="text-[#ffa58d]"], [class*="text-[#ffab93]"], [class*="text-[#ffac96]"],
+  [class*="text-[#ffad96]"], [class*="text-[#ffae98]"], [class*="text-[#ffaf9b]"],
+  [class*="text-[#ffb19a]"], [class*="text-[#ffb17e]"], [class*="text-[#ffb39b]"],
+  [class*="text-[#ffb39e]"], [class*="text-[#ffb49b]"]
+) { color: var(--np-orange-light) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .np-pool-orbit, .np-pulse { animation: none !important; }
+}
+
+.np-shell { min-height: 100dvh; }
+.np-shell button { font-family: inherit; }
+.np-shell input, .np-shell select, .np-shell textarea { font-family: inherit; color-scheme: dark; }
+.np-shell select option { background: #0f1c14; color: #f0f2ec; }
+.np-shell ::selection { background: rgba(255, 129, 44, .35); }
+.np-shell input[type='number']::-webkit-outer-spin-button, .np-shell input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.np-shell input[type='number'] { -moz-appearance: textfield; }
+@keyframes np-spin { to { transform: rotate(360deg); } }
+@keyframes np-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+@keyframes np-draw { to { stroke-dashoffset: 0; } }
+@keyframes np-shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+.np-spin { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: np-spin .7s linear infinite; }
+.np-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 40%; background: linear-gradient(90deg, transparent, #a3f0a3, transparent); animation: np-slide 1.3s ease-in-out infinite; }
+.np-check path { stroke-dasharray: 18; stroke-dashoffset: 18; animation: np-draw .45s .1s ease forwards; }
+.np-shake { animation: np-shake .35s ease both; }
+.np-logo-ring { box-shadow: 0 0 0 1px rgba(207, 214, 218, .28); }
+@media (prefers-reduced-motion: reduce) {
+  .np-spin, .np-bar, .np-check path, .np-shake { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
+  .np-check path { stroke-dashoffset: 0; }
+}

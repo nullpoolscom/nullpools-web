@@ -15,6 +15,18 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-16',
+    title: 'One app for everything',
+    summary: 'The exchange and relayer pages are now a single app at /app, with a sidebar for Overview, Swap, Liquidity, Shadow markets, Orders, Network and Account.',
+    items: [
+      'Balances, swaps, deposits, withdrawals and orders work as before, now in one place. Old /exchange and /relayer links redirect.',
+      'Relayer setup moved into the Network section.',
+      'Real logos for all seven chains, Starknet, common tokens and Nullpools.',
+      'Liquidity, Shadow markets and Create market are previews with sample data. They are clearly marked and cannot move funds until the liquidity contract exists.',
+    ],
+    source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
+  },
+  {
+    date: '2026-12-16',
     title: 'Starknet ledger for signed orders',
     summary: 'Signed orders can now be posted to a small Starknet contract, and relayers read them from there. Funds never leave the EVM vault.',
     items: [
