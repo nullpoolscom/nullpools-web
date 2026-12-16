@@ -376,3 +376,5 @@
   .ui-row, .bar-tip { opacity: 1; transform: none; animation: none !important; }
   .bar-group i { transform: none; animation: none !important; }
 }
+
+.relayers-actions { display: flex; justify-content: center; margin-top: 8px; }

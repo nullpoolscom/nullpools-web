@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { Check, ChevronDown, CircleDashed, Copy, Layers, Link2, LoaderCircle, Route, Scan, Shuffle, ShieldCheck, Zap, Cog } from 'lucide-react';
+import { Check, ChevronDown, CircleDashed, Copy, Layers, Link2, LoaderCircle, Route, Scan, Shuffle, ShieldCheck, Zap } from 'lucide-react';
 import type { IconType } from 'react-icons';
 import { SiApple, SiBitcoin, SiEthereum, SiNvidia, SiTesla } from 'react-icons/si';
 import { useScrollEffects } from '@/hooks/use-scroll-effects';
@@ -182,36 +182,37 @@ function IsoShape({ kind }: { kind: 'window' | 'shield' | 'bolt' | 'coin' }) {
 const navItems = [
   { href: '#features', label: 'Architecture' },
   { href: '#flow', label: 'Protocol flow' },
+  { href: '#relayers', label: 'Relayers' },
   { href: '#fees', label: 'Fees' },
   { href: '#faq', label: 'FAQ' },
 ];
 
 const featureCards: { tone: string; title: string; text: string; iso: 'window' | 'shield' | 'bolt' | 'coin'; Icon: typeof Zap }[] = [
-  { tone: 'emerald', iso: 'window', Icon: Layers, title: 'Permissionless pool creation', text: 'Create a pool for any compatible token pair, with its own onchain identity and creator-owned settings.' },
-  { tone: 'rose', iso: 'shield', Icon: ShieldCheck, title: 'A separate privacy layer', text: 'Shielded settlement targets STRK20 private notes on Starknet. The integration is planned and is not live yet.' },
-  { tone: 'amber', iso: 'bolt', Icon: Zap, title: 'Programmable execution', text: 'Uniswap v4 hooks give every pool its own execution rules, with a flat 1% fee on gross swap output.' },
-  { tone: 'blue', iso: 'coin', Icon: Link2, title: 'Community-owned liquidity', text: 'Many independent LPs per pool. Everyone manages their own position and withdraws only what they own.' },
+  { tone: 'emerald', iso: 'window', Icon: Layers, title: 'Permissionless shadow markets', text: 'Create a market for any token pair on a supported EVM chain. No listing, no approval, creator-owned fee share.' },
+  { tone: 'rose', iso: 'shield', Icon: ShieldCheck, title: 'Post-quantum authorization', text: 'Accounts are keyed by ML-DSA (FIPS 204) public keys. Every withdrawal, swap and liquidity action needs a valid ML-DSA signature.' },
+  { tone: 'amber', iso: 'bolt', Icon: Zap, title: 'A vault with no owner', text: 'One shared vault per chain with no owner, no proxy, no pause and no admin. Only the account’s own signature moves funds.' },
+  { tone: 'blue', iso: 'coin', Icon: Link2, title: 'Open relayer network', text: 'Anyone with gas can relay signed orders and earn a fee. You can always submit your own order if no relayer picks it up.' },
 ];
 
 const steps = [
-  { Icon: Copy, title: 'Create a pool', text: 'Pick a token pair and publish the market, discoverable by pool or token address.' },
-  { Icon: Scan, title: 'Aggregate liquidity', text: 'We compare pool liquidity with supported sources and pick an executable route.' },
-  { Icon: CircleDashed, title: 'Swap and shield', text: 'The shielded path is implemented but stays disabled until verified end to end.' },
-  { Icon: ShieldCheck, title: 'Prove and settle', text: 'STRK20 notes, proofs, nullifiers, and screening complete the target flow.' },
+  { Icon: Copy, title: 'Create a market', text: 'Pick a token pair on one chain and publish the market, discoverable by pool or token address.' },
+  { Icon: Scan, title: 'Deposit to the vault', text: 'Move any token into the shared vault. Your balance belongs to your ML-DSA account.' },
+  { Icon: CircleDashed, title: 'Sign and swap', text: 'Sign the order in your browser. The vault executes the route you chose, with your minimum output.' },
+  { Icon: ShieldCheck, title: 'A relayer settles', text: 'Any relayer submits it onchain for a small fee. Every action gets its own transaction hash.' },
 ];
 
 const miniFeatures = [
   { Icon: Zap, title: 'Hooks per pool', text: 'Programmable behavior at the pool level.' },
   { Icon: Route, title: 'Cross-source routing', text: 'Nullpools pools, KyberSwap and Matcha when supported.' },
-  { Icon: Link2, title: 'Explicit account mapping', text: 'Robinhood wallet maps to a distinct Starknet account.' },
-  { Icon: ShieldCheck, title: 'Fail-closed settlement', text: 'Unavailable execution paths stay disabled.' },
+  { Icon: Link2, title: 'One account, every chain', text: 'One ML-DSA seed gives the same account id on each chain.' },
+  { Icon: ShieldCheck, title: 'No upgrade key', text: 'New versions are new vaults. You choose whether to move.' },
 ];
 
 const routeRows = [
   { Icon: Layers, name: 'Nullpools pool', state: 'Best route', done: true },
   { Icon: Shuffle, name: 'KyberSwap quote', state: 'Compared', done: true },
   { Icon: Route, name: 'Matcha quote', state: 'Quoting', done: false },
-  { Icon: Cog, name: 'Shielded settlement', state: 'Disabled', done: false, dim: true },
+  { Icon: ShieldCheck, name: 'ML-DSA signature', state: 'Required', done: false, dim: true },
 ];
 
 const bars = [
@@ -226,12 +227,12 @@ const feeRows: { name: string; pct: number; text: string; featured?: boolean; it
 ];
 
 const principles = [
-  { tag: 'Fail-closed', text: 'Unavailable execution paths stay disabled until the deployed contracts pass end-to-end verification.' },
-  { tag: 'Account mapping', text: 'Your Robinhood wallet and your Starknet account stay distinct and are explicitly mapped.' },
-  { tag: 'Community liquidity', text: 'Creators and LPs withdraw only the liquidity they own, with fees from onchain accounting.' },
-  { tag: 'Aggregation', text: 'Routing compares valid quotes from Nullpools pools and supported external sources.' },
-  { tag: 'Fees', text: 'The 1% swap fee splits 0.5 / 0.3 / 0.2, fixed by the protocol and visible in pool accounting.' },
-  { tag: 'Privacy', text: 'Privacy starts only after the private note is confirmed. STRK20 integration is planned, not live.' },
+  { tag: 'No owner', text: 'The vault has no owner, no proxy, no pause and no admin function. Its rules are fixed when it is deployed.' },
+  { tag: 'Post-quantum auth', text: 'Funds move only with a valid ML-DSA signature from the account that owns them.' },
+  { tag: 'Honest privacy', text: 'Accounts are pseudonymous inside a shared vault. Privacy grows with the number of people using it.' },
+  { tag: 'Open relaying', text: 'Anyone can relay an order. Relayers hold no custody and cannot change what you signed.' },
+  { tag: 'Fees', text: 'The 1% swap fee splits 0.5 / 0.3 / 0.2. The relayer fee is signed into your order and capped at 1%.' },
+  { tag: 'Fail-closed', text: 'A chain goes live only after its vault is deployed and audited. Until then it is marked coming soon.' },
 ];
 
 const stats = [
@@ -242,12 +243,12 @@ const stats = [
 ];
 
 const faqs = [
-  { q: 'Can I make private swaps today?', a: 'Not end to end. The shielded path (Robinhood Chain to Starknet and STRK20) is implemented in code, but mainnet trading stays disabled until the deployed contracts and the private-credit lifecycle are verified.' },
-  { q: 'Who earns the swap fee?', a: 'A flat 1% of gross swap output is split 0.5% to the pool creator, 0.3% to liquidity providers, and 0.2% to the treasury.' },
-  { q: 'Which networks and assets are supported?', a: 'Support depends on verified integrations. The network picker shows what is available now, and anything unavailable is marked as such instead of hidden.' },
-  { q: 'Do I need a Starknet wallet?', a: 'Your Robinhood wallet and your Starknet (STRK20) account are separate and explicitly mapped. The shielded flow needs the Starknet side; public pool trading does not.' },
-  { q: 'How are routes chosen?', a: 'The aggregator compares valid quotes from Nullpools pools and supported external sources, then executes a supported route. Availability depends on the pair and the transaction.' },
-  { q: 'Where do I read how hooks work?', a: 'Pool behavior is built on Uniswap v4 hooks. The official hooks documentation is linked from the call to action below.' },
+  { q: 'What is a shadow market?', a: 'A market where traders hold pseudonymous accounts inside a shared vault. Onchain, actions come from the vault and its relayers, not from your wallet. Privacy depends on how many people use the vault, and amounts and timing can still be correlated.' },
+  { q: 'What does ML-DSA protect?', a: 'Account authorization. Moving funds needs an ML-DSA (FIPS 204) signature. The chains, token contracts and Uniswap still use classical cryptography, so this does not make funds quantum-proof on its own.' },
+  { q: 'Can anyone control the vault?', a: 'No. It has no owner, no proxy and no pause. The trade-off is that bugs cannot be patched in place, so upgrades are new vaults you opt into. Issuers with blacklists, such as USDC and USDT, can still freeze the vault’s balance of their token.' },
+  { q: 'Who earns fees?', a: 'The 1% swap fee splits 0.5% to the creator, 0.3% to LPs and 0.2% to the treasury. Relayers earn a separate fee signed into your order, 0.1% by default and capped at 1%.' },
+  { q: 'Which chains, and can I trade today?', a: 'Built for Robinhood Chain, Ethereum, HyperEVM, Elysium, BNB Chain, Base and Polygon, with more coming soon. Each chain has its own vault and pairs stay on one chain. Nothing is live yet: the contracts are unaudited and a chain opens only after its vault is deployed and audited.' },
+  { q: 'How do I become a relayer?', a: 'Open the relayer page, create a relayer wallet, send gas to it and tick the chains you want to serve. A chain switches on only when the wallet holds enough gas for several actions.' },
 ];
 
 function Navbar() {
@@ -264,13 +265,13 @@ function Navbar() {
           <a key={item.href} href={item.href} onClick={close} data-testid={`link-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}>{item.label}</a>
         ))}
       </nav>
-      <a className="btn btn-outline nav-cta" href="/exchange" data-testid="link-nav-explore">Create a pool</a>
+      <a className="btn btn-outline nav-cta" href="/exchange" data-testid="link-nav-explore">Launch a market</a>
       <button className="nav-toggle" type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label="Toggle menu" onClick={() => setOpen(!open)} data-testid="button-menu-toggle">
         <span /><span />
       </button>
       <div className="nav-mobile" id="mobile-menu">
         {navItems.map((item) => <a key={item.href} href={item.href} onClick={close}>{item.label}</a>)}
-        <a className="btn btn-primary" href="/exchange" onClick={close}>Create a pool</a>
+        <a className="btn btn-primary" href="/exchange" onClick={close}>Launch a market</a>
       </div>
     </header>
   );
@@ -339,21 +340,21 @@ export default function LandingPage() {
       <section className="hero" aria-labelledby="hero-title">
         <HeroScene />
         <div className="hero-copy">
-          <Reveal delay={120}><h1 id="hero-title">The privacy pool factory.</h1></Reveal>
+          <Reveal delay={120}><h1 id="hero-title">The shadow market factory.</h1></Reveal>
           <Reveal delay={240}>
-            <p>Launch a shadow market for any token. Create a pool, add liquidity, and earn fees while anyone can swap without being tracked. Shielded settlement is rolling out; unavailable paths stay disabled.</p>
+            <p>Launch a shadow market for any token. Accounts are authorized with post-quantum ML-DSA signatures, and funds sit in a shared vault with no owner and no upgrade key.</p>
           </Reveal>
           <Reveal delay={360} className="hero-actions">
-            <a className="btn btn-glow" href="/exchange" data-testid="link-hero-markets">Create a pool <Arrow /></a>
-            <a className="btn btn-ghost" href="#flow" data-testid="link-hero-flow">See how it works</a>
+            <a className="btn btn-glow" href="/exchange" data-testid="link-hero-markets">Launch a market <Arrow /></a>
+            <a className="btn btn-ghost" href="/relayer" data-testid="link-hero-relayer">Become a relayer</a>
           </Reveal>
         </div>
       </section>
 
       <section className="logos" aria-labelledby="pairs-title">
         <Reveal className="logos-head">
-          <p id="pairs-title">Compatible token pairs, open to create.</p>
-          <p className="muted">Crypto assets and supported tokenized assets where permitted.</p>
+          <p id="pairs-title">Any token pair, open to create.</p>
+          <p className="muted">Built for Robinhood Chain, Ethereum, HyperEVM, Elysium, BNB Chain, Base and Polygon. More chains coming soon.</p>
         </Reveal>
         <div className="ticker-stack">
           {tickerRows.map((row) => <TickerRow key={row.direction} {...row} />)}
@@ -396,7 +397,7 @@ export default function LandingPage() {
         <div className="ui-split">
           <Reveal className="ui-block">
             <h3>Best execution, without the guesswork.</h3>
-            <p>Nullpools compares pool liquidity with supported external sources, then executes a route that fits the transaction’s settlement requirements.</p>
+            <p>Nullpools compares pool liquidity with supported external sources, then the vault executes the route you signed, with the minimum output you set.</p>
             <div className="ui-panel" data-spotlight>
               <div className="ui-panel-head"><b>Route selection</b><span>Comparing sources…</span></div>
               {routeRows.map((row, i) => (
@@ -435,10 +436,19 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section className="section" id="relayers" aria-labelledby="relayers-title">
+        <SectionHead title={<span id="relayers-title">Run a relayer. Earn on every action.</span>}>
+          Relayers submit signed orders onchain and keep the fee the user signed. Fund a wallet with gas, pick your chains, and start serving. No permission needed.
+        </SectionHead>
+        <Reveal className="hero-actions relayers-actions">
+          <a className="btn btn-glow" href="/relayer" data-testid="link-relayers-become">Become a relayer <Arrow /></a>
+        </Reveal>
+      </section>
+
       <section className="section arc-section" id="fees" aria-labelledby="fees-title">
         <div className="arc" aria-hidden="true" />
         <SectionHead title={<span id="fees-title">One flat fee. Three clear shares.</span>}>
-          Every swap pays 1% of gross swap output. The split is fixed by the protocol.
+          Every swap pays 1% of gross swap output, split by the protocol. Relayers earn a separate fee that you sign into each order, 0.1% by default and never more than 1%.
         </SectionHead>
         <Reveal className="toggle" delay={80}>
           <div className="toggle-inner" role="tablist" aria-label="Fee display">
@@ -456,7 +466,7 @@ export default function LandingPage() {
                 <div className="plan-price"><span key={unit}>{unit === 'percent' ? `${fee.pct.toFixed(1)}%` : `$${Math.round(fee.pct * 100)}`}</span><small>{unit === 'percent' ? 'of gross output' : 'per $10,000 swapped'}</small></div>
                 <p className="plan-label">What’s included:</p>
                 <ul>{fee.items.map((item) => <li key={item}><Check aria-hidden="true" />{item}</li>)}</ul>
-                <a className={`btn plan-btn ${fee.featured ? 'btn-glow' : 'btn-outline'}`} href="/exchange">Create a pool <Arrow /></a>
+                <a className={`btn plan-btn ${fee.featured ? 'btn-glow' : 'btn-outline'}`} href="/exchange">Launch a market <Arrow /></a>
               </div>
             </Reveal>
           ))}
@@ -481,8 +491,8 @@ export default function LandingPage() {
 
       <section className="section stats-section" aria-labelledby="stats-title">
         <Reveal className="stats-statement">
-          <h3 id="stats-title">Open markets, transparent accounting, privacy verified before it is enabled.</h3>
-          <span className="stat-chip"><i><ShieldCheck aria-hidden="true" /></i><b>Fail-closed</b><small>by default</small></span>
+          <h3 id="stats-title">Open markets, an ownerless vault, post-quantum signatures.</h3>
+          <span className="stat-chip"><i><ShieldCheck aria-hidden="true" /></i><b>No owner</b><small>no upgrade key</small></span>
         </Reveal>
         <div className="stats">
           {stats.map((stat, index) => (
@@ -507,11 +517,11 @@ export default function LandingPage() {
       <section className="section cta" aria-labelledby="cta-title">
         <div className="bowl" aria-hidden="true" />
         <Reveal className="cta-panel">
-          <h2 id="cta-title">Launch your token’s private market.</h2>
-          <p>Explore permissionless markets, Uniswap v4 hooks, and liquidity aggregation. STRK20 settlement is planned; cross-chain private swaps are not available yet.</p>
+          <h2 id="cta-title">Launch your token’s shadow market.</h2>
+          <p>Permissionless markets, post-quantum account authorization, and a vault with no owner. Chains open one by one after audit.</p>
           <div className="hero-actions">
-            <a className="btn btn-glow" href="/exchange" data-testid="link-cta-create">Create a pool <Arrow /></a>
-            <a className="btn btn-ghost" href={hookDocs} target="_blank" rel="noreferrer" data-testid="link-cta-hooks-docs">Read hooks documentation</a>
+            <a className="btn btn-glow" href="/exchange" data-testid="link-cta-create">Launch a market <Arrow /></a>
+            <a className="btn btn-ghost" href="/relayer" data-testid="link-cta-relayer">Become a relayer</a>
           </div>
         </Reveal>
       </section>
@@ -531,8 +541,8 @@ export default function LandingPage() {
             </nav>
           </div>
           <div className="footer-bottom">
-            <p>Permissionless markets. Shielded settlement.</p>
-            <span>Create → Aggregate → Swap → Shield → Prove → Settle</span>
+            <p>Shadow markets. Post-quantum accounts.</p>
+            <span>Create → Deposit → Sign → Relay → Settle</span>
           </div>
         </div>
       </footer>

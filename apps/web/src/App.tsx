@@ -7,6 +7,7 @@ import LandingPage from './pages/LandingPage';
 import './pages/notfound.css';
 
 const ExchangeRoute = lazy(() => import('./pages/ExchangeRoute'));
+const RelayerPage = lazy(() => import('./pages/RelayerPage'));
 
 function NotFound() {
   return (
@@ -24,6 +25,11 @@ function App() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
+      <Route path="/relayer">
+        <Suspense fallback={<main className="route-loading">Loading relayer…</main>}>
+          <RelayerPage />
+        </Suspense>
+      </Route>
       <Route path="/exchange">
         <NetworkGate networks={networkRegistry} />
       </Route>
