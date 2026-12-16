@@ -28,10 +28,10 @@ const DEPOSIT_METHODS: { id: DepositMethod; title: string; text: string }[] = [
   { id: 'wallet', title: 'From my wallet', text: 'Connect a wallet and deposit straight into the vault. That wallet is linked to your account on-chain.' },
 ];
 
-type WithdrawMethod = 'route' | 'direct';
+type WithdrawMethod = 'route' | 'feed';
 const WITHDRAW_METHODS: { id: WithdrawMethod; title: string; text: string }[] = [
   { id: 'route', title: 'Private route', text: 'Pay out through an exchange route so the payout address is not linked to your account on-chain. Takes a few minutes and has exchange fees.' },
-  { id: 'direct', title: 'Send directly', text: 'The vault pays straight to the address you choose. The address is linked to your account on-chain.' },
+  { id: 'feed', title: 'Relayer feed', text: 'Sign here and a relayer sends it. No wallet or gas. The vault pays straight to the address you choose, so that address is linked to your account on-chain.' },
 ];
 
 /** First step of Deposit and Withdraw: pick how, then continue. Nothing connects until the next step. */
@@ -111,7 +111,7 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
   const [to, setTo] = useState('');
   const [fee, setFee] = useState<bigint>(10n);
   const [via, setVia] = useState<Delivery>('feed');
-  const [step, setStep] = useState<'choose' | 'direct'>('choose');
+  const [step, setStep] = useState<'choose' | 'feed'>('choose');
   const a = useAction();
   const getWallet = useWalletClient(link, chain);
   const meta = view.tokens.find((t) => t.address.toLowerCase() === token.toLowerCase()) ?? view.tokens[0];
@@ -131,7 +131,7 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
   return (
     <Modal title="Withdraw" subtitle="Sign a withdrawal. A relayer sends it, so you do not need a wallet or gas." onClose={onClose} locked={a.busy}>
       {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : a.done ? <Done done={a.done} chain={chain} onClose={onClose} /> : step === 'choose' ? (
-        <MethodChoice methods={WITHDRAW_METHODS} label="How do you want to withdraw?" onContinue={(m) => (m === 'direct' ? setStep('direct') : ctx.open('route-withdraw'))} />
+        <MethodChoice methods={WITHDRAW_METHODS} label="How do you want to withdraw?" onContinue={(m) => (m === 'feed' ? setStep('feed') : ctx.open('route-withdraw'))} />
       ) : (
         <div className="space-y-5">
           <ChainPicker value={chain} onChange={setChain} />
@@ -145,7 +145,7 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
             {meta && <p className="mt-2 text-[10px] text-[#8b8499]">In vault: {formatAmount(have, meta.decimals)} {meta.symbol}</p>}
           </div>
           <label className="block"><span className={fieldLabel}>Send to</span><input className={inputClass} placeholder={link.address ?? '0x… destination address'} value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} /></label>
-          <Options fee={fee} setFee={setFee} via={via} setVia={setVia} ledger={stark.configured} />
+          <Options fee={fee} setFee={setFee} via={via} setVia={setVia} ledger={stark.configured} delivery={false} />
           {parsed !== null && parsed > have && <p className="text-[12px] text-[#ff9b86]">More than your vault balance.</p>}
           {!a.busy && <button type="button" className="text-[12px] text-[#9d96b2] underline underline-offset-4" onClick={() => setStep('choose')}>Back to withdraw options</button>}
           {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
@@ -156,18 +156,18 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
   );
 }
 
-export function Options({ fee, setFee, via, setVia, ledger }: { fee: bigint; setFee: (b: bigint) => void; via: Delivery; setVia: (d: Delivery) => void; ledger: boolean }) {
+export function Options({ fee, setFee, via, setVia, ledger, delivery = true }: { fee: bigint; setFee: (b: bigint) => void; via: Delivery; setVia: (d: Delivery) => void; ledger: boolean; delivery?: boolean }) {
   const deliveries: Delivery[] = ledger ? ['feed', 'ledger', 'self'] : ['feed', 'self'];
   return (
     <div className="space-y-4">
       <div><span className={fieldLabel}>Relayer fee (signed inside the order)</span>
         <div className="grid grid-cols-3 gap-2">{FEE_CHOICES.map((f) => <button key={f.label} type="button" onClick={() => setFee(f.bps)} aria-pressed={fee === f.bps} className={`rounded-xl border px-3 py-2.5 text-left transition ${fee === f.bps ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03] hover:bg-white/[.06]'}`}><span className="block text-sm font-semibold">{f.label}</span><span className="block text-[10px] text-[#8b8499]">{f.hint}</span></button>)}</div>
       </div>
-      <div><span className={fieldLabel}>Deliver through</span>
+      {delivery && <div><span className={fieldLabel}>Deliver through</span>
         <div className={`grid gap-2 ${deliveries.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>{deliveries.map((d) => <button key={d} type="button" onClick={() => setVia(d)} aria-pressed={via === d} className={`rounded-xl border px-3 py-2.5 text-[12px] font-semibold transition ${via === d ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03] hover:bg-white/[.06]'}`}>{DELIVERY_LABEL[d]}</button>)}</div>
         {via !== 'feed' && <p className={`${warnBox} mt-2`}>{via === 'ledger' ? 'Your Starknet wallet posts this order, so that wallet becomes visibly linked to your account.' : 'Your EVM wallet sends this transaction, so that wallet becomes visibly linked to your account.'} Use the relayer feed to keep them apart.</p>}
         <p className="mt-2 text-[10px] leading-5 text-[#8b8499]">{via === 'feed' ? (ledger ? 'No wallet or gas. Nullpools posts it to the public Starknet ledger from its own wallet, and a relayer picks it up. Your wallet never appears.' : 'No wallet or gas. A relayer picks it up.') : via === 'ledger' ? 'Posted on Starknet with your own Starknet wallet, so it does not depend on Nullpools. Relayers read it from there.' : 'You send it yourself from an EVM wallet and pay the gas.'}</p>
-      </div>
+      </div>}
     </div>
   );
 }
