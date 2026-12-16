@@ -39,7 +39,7 @@ export const changelog: readonly ChangelogEntry[] = [
   },
   {
     date: '2026-12-16',
-    title: 'Exchange rebuilt on the shared vault',
+    title: 'Exchange rebuilt on the shared pool',
     summary: 'The exchange now works directly against the ownerless vault on any supported chain.',
     items: [
       'Shadow account: create it with 24 recovery words, restore it from them, and lock or unlock it in the browser.',
@@ -75,7 +75,7 @@ export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-16',
     title: 'Ownerless vault with post-quantum accounts',
-    summary: 'One shared vault per chain, with no owner and no upgrade key.',
+    summary: 'One shared pool per chain, with no owner and no upgrade key.',
     items: [
       'Accounts are ML-DSA-44 keys, verified on chain by the Fireblocks verifier. The account ID is the hash of the key.',
       'Route-based swaps through a stateless executor; the vault measures its own balance changes and enforces the minimum output.',

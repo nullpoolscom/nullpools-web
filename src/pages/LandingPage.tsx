@@ -159,13 +159,13 @@ const navHref = (home: string, href: string) => (href.startsWith('/') ? href : `
 const featureCards: { tone: string; title: string; text: string; iso: 'window' | 'shield' | 'bolt' | 'coin'; Icon: typeof Zap }[] = [
   { tone: 'emerald', iso: 'window', Icon: Layers, title: 'Permissionless shadow markets', text: 'Create a market for any token pair on a supported EVM chain. No listing, no approval, creator-owned fee share.' },
   { tone: 'rose', iso: 'shield', Icon: ShieldCheck, title: 'Post-quantum authorization', text: 'Accounts are keyed by ML-DSA (FIPS 204) public keys. Every withdrawal, swap and liquidity action needs a valid ML-DSA signature.' },
-  { tone: 'amber', iso: 'bolt', Icon: Zap, title: 'A vault with no owner', text: 'One shared vault per chain with no owner, no proxy, no pause and no admin. Only the account’s own signature moves funds.' },
+  { tone: 'amber', iso: 'bolt', Icon: Zap, title: 'A vault with no owner', text: 'One shared pool per chain with no owner, no proxy, no pause and no admin. Only the account’s own signature moves funds.' },
   { tone: 'blue', iso: 'coin', Icon: Link2, title: 'Open relayer network', text: 'Anyone with gas can relay signed orders and earn a fee. You can always submit your own order if no relayer picks it up.' },
 ];
 
 const steps = [
   { Icon: Copy, title: 'Create a market', text: 'Pick a token pair on one chain and publish the market, discoverable by pool or token address.' },
-  { Icon: Scan, title: 'Deposit to the vault', text: 'Move any token into the shared vault. Your balance belongs to your ML-DSA account.' },
+  { Icon: Scan, title: 'Deposit to the vault', text: 'Move any token into the shared pool. Your balance belongs to your ML-DSA account.' },
   { Icon: CircleDashed, title: 'Sign and swap', text: 'Sign the order in your browser. The vault executes the route you chose, with your minimum output.' },
   { Icon: ShieldCheck, title: 'A relayer settles', text: 'Any relayer submits it onchain for a small fee. Every action gets its own transaction hash.' },
 ];
@@ -198,7 +198,7 @@ const feeRows: { name: string; pct: number; text: string; featured?: boolean; it
 const principles = [
   { tag: 'No owner', text: 'The vault has no owner, no proxy, no pause and no admin function. Its rules are fixed when it is deployed.' },
   { tag: 'Post-quantum auth', text: 'Funds move only with a valid ML-DSA signature from the account that owns them.' },
-  { tag: 'Honest privacy', text: 'Accounts are pseudonymous inside a shared vault. Privacy grows with the number of people using it.' },
+  { tag: 'Honest privacy', text: 'Accounts are pseudonymous inside a shared pool. Privacy grows with the number of people using it.' },
   { tag: 'Open relaying', text: 'Anyone can relay an order. Relayers hold no custody and cannot change what you signed.' },
   { tag: 'Fees', text: 'The 1% swap fee splits 0.5 / 0.3 / 0.2. The relayer fee is signed into your order and capped at 1%.' },
   { tag: 'Fail-closed', text: 'A chain goes live only after its vault is deployed and audited. Until then it is marked coming soon.' },
@@ -212,7 +212,7 @@ const stats = [
 ];
 
 const faqs = [
-  { q: 'What is a shadow market?', a: 'A market where traders hold pseudonymous accounts inside a shared vault. Onchain, actions come from the vault and its relayers, not from your wallet. Privacy depends on how many people use the vault, and amounts and timing can still be correlated.' },
+  { q: 'What is a shadow market?', a: 'A market where traders hold pseudonymous accounts inside a shared pool. Onchain, actions come from the vault and its relayers, not from your wallet. Privacy depends on how many people use the vault, and amounts and timing can still be correlated.' },
   { q: 'What does ML-DSA protect?', a: 'Account authorization. Moving funds needs an ML-DSA (FIPS 204) signature. The chains, token contracts and Uniswap still use classical cryptography, so this does not make funds quantum-proof on its own.' },
   { q: 'Can anyone control the vault?', a: 'No. It has no owner, no proxy and no pause. The trade-off is that bugs cannot be patched in place, so upgrades are new vaults you opt into. Issuers with blacklists, such as USDC and USDT, can still freeze the vault’s balance of their token.' },
   { q: 'Who earns fees?', a: 'The 1% swap fee splits 0.5% to the creator, 0.3% to LPs and 0.2% to the treasury. Relayers earn a separate fee signed into your order, 0.1% by default and capped at 1%.' },
@@ -370,7 +370,7 @@ export default function LandingPage() {
         <div className="hero-copy">
           <Reveal delay={120}><h1 id="hero-title">Permissionless privacy pools factory. <span className="hero-line2">Launch a shadow market for any token.</span></h1></Reveal>
           <Reveal delay={240}>
-            <p>Nullpools is a permissionless privacy pools factory. Anyone can launch a shadow market for any token on EVM chains. Your trading account is a post-quantum <span className="nowrap">ML-DSA</span> key kept separate from your wallet, and your funds sit in a shared vault with no owner and no way to change its code.</p>
+            <p>Nullpools is a permissionless privacy pools factory. Anyone can launch a shadow market for any token on EVM chains. Your trading account is a post-quantum <span className="nowrap">ML-DSA</span> key kept separate from your wallet, and your funds sit in a shared pool with no owner and no way to change its code.</p>
           </Reveal>
           <Reveal delay={360} className="hero-actions">
             <a className="btn btn-glow" href="/app" data-testid="link-hero-markets">Launch a market <Arrow /></a>
