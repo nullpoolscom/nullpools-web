@@ -378,7 +378,7 @@ export default function LandingPage() {
       </section>
 
       <section className="section" id="flow" aria-labelledby="flow-title">
-        <Reveal className="steps-head"><h3 id="flow-title">Launch a market in just 4 steps.</h3></Reveal>
+        <Reveal className="steps-head"><h3 id="flow-title">Launch a shadow market in just 4 steps.</h3></Reveal>
         <ol className="steps">
           {steps.map((step, index) => (
             <Reveal as="li" key={step.title} delay={index * 110} className="step">
