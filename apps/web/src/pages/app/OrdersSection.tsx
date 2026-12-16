@@ -3,7 +3,7 @@ import { explorerTxUrl } from '../../lib/evmChains';
 import { shortHex } from '../../lib/vault/format';
 import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
-import { ChainPicker, PageTitle, Progress, codeClass, secondaryBtn, subCard } from './kit';
+import { ChainPicker, NotDeployed, PageTitle, Progress, codeClass, secondaryBtn, subCard } from './kit';
 import { useOrders } from './orders';
 
 const BADGE = { open: 'text-[#a3f0a3] border-[#a3f0a3]/30', closed: 'text-[#cfc8e4] border-white/20', expired: 'text-[#ffb49b] border-[#ff8d70]/30' } as const;
@@ -20,7 +20,7 @@ export default function OrdersSection({ ctx }: { ctx: AppCtx }) {
       {o.action.busy && <div className="mb-4"><Progress step={o.action.step} /></div>}
       {o.action.error && <p role="alert" className="mb-4 text-[12px] text-[#ff9b86]">{o.action.error}</p>}
       {o.action.done && <p className="mb-4 text-[12px] text-[#a3f0a3]">{o.action.done.message}{o.action.done.hash && explorerTxUrl(chain, o.action.done.hash) ? <> <a className="underline" href={explorerTxUrl(chain, o.action.done.hash) ?? undefined} target="_blank" rel="noreferrer">{shortHex(o.action.done.hash)}</a></> : null}</p>}
-      {o.orders === null ? <div className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>{chain.vault ? 'Loading orders…' : 'The vault is not deployed on this chain yet.'}</div> : o.orders.length === 0 ? <div className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>No orders on {chain.name} yet. Sign a swap or withdraw and it shows up here.</div> : (
+      {o.orders === null ? <div className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>{chain.vault ? <Progress step="Loading orders" /> : <NotDeployed ctx={ctx} center />}</div> : o.orders.length === 0 ? <div className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>No orders on {chain.name} yet. Sign a swap or withdraw and it shows up here.</div> : (
         <ul className="space-y-3">
           {o.orders.map((ord) => {
             const st = o.states[ord.id] ?? 'open';

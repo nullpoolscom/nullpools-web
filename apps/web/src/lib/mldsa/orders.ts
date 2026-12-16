@@ -156,11 +156,14 @@ export interface ShadowAccount {
   /** 20,545-byte blob sent with the first action so a relayer can register the key. */
   keyBlob: Hex;
   sign: (digest: Hex) => Hex;
+  /** A secp256k1 private key for a one-time wallet, derived from the seed. The same label always gives the same key. */
+  derive: (label: string) => Hex;
 }
 
 /** Derive the account from a 32-byte seed. The seed is the only secret; back it up. */
 export function accountFromSeed(seed: Uint8Array): ShadowAccount {
   if (seed.length !== 32) throw new Error('seed must be 32 bytes');
+  const keep = seed.slice();
   const { publicKey, secretKey } = ml_dsa44.keygen(seed);
   if (looksDegenerate(publicKey)) throw new Error('derived key failed the degenerate-key floor');
   return {
@@ -168,6 +171,7 @@ export function accountFromSeed(seed: Uint8Array): ShadowAccount {
     publicKey,
     keyBlob: bytesToHex(prepareKeyBlob(publicKey)),
     sign: (digest) => bytesToHex(ml_dsa44.sign(hexToBytes(digest), secretKey)),
+    derive: (label) => keccak256(bytesToHex(new Uint8Array([...keep, ...toBytes(`nullpools/route/v1/${label}`)]))),
   };
 }
 

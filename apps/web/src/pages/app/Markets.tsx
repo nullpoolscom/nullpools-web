@@ -8,7 +8,7 @@ import type { AppCtx } from './ctx';
 import { publicClientFor } from './data';
 import { AddLiquidityDialog, ClaimFeesDialog, RemoveLiquidityDialog } from './LiquidityDialogs';
 import type { Market } from './markets';
-import { ChainLogo, ChainPicker, PageTitle, Spinner, TokenLogo, codeClass, inputClass, primaryBtn, secondaryBtn, subCard } from './kit';
+import { ChainLogo, ChainPicker, NotDeployed, PageTitle, Progress, TokenLogo, codeClass, inputClass, primaryBtn, secondaryBtn, subCard } from './kit';
 import { shortHex } from '../../lib/vault/format';
 
 type Pick = { kind: 'add' | 'remove' | 'claim'; market: Market } | null;
@@ -56,7 +56,7 @@ export function MarketsSection({ ctx }: { ctx: AppCtx }) {
     <div>
       <PageTitle title="Shadow markets" subtitle="Token pairs anyone can create and trade from a shadow account." action={<button className={primaryBtn} onClick={() => ctx.open('create-market')}>Create market</button>} />
       <div className="mb-4 max-w-[260px]"><ChainPicker label="" value={chain} onChange={setChain} /></div>
-      {!chain.vault ? <div className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>The vault is not deployed on {chain.name} yet.</div> : (
+      {!chain.vault ? <NotDeployed ctx={ctx} center /> : (
         <>
           <div className="relative mb-4"><Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8b8499]" /><input className={`${inputClass} pl-10`} placeholder="Search a token pair" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search markets" /></div>
           {mk.error && <p className="mb-3 text-[12px] text-[#ff9b86]">{mk.error}</p>}
@@ -69,11 +69,12 @@ export function MarketsSection({ ctx }: { ctx: AppCtx }) {
                 <p className="text-[11px] text-[#9d96b2]">{formatAmount(m.pool.reserve0, m.meta0.decimals)} {m.meta0.symbol} + {formatAmount(m.pool.reserve1, m.meta1.decimals)} {m.meta1.symbol}</p>
                 <div className="flex gap-2"><button className={primaryBtn + ' !py-2'} onClick={() => void openSwap(ctx, m)}>Swap</button><button className={secondaryBtn + ' !py-2'} onClick={() => setPick({ kind: 'add', market: m })}>Add liquidity</button></div>
               </li>))}
-            {mk.loading && list.length === 0 && <li className={`${subCard} flex items-center justify-center gap-2 p-8 text-sm text-[#8b8499]`}><Spinner />Loading markets…</li>}
+            {mk.loading && list.length === 0 && <li><Progress step="Loading markets" /></li>}
             {!mk.loading && list.length === 0 && <li className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>{q ? 'No market matches.' : `No markets on ${chain.name} yet. Create the first one.`}</li>}
           </ul>
           <details className={`${subCard} mt-5 p-4 text-[12px]`}><summary className="cursor-pointer text-[#b5aecb]">Look up a pair by token address</summary>
-            <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]"><input className={inputClass} placeholder="Token A 0x…" value={a} onChange={(e) => setA(e.target.value)} spellCheck={false} /><input className={inputClass} placeholder="Token B 0x…" value={b} onChange={(e) => setB(e.target.value)} spellCheck={false} /><button className={secondaryBtn} disabled={finding} onClick={() => void find()}>{finding ? <Spinner /> : 'Check'}</button></div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]"><input className={inputClass} placeholder="Token A 0x…" value={a} onChange={(e) => setA(e.target.value)} spellCheck={false} /><input className={inputClass} placeholder="Token B 0x…" value={b} onChange={(e) => setB(e.target.value)} spellCheck={false} /><button className={secondaryBtn} disabled={finding} onClick={() => void find()}>{finding ? 'Checking' : 'Check'}</button></div>
+            {finding && <div className="mt-3"><Progress step="Looking for that market on-chain" /></div>}
             {note && <p className="mt-2 text-[#cfc8e4]">{note}</p>}
           </details>
           <p className="mt-5 text-[10px] leading-5 text-[#7d768f]">Market prices come from trades, not from an oracle. A new or thin market can sit far from the real price until traders move it. Check the price before you swap or add liquidity.</p>
@@ -112,7 +113,7 @@ export function LiquiditySection({ ctx }: { ctx: AppCtx }) {
               </li>
             );
           })}
-          {mk.loading && mine.length === 0 && <li className={`${subCard} flex items-center justify-center gap-2 p-8 text-sm text-[#8b8499]`}><Spinner />Loading positions…</li>}
+          {mk.loading && mine.length === 0 && <li><Progress step="Loading positions" /></li>}
           {!mk.loading && mine.length === 0 && <li className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>No liquidity positions on {chain.name} yet. Pick a market to add liquidity.</li>}
         </ul>
         <div className={`${subCard} p-6 text-[11px] leading-6 text-[#9d96b2]`}><b className="text-[#e9e4f5]">How fees work.</b> Each pool swap pays a 1% fee from the output: 50% to the market creator, 30% to liquidity providers, 20% to the treasury. The 30% stays in the pool, so your shares are worth more over time.<p className="mt-3"><b className="text-[#e9e4f5]">Risk.</b> Liquidity carries price risk. The vault never sets a price, and contracts are unaudited.</p></div>

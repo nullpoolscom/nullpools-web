@@ -10,7 +10,7 @@ import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Options } from './Dialogs';
-import { ChainPicker, DetailRow, PageTitle, Progress, SuccessMark, TokenPicker, fieldLabel, inputClass, primaryBtn, secondaryBtn, subCard } from './kit';
+import { ChainPicker, DetailRow, NotDeployed, PageTitle, Progress, SuccessMark, TokenPicker, fieldLabel, inputClass, primaryBtn, secondaryBtn, subCard } from './kit';
 
 const QUOTE_SECONDS = 25;
 const SLIPPAGE = [50, 100, 300] as const;
@@ -116,7 +116,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
       <div className="grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
         <div className={`${subCard} space-y-5 p-5 sm:p-6`}>
           <ChainPicker value={chain} onChange={(c) => { setChain(c); setQuote(null); setTin(''); setTout(''); }} />
-          {!chain.vault && <p className="text-[12px] text-[#ff9b86]">The vault is not deployed on {chain.name} yet.</p>}
+          {(!chain.vault || ctx.activation.of(chain) === 'inactive') && <NotDeployed ctx={ctx} />}
           <div>
             <span className={fieldLabel}>You pay</span>
             <div className="flex items-center gap-3 rounded-xl border border-white/[.11] bg-[#100d20]/70 p-2 pl-4">

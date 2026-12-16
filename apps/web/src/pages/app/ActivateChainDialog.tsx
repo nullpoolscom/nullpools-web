@@ -3,7 +3,7 @@ import type { EvmChainInfo } from '../../lib/evmChains';
 import { activateChain, parseActivation, preflight, rememberVaultBlock, type ActivationFile, type Check } from '../../lib/vault/activation';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
-import { Modal, Progress, SuccessMark, Spinner, primaryBtn, secondaryBtn, warnBox } from './kit';
+import { Modal, Progress, SuccessMark, primaryBtn, secondaryBtn, warnBox } from './kit';
 
 async function loadFile(chain: EvmChainInfo): Promise<ActivationFile> {
   const res = await fetch('/activation.json', { cache: 'no-cache' });
@@ -66,7 +66,7 @@ export default function ActivateChainDialog({ ctx, chain, onClose }: { ctx: AppC
         <div className="space-y-4 text-[12px] leading-6 text-[#b5aecb]">
           <p>This sends three transactions from your wallet: a hashing helper, the ML-DSA verifier and the pool itself. They go to the same address on every chain, so the app knows exactly which code to trust. The pool has no owner and cannot be upgraded.</p>
           <ul className="space-y-1.5">
-            {!checks && !error && <li className="flex items-center gap-2 text-[#8b8499]"><Spinner />Checking {chain.name}…</li>}
+            {!checks && !error && <li><Progress step={`Checking ${chain.name}`} /></li>}
             {checks?.map((c) => <li key={c.id} className={c.ok ? 'text-[#a3f0a3]' : 'text-[#ffb49b]'}>{c.ok ? '✓' : '✕'} {c.detail}</li>)}
           </ul>
           {chain.compat === 'check' && <div className={warnBox}>This chain's own documentation is unclear about the Cancun opcodes. The test above is what counts.</div>}

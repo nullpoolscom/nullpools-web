@@ -8,7 +8,7 @@ import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Done, Options } from './Dialogs';
-import { ChainPicker, DetailRow, Modal, Progress, TokenPicker, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
+import { ChainPicker, DetailRow, Modal, NotDeployed, Progress, TokenPicker, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
 
 export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => void }) {
   const { chain, setChain, account, view, link, stark } = ctx;
@@ -82,7 +82,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
       {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : run.done ? <Done done={run.done} chain={chain} onClose={onClose} /> : (
         <div className="space-y-5">
           <ChainPicker value={chain} onChange={(c) => { setChain(c); setA(''); setB(''); }} />
-          {!chain.vault && <p className={warnBox}>The vault is not deployed on {chain.name} yet.</p>}
+          {(!chain.vault || ctx.activation.of(chain) === 'inactive') && <NotDeployed ctx={ctx} onClose={onClose} />}
           {amountField('First token', metaA, amtA, setAmtA, metaA?.address ?? '', setA, haveA)}
           {amountField('Second token', metaB, amtB, setAmtB, metaB?.address ?? '', setB, haveB)}
           <details className="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-[11px]"><summary className="cursor-pointer text-[#b5aecb]">Token not in the list? Add it by contract address</summary>

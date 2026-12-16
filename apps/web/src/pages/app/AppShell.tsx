@@ -14,6 +14,7 @@ import CreateMarketDialog from './CreateMarketDialog';
 import type { AppCtx, DialogKind, Section } from './ctx';
 import { useVaultView, type WalletLink } from './data';
 import { DepositDialog, WithdrawDialog } from './Dialogs';
+import PrivateRouteDialog from './PrivateRouteDialog';
 import { useMarkets } from './markets';
 import NetworkSection from './NetworkSection';
 import OrdersSection from './OrdersSection';
@@ -147,6 +148,8 @@ export default function AppShell({ link }: { link: WalletLink }) {
       <AnimatePresence>
         {dialog === 'deposit' && <DepositDialog key="d" ctx={ctx} onClose={() => setDialog(null)} />}
         {dialog === 'withdraw' && <WithdrawDialog key="w" ctx={ctx} onClose={() => setDialog(null)} />}
+        {dialog === 'route-deposit' && <PrivateRouteDialog key="rd" ctx={ctx} kind="deposit" onClose={() => setDialog(null)} />}
+        {dialog === 'route-withdraw' && <PrivateRouteDialog key="rw" ctx={ctx} kind="withdraw" onClose={() => setDialog(null)} />}
         {dialog === 'create-market' && <CreateMarketDialog key="c" ctx={ctx} onClose={() => setDialog(null)} />}
         {activating && <ActivateChainDialog key="a" ctx={ctx} chain={activating} onClose={() => setActivating(null)} />}
       </AnimatePresence>

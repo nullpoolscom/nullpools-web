@@ -5,7 +5,7 @@ import { accountFromSeed } from '../../lib/mldsa/orders';
 import { wordsToSeed } from '../../lib/vault/seedVault';
 import { shortHex } from '../../lib/vault/format';
 import { useOnline, type AppCtx } from './ctx';
-import { DetailRow, PageTitle, Spinner, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, subCard, warnBox } from './kit';
+import { DetailRow, PageTitle, Progress, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, subCard, warnBox } from './kit';
 
 /** Account setup: offline gate, backup words, 3-word check, passphrase. Shown wherever an unlocked account is needed. */
 export function AccountGate({ ctx, title = 'Unlock your shadow account' }: { ctx: AppCtx; title?: string }) {
@@ -87,8 +87,9 @@ function BackupStep({ ctx }: { ctx: AppCtx }) {
       </div>
       <p className="mt-2 text-[10px] text-[#8b8499]">The passphrase only encrypts the key inside this browser so you can unlock it later. The words are still the real backup.</p>
       {acct.error && <p role="alert" className="mt-3 text-[12px] text-[#ff9b86]">{acct.error}</p>}
+      {acct.busy && <div className="mt-4"><Progress step="Securing your account" /></div>}
       <div className="mt-5 flex flex-wrap gap-3">
-        <button className={primaryBtn} disabled={!correct || !passOk || acct.busy} onClick={() => void acct.confirmBackup(pass)}>{acct.busy ? <><Spinner />Securing</> : 'Create account'}</button>
+        <button className={primaryBtn} disabled={!correct || !passOk || acct.busy} onClick={() => void acct.confirmBackup(pass)}>{acct.busy ? 'Securing' : 'Create account'}</button>
         <button className={secondaryBtn} onClick={() => setStage('write')}>Back to words</button>
       </div>
     </div>
@@ -106,7 +107,7 @@ function RestoreForm({ ctx, onBack }: { ctx: AppCtx; onBack: () => void }) {
       <p className={`mt-2 ${codeClass} ${preview ? 'text-[#a3f0a3]' : 'text-[#7d768f]'}`}>{preview ? `Account ID ${shortHex(preview, 10, 8)}` : 'The account ID shows here once the words are valid.'}</p>
       <label className="mt-4 block"><span className={fieldLabel}>New passphrase (8+ characters)</span><input type="password" className={inputClass} autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
       {acct.error && <p role="alert" className="mt-3 text-[12px] text-[#ff9b86]">{acct.error}</p>}
-      <div className="mt-5 flex gap-3"><button className={primaryBtn} disabled={!preview || pass.length < 8 || acct.busy} onClick={() => void acct.restore(phrase.trim().toLowerCase(), pass)}>{acct.busy ? <><Spinner />Restoring</> : 'Restore account'}</button><button className={secondaryBtn} onClick={onBack}>Back</button></div>
+      <div className="mt-5 flex flex-col gap-3">{acct.busy && <Progress step="Restoring your account" />}<div className="flex gap-3"><button className={primaryBtn} disabled={!preview || pass.length < 8 || acct.busy} onClick={() => void acct.restore(phrase.trim().toLowerCase(), pass)}>{acct.busy ? 'Restoring' : 'Restore account'}</button><button className={secondaryBtn} onClick={onBack}>Back</button></div></div>
     </div>
   );
 }
@@ -118,7 +119,8 @@ function UnlockForm({ ctx }: { ctx: AppCtx }) {
     <form onSubmit={(e) => { e.preventDefault(); void acct.unlock(pass); }}>
       <label><span className={fieldLabel}>Passphrase</span><input type="password" autoFocus className={inputClass} autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
       {acct.error && <p role="alert" className="np-shake mt-3 text-[12px] text-[#ff9b86]">{acct.error}</p>}
-      <button className={`${primaryBtn} mt-5`} disabled={!pass || acct.busy}>{acct.busy ? <><Spinner />Unlocking</> : <><Lock size={15} />Unlock</>}</button>
+      {acct.busy && <div className="mt-4"><Progress step="Unlocking your account" /></div>}
+      <button className={`${primaryBtn} mt-5`} disabled={!pass || acct.busy}>{acct.busy ? 'Unlocking' : <><Lock size={15} />Unlock</>}</button>
     </form>
   );
 }

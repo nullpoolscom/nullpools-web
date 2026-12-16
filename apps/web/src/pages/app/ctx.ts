@@ -8,7 +8,7 @@ import type { MarketsView } from './markets';
 import type { useShadowAccount } from './useShadowAccount';
 
 export type Section = 'overview' | 'swap' | 'liquidity' | 'markets' | 'orders' | 'chains' | 'network' | 'account';
-export type DialogKind = 'deposit' | 'withdraw' | 'create-market' | null;
+export type DialogKind = 'deposit' | 'withdraw' | 'route-deposit' | 'route-withdraw' | 'create-market' | null;
 
 export interface AppCtx {
   chain: EvmChainInfo;

@@ -3,6 +3,8 @@ import { Check, ChevronDown, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
 import { useActivationView } from './activation';
+import { WalkingCat } from './WalkingCat';
+import type { AppCtx } from './ctx';
 
 export const codeClass = 'font-mono text-[11px] tracking-[.02em]';
 export const inputClass = 'w-full rounded-xl border border-white/[.11] bg-[#100d20]/70 px-3.5 py-3 text-sm text-[#f3efff] outline-none transition placeholder:text-[#746d89] focus:border-[#a78bfa]/70';
@@ -175,15 +177,25 @@ export function Modal({ title, subtitle, onClose, children, wide = false, locked
 
 export interface ActionDone { message: string; hash?: string }
 
-/** Progress strip for a running action: spinner, current step, sliding bar. */
+/** Progress strip for a running action: a walking cat, the current step, and a sliding bar. */
 export function Progress({ step }: { step: string | null }) {
   return (
-    <div role="status" className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-white/[.09] bg-white/[.03] px-4 py-3.5 text-[12px]">
-      <Spinner /><span>{step ?? 'Working'}…</span><i className="np-bar" aria-hidden="true" />
+    <div role="status" className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-white/[.09] bg-white/[.03] py-1 pl-2 pr-4 text-[12px]">
+      <WalkingCat size={76} className="shrink-0" /><span>{step ?? 'Working'}…</span><i className="np-bar" aria-hidden="true" />
     </div>
   );
 }
 
 export function SuccessMark() {
   return <svg className="np-check shrink-0" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="9" opacity=".5" /><path d="M5.5 10.5l3 3 6-6.5" /></svg>;
+}
+
+/** Shown wherever the vault is missing on the chosen chain. Anyone can deploy it from their own wallet. */
+export function NotDeployed({ ctx, onClose, center = false }: { ctx: AppCtx; onClose?: () => void; center?: boolean }) {
+  return (
+    <div className={`${warnBox} flex flex-col gap-3 ${center ? 'items-center p-6 text-center text-[12px]' : 'items-start'}`}>
+      <p>The vault is not deployed on {ctx.chain.name} yet.{ctx.chain.vault ? ' You can switch it on yourself: one transaction from your wallet, at the same vault address as on every other chain.' : ''}</p>
+      {ctx.chain.vault && <button className={secondaryBtn} onClick={() => { onClose?.(); ctx.activate(ctx.chain); }}>Deploy {ctx.chain.name} myself</button>}
+    </div>
+  );
 }

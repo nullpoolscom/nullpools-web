@@ -8,7 +8,7 @@ import { DELIVERY_LABEL, FEE_CHOICES, sendSigned, useAction, type Delivery } fro
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { AccountGate } from './AccountSection';
-import { ChainPicker, Modal, Progress, SuccessMark, TokenPicker, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
+import { ChainPicker, Modal, NotDeployed, Progress, SuccessMark, TokenPicker, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
 
 export function Done({ done, chain, onClose }: { done: { message: string; hash?: string }; chain: AppCtx['chain']; onClose: () => void }) {
   return (
@@ -17,6 +17,15 @@ export function Done({ done, chain, onClose }: { done: { message: string; hash?:
       {done.hash && /^0x[0-9a-fA-F]{64}$/.test(done.hash) && chain.explorerUrl && <a className={`${codeClass} text-[#cfc8e4] underline underline-offset-4`} href={explorerTxUrl(chain, done.hash) ?? undefined} target="_blank" rel="noreferrer">View {shortHex(done.hash)}</a>}
       <button className={secondaryBtn} onClick={onClose}>Close</button>
     </div>
+  );
+}
+
+/** Entry to the private route, shown inside the regular dialogs. */
+function PrivateLink({ ctx, kind }: { ctx: AppCtx; kind: 'deposit' | 'withdraw' }) {
+  return (
+    <button type="button" onClick={() => ctx.open(kind === 'deposit' ? 'route-deposit' : 'route-withdraw')} className="w-full rounded-xl border border-dashed border-[#a78bfa]/40 bg-[#a78bfa]/[.06] px-4 py-3 text-left text-[12px] text-[#cfc8e4] transition hover:bg-[#a78bfa]/[.12]">
+      <b className="text-white">Use private route</b> {kind === 'deposit' ? 'Break the link between your wallet and your account.' : 'Pay out through the exchange instead of straight to an address.'}
+    </button>
   );
 }
 
@@ -46,7 +55,7 @@ export function DepositDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => vo
       {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : a.done ? <Done done={a.done} chain={chain} onClose={onClose} /> : (
         <div className="space-y-5">
           <ChainPicker value={chain} onChange={setChain} />
-          {!chain.vault && <p className={warnBox}>The vault is not deployed on {chain.name} yet.</p>}
+          {(!chain.vault || ctx.activation.of(chain) === 'inactive') && <NotDeployed ctx={ctx} onClose={onClose} />}
           <div>
             <span className={fieldLabel}>Amount</span>
             <div className="flex items-center gap-3 rounded-xl border border-white/[.11] bg-[#100d20]/70 p-2 pl-4">
@@ -56,11 +65,12 @@ export function DepositDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => vo
             {link.address && meta && <p className="mt-2 text-[10px] text-[#8b8499]">Wallet balance: {have === undefined ? '…' : formatAmount(have, meta.decimals)} {meta.symbol}{have ? <button className="ml-2 underline" onClick={() => setAmount(formatAmount(have, meta.decimals, 18))}>Max</button> : null}</p>}
           </div>
           <div className="space-y-1 rounded-xl border border-white/[.08] bg-white/[.025] p-3 text-[10px] text-[#9d96b2]"><p>Credited to account</p><p className={`${codeClass} break-all text-[#e9e4f5]`}>{account.accountId}</p><p className="pt-1">Your wallet has no rights over it afterwards. Only your recovery words do.</p></div>
+          <PrivateLink ctx={ctx} kind="deposit" />
           {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
           {a.busy ? <Progress step={a.step} /> : !link.address ? (
             <button className={primaryBtn + ' w-full'} onClick={link.connect}>Connect wallet</button>
           ) : (
-            <button className={primaryBtn + ' w-full'} disabled={!chain.vault || parsed === null || parsed === 0n || tooMuch} onClick={() => void submit()}>{tooMuch ? 'More than your wallet holds' : 'Deposit'}</button>
+            <button className={primaryBtn + ' w-full'} disabled={!chain.vault || ctx.activation.of(chain) === 'inactive' || parsed === null || parsed === 0n || tooMuch} onClick={() => void submit()}>{tooMuch ? 'More than your wallet holds' : 'Deposit'}</button>
           )}
         </div>
       )}
@@ -96,6 +106,7 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
       {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : a.done ? <Done done={a.done} chain={chain} onClose={onClose} /> : (
         <div className="space-y-5">
           <ChainPicker value={chain} onChange={setChain} />
+          {(!chain.vault || ctx.activation.of(chain) === 'inactive') && <NotDeployed ctx={ctx} onClose={onClose} />}
           <div>
             <span className={fieldLabel}>Amount</span>
             <div className="flex items-center gap-3 rounded-xl border border-white/[.11] bg-[#100d20]/70 p-2 pl-4">
@@ -107,8 +118,9 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
           <label className="block"><span className={fieldLabel}>Send to</span><input className={inputClass} placeholder={link.address ?? '0x… destination address'} value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} /></label>
           <Options fee={fee} setFee={setFee} via={via} setVia={setVia} ledger={stark.configured} />
           {parsed !== null && parsed > have && <p className="text-[12px] text-[#ff9b86]">More than your vault balance.</p>}
+          <PrivateLink ctx={ctx} kind="withdraw" />
           {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
-          {a.busy ? <Progress step={a.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || parsed === null || parsed === 0n || parsed > have || !destOk} onClick={() => void submit()}>Sign and send</button>}
+          {a.busy ? <Progress step={a.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || ctx.activation.of(chain) === 'inactive' || parsed === null || parsed === 0n || parsed > have || !destOk} onClick={() => void submit()}>Sign and send</button>}
         </div>
       )}
     </Modal>
@@ -124,6 +136,7 @@ export function Options({ fee, setFee, via, setVia, ledger }: { fee: bigint; set
       </div>
       <div><span className={fieldLabel}>Deliver through</span>
         <div className={`grid gap-2 ${deliveries.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>{deliveries.map((d) => <button key={d} type="button" onClick={() => setVia(d)} aria-pressed={via === d} className={`rounded-xl border px-3 py-2.5 text-[12px] font-semibold transition ${via === d ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03] hover:bg-white/[.06]'}`}>{DELIVERY_LABEL[d]}</button>)}</div>
+        {via !== 'feed' && <p className={`${warnBox} mt-2`}>{via === 'ledger' ? 'Your Starknet wallet posts this order, so that wallet becomes visibly linked to your account.' : 'Your EVM wallet sends this transaction, so that wallet becomes visibly linked to your account.'} Use the relayer feed to keep them apart.</p>}
         <p className="mt-2 text-[10px] leading-5 text-[#8b8499]">{via === 'feed' ? 'No wallet or gas. A relayer picks it up.' : via === 'ledger' ? 'Posted on Starknet with a Starknet wallet. Relayers read it from there.' : 'You send it yourself from an EVM wallet and pay the gas.'}</p>
       </div>
     </div>

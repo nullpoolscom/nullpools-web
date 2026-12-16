@@ -140,3 +140,30 @@
   .np-spin, .np-bar, .np-check path, .np-shake { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
   .np-check path { stroke-dashoffset: 0; }
 }
+
+/* Walking cat (see WalkingCat.tsx). Everything pivots on the hips and shoulders. */
+.cat { overflow: hidden; }
+.cat-bob { animation: cat-bob .5s ease-in-out infinite; }
+.cat-leg, .cat-arm, .cat-tail, .cat-head { transform-box: view-box; }
+.cat-leg { transform-origin: 58px 78px; animation: cat-swing .9s ease-in-out infinite; }
+.cat-leg-b { animation-delay: -.45s; }
+.cat-arm { transform-origin: 60.5px 57px; animation: cat-swing-arm .9s ease-in-out infinite; }
+.cat-arm-a { animation-delay: -.45s; }
+.cat-tail { transform-origin: 47px 76px; animation: cat-tail 1.4s ease-in-out infinite; }
+.cat-head { transform-origin: 62px 48px; animation: cat-nod .5s ease-in-out infinite; }
+.cat-eyes { transform-origin: 60px 31px; animation: cat-blink 3.2s steps(1) infinite; }
+.cat-shadow { transform-origin: 60px 113px; animation: cat-shadow .5s ease-in-out infinite; }
+.cat-ground { animation: cat-ground .9s linear infinite; }
+@keyframes cat-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes cat-swing { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }
+@keyframes cat-swing-arm { 0%, 100% { transform: rotate(26deg); } 50% { transform: rotate(-26deg); } }
+@keyframes cat-tail { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+@keyframes cat-nod { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+@keyframes cat-blink { 0%, 93%, 100% { transform: scaleY(1); } 94%, 97% { transform: scaleY(.1); } }
+@keyframes cat-shadow { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.9); } }
+@keyframes cat-ground { from { transform: translateX(0); } to { transform: translateX(-30px); } }
+@media (prefers-reduced-motion: reduce) {
+  .cat-bob, .cat-leg, .cat-arm, .cat-tail, .cat-head, .cat-eyes, .cat-shadow, .cat-ground { animation: none !important; }
+  .cat-leg-a { transform: rotate(-12deg); } .cat-leg-b { transform: rotate(12deg); }
+  .cat-arm-a { transform: rotate(12deg); } .cat-arm-b { transform: rotate(-12deg); }
+}
