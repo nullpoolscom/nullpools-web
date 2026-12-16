@@ -9,9 +9,9 @@ const hookDocs = 'https://developers.uniswap.org/docs/protocols/v4/concepts/hook
 
 type TickerPair = readonly [string, string];
 
-const tickerTokens: Record<string, { name: string; Icon?: IconType; fallback: string }> = {
+const tickerTokens: Record<string, { name: string; Icon?: IconType; img?: string; fallback: string }> = {
   ETH: { name: 'Ethereum', Icon: SiEthereum, fallback: 'E' },
-  USDG: { name: 'USDG', fallback: 'U' },
+  USDG: { name: 'USDG', img: '/tokens/usdg.png', fallback: 'U' },
   NVDA: { name: 'NVIDIA', Icon: SiNvidia, fallback: 'N' },
   PONS: { name: 'PONS', fallback: 'P' },
   AAPL: { name: 'Apple', Icon: SiApple, fallback: 'A' },
@@ -38,7 +38,9 @@ function TokenMark({ symbol }: { symbol: string }) {
 
   return (
     <span className={`ticker-token-mark ticker-token-mark-${symbol.toLowerCase()}`}>
-      {Icon
+      {token.img
+        ? <img src={token.img} alt={`${token.name} logo`} width={32} height={32} loading="lazy" decoding="async" />
+        : Icon
         ? <Icon role="img" aria-label={`${token.name} logo`} focusable="false" />
         : <span role="img" aria-label={`${token.name} initials`}>{token.fallback}</span>}
     </span>
@@ -339,7 +341,7 @@ export default function LandingPage() {
         <div className="hero-copy">
           <Reveal delay={120}><h1 id="hero-title">The privacy pool factory.</h1></Reveal>
           <Reveal delay={240}>
-            <p>Launch a market for any token. Create a pool, add liquidity, and earn fees while anyone can swap without being tracked. Shielded settlement is rolling out; unavailable paths stay disabled.</p>
+            <p>Launch a shadow market for any token. Create a pool, add liquidity, and earn fees while anyone can swap without being tracked. Shielded settlement is rolling out; unavailable paths stay disabled.</p>
           </Reveal>
           <Reveal delay={360} className="hero-actions">
             <a className="btn btn-glow" href="/exchange" data-testid="link-hero-markets">Create a pool <Arrow /></a>
