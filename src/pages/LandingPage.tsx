@@ -413,9 +413,13 @@ export default function LandingPage() {
             <p className="muted">Any EVM chain, any token pair. Create a shadow pool and trade from your post-quantum account.</p>
             <div className="chain-rows" aria-label="Supported chains">
               {chainRows.map((row, r) => (
-                <ul key={r} className="chain-row">
-                  {row.map((c) => <li key={c.id}><img src={c.logo} alt="" width={20} height={20} />{shortChain(c.name)}</li>)}
-                </ul>
+                <div key={r} className={`chain-row${r === 1 ? ' rev' : ''}`}>
+                  <ul className="chain-track">
+                    {[0, 1].map((copy) => row.map((c) => (
+                      <li key={`${copy}-${c.id}`} aria-hidden={copy === 1 ? true : undefined}><img src={c.logo} alt="" width={20} height={20} />{shortChain(c.name)}</li>
+                    )))}
+                  </ul>
+                </div>
               ))}
             </div>
           </div>
