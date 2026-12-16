@@ -41,7 +41,7 @@ const risks = [
   'Your IP address is visible to the RPC and to the order feed.',
   'If your gas runs out on a chain, the relayer stops serving it until you top it up.',
   'An order that keeps being skipped usually has a fee that is too small for current gas.',
-  'Nullpools is unaudited and not on mainnet yet. Do not put in more gas than you can afford to lose.',
+  'Keep only a little gas in the relayer wallet. It is a hot key on your server. (contract not audited yet, try with small amounts first)',
 ];
 
 function Window({ title, children }: { title: string; children: ReactNode }) {

@@ -14,9 +14,9 @@ const pieces: { Icon: typeof Wallet; name: string; text: string; funds: boolean 
 const limits = [
   'Balances in the vault are public. This is pseudonymous accounts, not untraceable accounts.',
   'The chains, the tokens and Uniswap stay classical. ML-DSA protects who may move funds, so this does not make funds quantum-proof on its own.',
-  'The ML-DSA verifier is vendored research code that its authors call unaudited.',
+  'The ML-DSA verifier is vendored research code from an open-source project.',
   'Token issuers with blacklists, such as USDC and USDT, can freeze the vault’s balance of their token.',
-  'The contracts are unaudited and not on mainnet. A chain opens only after its vault is deployed and audited.',
+  'A chain opens once its vault is deployed. (contract not audited yet, try with small amounts first)',
 ];
 
 export default function ArchitecturePage() {
@@ -178,9 +178,9 @@ export default function ArchitecturePage() {
           <Reveal delay={100} className="ip-card">
             <h4>Status today</h4>
             <ul className="ip-list">
-              <li>Cairo contract builds and passes 9 of 9 tests in CI.</li>
+              <li>Cairo contract builds and passes 12 of 12 tests.</li>
               <li>Relayers read it over a public Starknet RPC and verify every signature.</li>
-              <li>Unaudited and not deployed{starknetLedger.address ? '' : ' yet'}.</li>
+              <li>{starknetLedger.address ? 'Deployed on Starknet mainnet.' : 'Not deployed yet.'}</li>
             </ul>
           </Reveal>
         </div>

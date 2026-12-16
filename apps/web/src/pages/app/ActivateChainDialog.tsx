@@ -77,7 +77,7 @@ export default function ActivateChainDialog({ ctx, chain, onClose }: { ctx: AppC
             {!ctx.link.address ? <><button className={primaryBtn} onClick={ctx.link.connect}>Connect wallet</button><ConnectHint /></> : <button className={primaryBtn} disabled={!ready || !!step} onClick={() => void run()}>Deploy on {chain.name}</button>}
             <button className={secondaryBtn} disabled={!!step} onClick={onClose}>Cancel</button>
           </div>
-          <p className="text-[10px] text-[#7d768f]">The contracts are unaudited. Check gas costs in your wallet before you confirm; the verifier is a large contract.</p>
+          <p className="text-[10px] text-[#7d768f]">Check gas costs in your wallet before you confirm; the verifier is a large contract.</p>
         </div>
       )}
     </Modal>

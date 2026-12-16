@@ -6,8 +6,8 @@ const VAULT = '0x5Bb8dfbcEb4e883B9E9C11b515A10fFe122264c9';
 const TREASURY = '0x5069d3E8141FAaBb2A942Bd369FE6d3a0846B938';
 
 const Unaudited = () => (
-  <Callout kind="warn" title="Not audited">
-    The contracts have not been audited by a third party and are not live on mainnet yet. Treat everything here as a description of the design, and only use amounts you can afford to lose.
+  <Callout kind="warn" title="Use small amounts">
+    <em>contract not audited yet, try with small amounts first</em>
   </Callout>
 );
 
@@ -289,7 +289,7 @@ const Faq = () => (
     <H3>Is Nullpools anonymous?</H3>
     <P>No. Deposits, withdrawals and balances are public. The private route breaks the link between your wallet and your account, nothing more.</P>
     <H3>Is it audited?</H3>
-    <P>Not by a third party, and not on mainnet yet.</P>
+    <P><em>contract not audited yet, try with small amounts first</em></P>
     <H3>Who controls the vault?</H3>
     <P>Nobody. It has no owner, proxy or pause. The treasury address is fixed at deployment.</P>
     <H3>What if I lose my recovery words?</H3>

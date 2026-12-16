@@ -201,7 +201,7 @@ const principles = [
   { tag: 'Honest privacy', text: 'Accounts are pseudonymous inside a shared pool. Privacy grows with the number of people using it.' },
   { tag: 'Open relaying', text: 'Anyone can relay an order. Relayers hold no custody and cannot change what you signed.' },
   { tag: 'Fees', text: 'The 1% swap fee splits 0.5 / 0.3 / 0.2. The relayer fee is signed into your order and capped at 1%.' },
-  { tag: 'Fail-closed', text: 'A chain counts as live only where the pool’s code exists at its fixed address. The app checks that on-chain. The contracts are unaudited.' },
+  { tag: 'Fail-closed', text: 'A chain counts as live only where the pool’s code exists at its fixed address. The app checks that on-chain.' },
 ];
 
 const stats = [
@@ -216,7 +216,7 @@ const faqs = [
   { q: 'What does ML-DSA protect?', a: 'Account authorization. Moving funds needs an ML-DSA (FIPS 204) signature. The chains, token contracts and Uniswap still use classical cryptography, so this does not make funds quantum-proof on its own.' },
   { q: 'Can anyone control the vault?', a: 'No. It has no owner, no proxy and no pause. The trade-off is that bugs cannot be patched in place, so upgrades are new vaults you opt into. Issuers with blacklists, such as USDC and USDT, can still freeze the vault’s balance of their token.' },
   { q: 'Who earns fees?', a: 'The 1% swap fee splits 0.5% to the creator, 0.3% to LPs and 0.2% to the treasury. Relayers earn a separate fee signed into your order, 0.1% by default and capped at 1%.' },
-  { q: 'Which chains, and can I trade today?', a: `Built for ${activeEvmChains.length} EVM chains, from Ethereum, Base and BNB Chain to Arbitrum, Optimism and Avalanche. Each chain has its own pool and pairs stay on one chain. Anyone can deploy the pool on a chain from their wallet by paying the one-time gas. Nothing is live yet: the contracts are unaudited and not on mainnet.` },
+  { q: 'Which chains, and can I trade today?', a: `Built for ${activeEvmChains.length} EVM chains, from Ethereum, Base and BNB Chain to Arbitrum, Optimism and Avalanche. Each chain has its own pool and pairs stay on one chain. Anyone can deploy the pool on a chain from their wallet by paying the one-time gas. Robinhood Chain is deployed today, and the Chains page shows every other chain as it opens.` },
   { q: 'How do I become a relayer?', a: 'Open the relayer page, create a relayer wallet, send gas to it and tick the chains you want to serve. A chain switches on only when the wallet holds enough gas for several actions.' },
 ];
 
@@ -334,6 +334,7 @@ export function Footer({ home = '' }: { home?: string }) {
         </div>
         <div className="footer-bottom">
           <p>Shadow markets. Post-quantum accounts.</p>
+          <p className="footer-note"><em>contract not audited yet, try with small amounts first</em></p>
           <div className="footer-social" aria-label="Nullpools on the web">
             <a href="https://x.com/nullpoolsdotcom" target="_blank" rel="noreferrer" aria-label="Nullpools on X" title="X" data-testid="link-footer-x">
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z" /></svg>
@@ -612,7 +613,7 @@ export default function LandingPage() {
         <div className="bowl" aria-hidden="true" />
         <Reveal className="cta-panel">
           <h2 id="cta-title">Launch your token’s shadow market.</h2>
-          <p>Permissionless markets, post-quantum account authorization, and a vault with no owner. Chains open one by one after audit.</p>
+          <p>Permissionless markets, post-quantum account authorization, and a vault with no owner. Chains open one by one.</p>
           <div className="hero-actions">
             <a className="btn btn-glow" href="/app" data-testid="link-cta-create">Launch a market <Arrow /></a>
             <a className="btn btn-ghost" href="/app#network" data-testid="link-cta-relayer">Become a relayer</a>

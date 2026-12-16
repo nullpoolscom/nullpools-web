@@ -421,3 +421,5 @@
 @keyframes code-up { to { transform: translateY(-50%); } }
 @media (max-width: 900px) { .code-field { opacity: .32; grid-template-columns: repeat(3, 1fr); } .code-col:nth-child(n+4) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .code-col > div { animation: none; } }
+.footer-note { flex-basis: 100%; margin: 0; font-size: 11px; }
+.footer-note em { font-style: italic; opacity: .8; }

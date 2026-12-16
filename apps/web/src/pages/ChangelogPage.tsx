@@ -20,7 +20,8 @@ export default function ChangelogPage() {
       </header>
       <div className="cl-shell">
         <h1>Changelog</h1>
-        <p className="cl-lede">What we ship, with the date and the public code behind it. Nullpools is in active development: the contracts are unaudited and not live on mainnet yet.</p>
+        <p className="cl-lede">What we ship, with the date and the public code behind it. Nullpools is in active development.</p>
+        <p className="cl-lede"><em>contract not audited yet, try with small amounts first</em></p>
         <p className="cl-feed"><a href="/changelog.atom">Atom feed</a> · <a href="https://github.com/nullpoolscom" target="_blank" rel="noreferrer">GitHub</a></p>
         <div className="cl-list">
           {changelog.map((e) => (

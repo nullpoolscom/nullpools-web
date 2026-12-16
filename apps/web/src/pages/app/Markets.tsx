@@ -116,7 +116,7 @@ export function LiquiditySection({ ctx }: { ctx: AppCtx }) {
           {mk.loading && mine.length === 0 && <li><Progress step="Loading positions" /></li>}
           {!mk.loading && mine.length === 0 && <li className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>No liquidity positions on {chain.name} yet. Pick a market to add liquidity.</li>}
         </ul>
-        <div className={`${subCard} p-6 text-[11px] leading-6 text-[#9d96b2]`}><b className="text-[#e9e4f5]">How fees work.</b> Each pool swap pays a 1% fee from the output: 50% to the market creator, 30% to liquidity providers, 20% to the treasury. The 30% stays in the pool, so your shares are worth more over time.<p className="mt-3"><b className="text-[#e9e4f5]">Risk.</b> Liquidity carries price risk. The vault never sets a price, and contracts are unaudited.</p></div>
+        <div className={`${subCard} p-6 text-[11px] leading-6 text-[#9d96b2]`}><b className="text-[#e9e4f5]">How fees work.</b> Each pool swap pays a 1% fee from the output: 50% to the market creator, 30% to liquidity providers, 20% to the treasury. The 30% stays in the pool, so your shares are worth more over time.<p className="mt-3"><b className="text-[#e9e4f5]">Risk.</b> Liquidity carries price risk. The vault never sets a price.</p></div>
       </div>
       <MarketDialogs ctx={ctx} pick={pick} onClose={() => setPick(null)} />
     </div>

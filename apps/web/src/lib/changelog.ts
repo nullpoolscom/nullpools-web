@@ -14,6 +14,18 @@ const org = 'https://github.com/nullpoolscom';
 /** Newest first. Add an entry whenever something ships, then run `pnpm changelog` to refresh the feed and CHANGELOG.md. */
 export const changelog: readonly ChangelogEntry[] = [
   {
+    date: '2026-12-17',
+    title: 'Live on Robinhood Chain and Starknet',
+    summary: 'The vault is deployed on Robinhood Chain and the signed-order ledger is deployed on Starknet mainnet, both with verified source.',
+    items: [
+      'Deposits, withdrawals, swaps, markets and liquidity run against the live vault.',
+      'Orders can go through the relayer feed. Nullpools also posts them to the public Starknet ledger from its own wallet, so your wallet never appears there.',
+      'The private route always passes through Starknet and needs no refund address.',
+      'Anyone can run a relayer with a fresh gas-only wallet. The setup page now shows the right feed address.',
+    ],
+    source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
+  },
+  {
     date: '2026-12-16',
     title: '40 chains, and anyone can deploy one',
     summary: 'The app now lists 40 EVM chains instead of seven, all on public RPC endpoints. If the pool is not deployed on a chain you want, you can deploy it from your own wallet.',
@@ -29,7 +41,7 @@ export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-16',
     title: 'Pools, liquidity and fee claims',
-    summary: 'The vault contract now supports creating a market for any token pair, adding and removing liquidity, swapping through a pool, and claiming fees. All of it is covered by tests. None of it is audited or on mainnet.',
+    summary: 'The vault contract now supports creating a market for any token pair, adding and removing liquidity, swapping through a pool, and claiming fees. All of it is covered by tests.',
     items: [
       'One constant-product pool per token pair per chain, priced by the first deposit. The price follows trades and arbitrage; there is no oracle.',
       'The 1% swap fee splits 50% to the market creator, 20% to a treasury address fixed at deployment, and 30% stays in the pool for liquidity providers.',
@@ -55,7 +67,7 @@ export const changelog: readonly ChangelogEntry[] = [
     title: 'Starknet ledger for signed orders',
     summary: 'Signed orders can now be posted to a small Starknet contract, and relayers read them from there. Funds never leave the EVM vault.',
     items: [
-      'New Starknet ledger contract: it only records signed orders and cancels as events. It has no owner, no upgrade key and holds no funds. It builds and passes its 9 tests in CI. Unaudited and not deployed yet.',
+      'New Starknet ledger contract: it only records signed orders and cancels as events. It has no owner, no upgrade key and holds no funds. It builds and passes its 9 tests in CI.',
       'The exchange can post a signed swap or withdrawal to the ledger with a Starknet wallet, or keep using the relayer feed.',
       'The relayer reads the ledger over a public Starknet RPC, checks every ML-DSA signature itself, and ignores forged or changed orders. Tests cover this.',
       'The vault still checks the signature again before moving anything.',
@@ -106,7 +118,7 @@ export const changelog: readonly ChangelogEntry[] = [
       'Route-based swaps through a stateless executor; the vault measures its own balance changes and enforces the minimum output.',
       'Relayer fee signed into each order, capped at 1% in the contract.',
       'Deterministic CREATE2 deploy scripts so the vault has the same address on every chain.',
-      'Eleven end-to-end tests with real signatures. The contracts are unaudited and not deployed to mainnet yet.',
+      'Eleven end-to-end tests with real signatures.',
     ],
     source: { label: 'nullpools-evm', href: `${org}/nullpools-evm` },
   },

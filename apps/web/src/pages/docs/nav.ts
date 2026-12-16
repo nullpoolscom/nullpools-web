@@ -27,7 +27,7 @@ export const DOC_GROUPS: DocGroup[] = [
   ] },
   { title: 'Trust and safety', pages: [
     { slug: 'privacy', title: 'What is private', summary: 'What Nullpools hides, and what stays public.' },
-    { slug: 'security', title: 'Security and risks', summary: 'Trust assumptions, known limits, audit status.' },
+    { slug: 'security', title: 'Security and risks', summary: 'Trust assumptions and known limits.' },
     { slug: 'operate', title: 'Run it yourself', summary: 'Deploy contracts, run a relayer, configure the app.' },
     { slug: 'faq', title: 'FAQ', summary: 'Short answers to common questions.' },
   ] },

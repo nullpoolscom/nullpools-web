@@ -95,7 +95,7 @@ export default function FeesPage() {
             <li>Anyone can read the split in the pool accounting.</li>
           </ul>
         </Split>
-        <Reveal className="ip-note"><Info size={18} /><span>Status: the vault contract supports deposit, withdraw, swap, pool creation, liquidity and fee claims, and is covered by tests. The contracts are unaudited and not on mainnet yet.</span></Reveal>
+        <Reveal className="ip-note"><Info size={18} /><span>Status: the vault contract supports deposit, withdraw, swap, pool creation, liquidity and fee claims, and is covered by tests.</span></Reveal>
       </section>
 
       <section className="section" aria-labelledby="fe-relay">
