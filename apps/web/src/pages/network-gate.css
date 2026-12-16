@@ -394,13 +394,13 @@
 }
 
 /* emerald theme refinements */
-.network-gate { --ng-line: rgba(120, 220, 185, .16); background: radial-gradient(ellipse at 50% 110%, rgba(31, 212, 154, .22), transparent 55%), radial-gradient(ellipse at 78% 42%, rgba(31, 212, 154, .07), transparent 34%), var(--ng-bg); }
+.network-gate { --ng-line: rgba(120, 220, 185, .16); background: radial-gradient(ellipse at 50% 110%, rgba(207, 214, 218, .22), transparent 55%), radial-gradient(ellipse at 78% 42%, rgba(207, 214, 218, .07), transparent 34%), var(--ng-bg); }
 .network-gate-header { border-bottom-color: rgba(120, 220, 185, .12); }
 .network-gate-intro h1 { background: linear-gradient(180deg, #fff 30%, #8fa6a0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .network-gate-choice { border-radius: 20px; border-color: rgba(120, 220, 185, .14); transition: border-color .3s ease, transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .3s ease, background .3s ease; animation: gate-rise .7s cubic-bezier(.2,.7,.2,1) both; }
 .network-gate-choice:nth-child(2) { animation-delay: .06s; } .network-gate-choice:nth-child(3) { animation-delay: .12s; } .network-gate-choice:nth-child(4) { animation-delay: .18s; } .network-gate-choice:nth-child(5) { animation-delay: .24s; }
-.network-gate-choice:not(.is-coming-soon):hover { border-color: rgba(31, 212, 154, .45); transform: translateY(-2px); box-shadow: 0 0 40px rgba(31, 212, 154, .16); background: rgba(31, 212, 154, .06); }
+.network-gate-choice:not(.is-coming-soon):hover { border-color: rgba(207, 214, 218, .45); transform: translateY(-2px); box-shadow: 0 0 40px rgba(207, 214, 218, .16); background: rgba(207, 214, 218, .06); }
 .network-gate-logo { border-radius: 14px; }
-.network-gate-status { color: #1fd49a; }
+.network-gate-status { color: #cfd6da; }
 .network-gate-choice.is-coming-soon .network-gate-status { color: #8a9c96; }
 @keyframes gate-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }

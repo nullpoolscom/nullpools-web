@@ -735,18 +735,18 @@
 }
 
 /* emerald theme refinements */
-.exchange-shell { background: radial-gradient(ellipse at 50% -15%, rgba(31, 212, 154, .14), transparent 42%), #040d0a; font-family: 'Geist Mono', 'DM Mono', monospace; }
+.exchange-shell { background: radial-gradient(ellipse at 50% -15%, rgba(207, 214, 218, .14), transparent 42%), #040d0a; font-family: 'Geist Mono', 'DM Mono', monospace; }
 .exchange-header { backdrop-filter: blur(16px); background: rgba(4, 13, 10, .78); border-bottom-color: rgba(120, 220, 185, .14); }
-.exchange-button { border-radius: 999px; background: #1fd49a; border-color: #1fd49a; color: #03140e; font-weight: 500; transition: transform .2s ease, box-shadow .3s ease, background .2s ease; }
-.exchange-button:hover:not(:disabled) { background: #3ee0ac; border-color: #3ee0ac; transform: translateY(-1px); box-shadow: 0 6px 30px rgba(31, 212, 154, .35); }
-.exchange-button:disabled { background: rgba(31, 212, 154, .12); border-color: rgba(31, 212, 154, .2); color: rgba(200, 235, 222, .45); }
-.exchange-button-muted { background: transparent; color: #cfe6dd; border-color: rgba(31, 212, 154, .35); }
-.exchange-button-muted:hover:not(:disabled) { background: rgba(31, 212, 154, .1); box-shadow: 0 0 24px rgba(31, 212, 154, .2); transform: translateY(-1px); }
-.exchange-nav .exchange-tab[aria-selected='true']::after, .feature-tabs button[aria-selected='true'] { border-bottom-color: #1fd49a; background: #1fd49a; }
+.exchange-button { border-radius: 999px; background: #cfd6da; border-color: #cfd6da; color: #03140e; font-weight: 500; transition: transform .2s ease, box-shadow .3s ease, background .2s ease; }
+.exchange-button:hover:not(:disabled) { background: #3ee0ac; border-color: #3ee0ac; transform: translateY(-1px); box-shadow: 0 6px 30px rgba(207, 214, 218, .35); }
+.exchange-button:disabled { background: rgba(207, 214, 218, .12); border-color: rgba(207, 214, 218, .2); color: rgba(200, 235, 222, .45); }
+.exchange-button-muted { background: transparent; color: #cfe6dd; border-color: rgba(207, 214, 218, .35); }
+.exchange-button-muted:hover:not(:disabled) { background: rgba(207, 214, 218, .1); box-shadow: 0 0 24px rgba(207, 214, 218, .2); transform: translateY(-1px); }
+.exchange-nav .exchange-tab[aria-selected='true']::after, .feature-tabs button[aria-selected='true'] { border-bottom-color: #cfd6da; background: #cfd6da; }
 .feature-tabs button[aria-selected='true'] { background: transparent; color: #e8f1ee; }
 .trade-panel, .privacy-panel, .additional-panel, .account-panel, .side-panel { border-radius: 22px; border-color: rgba(120, 220, 185, .16); background: rgba(8, 22, 17, .72); animation: panel-rise .6s cubic-bezier(.2,.7,.2,1) both; transition: border-color .3s ease; }
-.trade-panel:hover, .privacy-panel:hover, .side-panel:hover { border-color: rgba(31, 212, 154, .32); }
+.trade-panel:hover, .privacy-panel:hover, .side-panel:hover { border-color: rgba(207, 214, 218, .32); }
 .exchange-shell input, .exchange-shell select { border-radius: 12px; }
-.status-led.is-live { background: #1fd49a; box-shadow: 0 0 0 3px rgba(31, 212, 154, .16), 0 0 12px rgba(31, 212, 154, .6); }
+.status-led.is-live { background: #cfd6da; box-shadow: 0 0 0 3px rgba(207, 214, 218, .16), 0 0 12px rgba(207, 214, 218, .6); }
 @keyframes panel-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .trade-panel, .privacy-panel, .additional-panel, .account-panel, .side-panel, .network-gate-choice { animation: none; } }

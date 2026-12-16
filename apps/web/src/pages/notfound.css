@@ -1,8 +1,8 @@
 .notfound, .route-loading { position: relative; min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; overflow: hidden; isolation: isolate; background: #040d0a; color: #e8f1ee; font-family: 'Inter', sans-serif; }
-.notfound-glow { position: absolute; z-index: -1; inset: auto 0 -40% 0; height: 90%; background: radial-gradient(ellipse at 50% 100%, rgba(31, 212, 154, .45), transparent 65%); }
-.notfound-code { padding: 7px 14px; border: 1px solid rgba(31, 212, 154, .38); border-radius: 999px; color: #1fd49a; background: rgba(31, 212, 154, .08); font: 500 11px 'Geist Mono', 'DM Mono', monospace; letter-spacing: .1em; }
+.notfound-glow { position: absolute; z-index: -1; inset: auto 0 -40% 0; height: 90%; background: radial-gradient(ellipse at 50% 100%, rgba(207, 214, 218, .45), transparent 65%); }
+.notfound-code { padding: 7px 14px; border: 1px solid rgba(207, 214, 218, .38); border-radius: 999px; color: #cfd6da; background: rgba(207, 214, 218, .08); font: 500 11px 'Geist Mono', 'DM Mono', monospace; letter-spacing: .1em; }
 .notfound h1 { margin: 0; font-size: clamp(32px, 6vw, 60px); font-weight: 500; letter-spacing: -.045em; background: linear-gradient(180deg, #fff 30%, #8fa6a0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .notfound p { margin: 0; color: #8a9c96; }
-.notfound-button { margin-top: 10px; padding: 13px 24px; border: 1px solid rgba(31, 212, 154, .38); border-radius: 999px; background: linear-gradient(180deg, rgba(31, 212, 154, .22), rgba(31, 212, 154, .06)); box-shadow: 0 8px 40px rgba(31, 212, 154, .22); font-size: 14px; transition: transform .25s ease, box-shadow .3s ease; }
-.notfound-button:hover { transform: translateY(-2px); box-shadow: 0 10px 60px rgba(31, 212, 154, .42); }
+.notfound-button { margin-top: 10px; padding: 13px 24px; border: 1px solid rgba(207, 214, 218, .38); border-radius: 999px; background: linear-gradient(180deg, rgba(207, 214, 218, .22), rgba(207, 214, 218, .06)); box-shadow: 0 8px 40px rgba(207, 214, 218, .22); font-size: 14px; transition: transform .25s ease, box-shadow .3s ease; }
+.notfound-button:hover { transform: translateY(-2px); box-shadow: 0 10px 60px rgba(207, 214, 218, .42); }
 .route-loading { color: #8a9c96; font-size: 14px; }
