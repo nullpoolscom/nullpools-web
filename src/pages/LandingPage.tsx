@@ -410,7 +410,7 @@ export default function LandingPage() {
           <div className="pairs-fade">
           <div className="pairs-head">
             <p id="pairs-title">Any token pair, open to create.</p>
-            <p className="muted">Each chain has its own pool and pairs stay on one chain. Anyone can deploy the pool on a chain.</p>
+            <p className="muted">Any EVM chain, any token pair. Create a shadow pool and trade from your post-quantum account.</p>
             <div className="chain-rows" aria-label="Supported chains">
               {chainRows.map((row, r) => (
                 <ul key={r} className="chain-row">
