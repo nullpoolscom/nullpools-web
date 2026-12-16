@@ -144,17 +144,9 @@ export default function Exchange({ link }: { link: WalletLink }) {
           <Link href="/relayer">Relayer</Link>
           <span className="ex-nav-current">Exchange</span>
         </nav>
-        <button className="ex-btn ex-wallet" type="button" onClick={link.connect}>{link.address ? shortHex(link.address) : 'Connect wallet'}</button>
       </header>
 
       <div className="ex-shell">
-        <div className="ex-chains" role="tablist" aria-label="Chain">
-          {activeEvmChains.map((c) => (
-            <button key={c.chainId} role="tab" type="button" aria-selected={c.chainId === chain.chainId} className={c.chainId === chain.chainId ? 'on' : ''} onClick={() => setChain(c)}>
-              <img src={c.logo} alt="" width={22} height={22} />{c.name}
-            </button>
-          ))}
-        </div>
 
         {!chain.vault && <p className="ex-banner">The vault is not live on {chain.name} yet. You can create your account and look around; deposits and trades unlock once it is deployed.</p>}
         {chain.vault && !rpcOk && <p className="ex-banner">No public RPC is configured for {chain.name} yet.</p>}
@@ -168,7 +160,7 @@ export default function Exchange({ link }: { link: WalletLink }) {
                 <div><dt>Chain</dt><dd>{chain.name}</dd></div>
                 <div><dt>Vault</dt><dd>{chain.vault ? shortHex(chain.vault) : 'Not deployed'}</dd></div>
                 <div><dt>Key on this chain</dt><dd>{!shadow.account ? '–' : view.keyRegistered ? 'Registered' : 'Registers with first action'}</dd></div>
-                <div><dt>Wallet</dt><dd>{link.address ? shortHex(link.address) : 'Not connected'}</dd></div>
+                {link.address && <div><dt>Wallet</dt><dd>{shortHex(link.address)}</dd></div>}
               </dl>
             </section>
             <section className="ex-card">
@@ -189,6 +181,13 @@ export default function Exchange({ link }: { link: WalletLink }) {
               {TABS.map(([id, label]) => <button key={id} role="tab" type="button" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>)}
             </div>
             <div className="ex-panel">
+              <label className="ex-chainpick">
+                <img src={chain.logo} alt="" width={20} height={20} />
+                <span>Chain</span>
+                <select value={chain.chainId} onChange={(ev) => setChain(activeEvmChains.find((c) => c.chainId === Number(ev.target.value)) ?? chain)}>
+                  {activeEvmChains.map((c) => <option key={c.chainId} value={c.chainId}>{c.name}</option>)}
+                </select>
+              </label>
               <Panel chain={chain} account={shadow.account} view={view} link={link} stark={stark} />
             </div>
           </section>

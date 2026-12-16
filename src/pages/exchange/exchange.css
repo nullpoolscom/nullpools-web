@@ -126,3 +126,6 @@
 .ex .ex-wallets .ex-btn { display: inline-flex; align-items: center; gap: 6px; }
 .ex .ex-card .ex-sum + .ex-note, .ex .ex-card .ex-sum + .ex-wallets { margin-top: 14px; }
 .ex .ex-title-logo img { border-radius: 50%; box-shadow: 0 0 0 1px rgba(207,214,218,.35); }
+.ex .ex-chainpick { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; color: var(--muted); font-size: 13px; }
+.ex .ex-chainpick img { border-radius: 50%; }
+.ex .ex-chainpick select { width: auto; min-width: 180px; }
