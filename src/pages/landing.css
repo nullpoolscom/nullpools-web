@@ -405,10 +405,11 @@
 @media (prefers-reduced-motion: reduce) { .chain-rows { mask-image: none; -webkit-mask-image: none; } .chain-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .chain-track li[aria-hidden] { display: none; } }
 /* the pairs scene fits one screen */
 @media (min-width: 901px) {
-  .pairs-inner { padding: 64px 0 18px; }
+  .pairs-inner { padding: 50px 0 18px; }
   .pairs-head { margin-bottom: clamp(14px, 3svh, 28px); gap: 8px; }
-  .pairs-head p:first-child { font-size: clamp(28px, 3.6vw, 46px); }
-  .pairs-head p.muted { font-size: 16px; line-height: 1.5; }
+  .pairs-head { width: min(1120px, calc(100% - 48px)); }
+  .pairs-head p:first-child { font-size: clamp(45px, 5.76vw, 74px); }
+  .pairs-head p.muted { font-size: clamp(18px, 2vw, 25.6px); line-height: 1.4; text-wrap: balance; }
   .pair-grid { gap: 12px; width: min(900px, calc(100% - 48px)); }
   .pair-card { gap: 10px; padding: 16px 16px 14px; border-radius: 22px; }
   .pair-card:nth-child(2), .pair-card:nth-child(5) { margin-top: 18px; }
