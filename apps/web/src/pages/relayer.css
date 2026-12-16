@@ -1,19 +1,16 @@
 .relayer {
   --rl-bg: #040d0a;
-  --rl-panel: #0a1713;
-  --rl-panel-2: #0d1d18;
-  --rl-line: rgba(202, 207, 206, .12);
-  --rl-line-strong: rgba(202, 207, 206, .24);
-  --rl-text: #e8ecea;
-  --rl-muted: #8da39d;
-  --rl-accent: #1fd49a;
+  --rl-panel: #08150f;
+  --rl-panel-2: #0b1914;
+  --rl-line: rgba(120, 220, 185, .14);
+  --rl-line-strong: rgba(190, 204, 200, .3);
+  --rl-text: #e8f1ee;
+  --rl-muted: #8a9c96;
+  --rl-accent: #cfd6da;
   --rl-warn: #e8b04a;
   --rl-danger: #e5675f;
   min-height: 100dvh;
-  background:
-    radial-gradient(ellipse 60% 40% at 85% -5%, rgba(31, 212, 154, .10), transparent 60%),
-    radial-gradient(ellipse 40% 30% at 0% 0%, rgba(31, 212, 154, .05), transparent 60%),
-    var(--rl-bg);
+  background: var(--rl-bg);
   color: var(--rl-text);
   font-family: 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -28,13 +25,13 @@
 .rl-nav nav { display: flex; align-items: center; gap: 22px; font-size: 14px; }
 .rl-nav nav a { color: var(--rl-muted); text-decoration: none; }
 .rl-nav nav a:hover { color: var(--rl-text); }
-.rl-nav-current { color: var(--rl-text); padding: 6px 12px; border-radius: 999px; background: rgba(31, 212, 154, .12); }
+.rl-nav-current { color: var(--rl-text); padding: 6px 12px; border-radius: 999px; background: rgba(207, 214, 218, .12); }
 .rl-shell { max-width: 1180px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 40px) 72px; display: grid; gap: 24px; }
 
 .rl-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 32px; align-items: end; }
 .rl-badge {
   display: inline-block; margin-bottom: 14px; padding: 5px 12px; border-radius: 999px;
-  border: 1px solid rgba(31, 212, 154, .35); color: var(--rl-accent); font-size: 12px; font-weight: 600;
+  border: 1px solid rgba(207, 214, 218, .35); color: var(--rl-accent); font-size: 12px; font-weight: 600;
 }
 .rl-hero h1 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.05; letter-spacing: -.025em; margin-bottom: 14px; }
 .rl-hero p { max-width: 560px; color: var(--rl-muted); font-size: 16px; line-height: 1.6; }
@@ -65,8 +62,8 @@
 }
 .rl-btn:hover:not(:disabled) { border-color: rgba(202, 207, 206, .5); background: rgba(255, 255, 255, .03); }
 .rl-btn:disabled { opacity: .4; cursor: not-allowed; }
-.rl-btn.primary { border-color: transparent; background: var(--rl-accent); color: #04130e; font-weight: 600; }
-.rl-btn.primary:hover:not(:disabled) { background: #3ce0ac; }
+.rl-btn.primary { border-color: transparent; background: var(--rl-accent); color: #07110d; font-weight: 600; }
+.rl-btn.primary:hover:not(:disabled) { background: #eef2f4; }
 .rl-btn.block { width: 100%; padding: 12px 16px; }
 .rl-btn.danger { color: var(--rl-danger); }
 .rl-actions { display: flex; gap: 10px; }
@@ -80,7 +77,7 @@
 .rl-steps li { display: flex; gap: 14px; }
 .rl-steps li > span {
   flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
-  background: rgba(31, 212, 154, .12); color: var(--rl-accent); font-size: 12.5px; font-weight: 600;
+  background: rgba(207, 214, 218, .12); color: var(--rl-accent); font-size: 12.5px; font-weight: 600;
 }
 .rl-steps b { display: block; font-size: 14px; margin-bottom: 3px; }
 .rl-steps p { color: var(--rl-muted); font-size: 13px; line-height: 1.55; }
@@ -93,7 +90,7 @@
   background: var(--rl-panel-2); transition: border-color .15s, transform .15s;
 }
 .rl-chain:hover { border-color: var(--rl-line-strong); }
-.rl-chain.on { border-color: rgba(31, 212, 154, .5); box-shadow: 0 0 0 1px rgba(31, 212, 154, .15) inset; }
+.rl-chain.on { border-color: rgba(207, 214, 218, .5); box-shadow: 0 0 0 1px rgba(207, 214, 218, .15) inset; }
 .rl-chain-top { display: flex; align-items: center; gap: 12px; }
 .rl-avatar {
   flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px;
@@ -113,7 +110,7 @@
 .rl-chain-msg.warn { color: var(--rl-warn); }
 .rl-chain-foot { display: flex; }
 .rl-pill { padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; border: 1px solid var(--rl-line); white-space: nowrap; }
-.rl-pill.on { color: var(--rl-accent); border-color: rgba(31, 212, 154, .5); background: rgba(31, 212, 154, .08); }
+.rl-pill.on { color: var(--rl-accent); border-color: rgba(207, 214, 218, .5); background: rgba(207, 214, 218, .08); }
 .rl-pill.ready { color: var(--rl-text); border-color: var(--rl-line-strong); }
 .rl-pill.low { color: var(--rl-warn); border-color: rgba(232, 176, 74, .45); background: rgba(232, 176, 74, .07); }
 .rl-pill.idle { color: var(--rl-muted); }
@@ -125,7 +122,7 @@
 .rl-switch span { position: absolute; inset: 0; border-radius: 999px; background: rgba(255, 255, 255, .12); transition: background .15s; pointer-events: none; }
 .rl-switch span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .rl-switch input:checked + span { background: var(--rl-accent); }
-.rl-switch input:checked + span::after { transform: translateX(18px); background: #04130e; }
+.rl-switch input:checked + span::after { transform: translateX(18px); background: #07110d; }
 .rl-switch input:disabled { cursor: not-allowed; }
 .rl-switch input:disabled + span { opacity: .4; }
 .rl-switch input:focus-visible + span { outline: 2px solid var(--rl-accent); outline-offset: 2px; }
@@ -152,7 +149,7 @@
 .rl-stack { display: grid; gap: 24px; min-width: 0; }
 .rl-field { display: grid; gap: 8px; margin-bottom: 14px; font-size: 12.5px; color: var(--rl-muted); }
 .rl-field input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--rl-line-strong); background: var(--rl-panel-2); color: var(--rl-text); font: 13px ui-monospace, monospace; }
-.rl-field input:focus { outline: 2px solid rgba(31, 212, 154, .5); outline-offset: 1px; }
+.rl-field input:focus { outline: 2px solid rgba(207, 214, 218, .5); outline-offset: 1px; }
 .rl-field input[aria-invalid='true'] { border-color: var(--rl-danger); }
 .rl-error { margin: -6px 0 12px; color: var(--rl-danger); font-size: 12.5px; }
 .rl-chain-foot { align-items: center; justify-content: space-between; gap: 8px; }
