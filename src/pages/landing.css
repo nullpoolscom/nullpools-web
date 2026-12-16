@@ -118,15 +118,16 @@
 .float-card .fc-line { justify-self: center; }
 
 /* pairs: blur-in transition from the hero */
-.pairs { position: relative; margin-top: -22svh; padding: 0 0 120px; text-align: center; }
-.pairs-inner { --p: var(--pairs-p, 1); position: relative; padding-top: 18svh; }
-.pairs-inner::before { content: ''; position: absolute; left: 50%; top: 4svh; width: min(1100px, 92vw); height: 46svh; transform: translateX(-50%); pointer-events: none; z-index: -1; background: radial-gradient(ellipse at 50% 40%, rgba(39, 116, 63, .38), transparent 68%); filter: blur(60px); opacity: calc(var(--p) * 1); }
-.pairs-head { display: grid; gap: 14px; width: min(860px, calc(100% - 48px)); margin: 0 auto 52px; filter: blur(calc((1 - var(--p)) * 22px)); opacity: calc(.04 + var(--p) * .96); transform: translateY(calc((1 - var(--p)) * 48px)) scale(calc(.94 + var(--p) * .06)); will-change: filter, transform, opacity; }
+.pairs { position: relative; height: 245svh; text-align: center; }
+.pairs-inner { --p: var(--pairs-p, 1); --h: clamp(0, calc(var(--pairs-p, 1) * 1.7), 1); --x: var(--pairs-x, 0); position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 70px 0 30px; overflow: hidden; }
+.pairs-fade { filter: blur(calc(var(--x) * 22px)); opacity: calc(1 - var(--x)); transform: translateY(calc(var(--x) * -50px)) scale(calc(1 - var(--x) * .06)); will-change: filter, transform, opacity; }
+.pairs-inner::before { content: ''; position: absolute; left: 50%; top: 10%; width: min(1100px, 92vw); height: 60%; transform: translateX(-50%); pointer-events: none; background: radial-gradient(ellipse at 50% 40%, rgba(39, 116, 63, .38), transparent 68%); filter: blur(60px); opacity: calc(var(--h) * (1 - var(--x))); }
+.pairs-head { display: grid; gap: 14px; width: min(860px, calc(100% - 48px)); margin: 0 auto 44px; filter: blur(calc((1 - var(--h)) * 22px)); opacity: calc(.04 + var(--h) * .96); transform: translateY(calc((1 - var(--h)) * 48px)) scale(calc(.94 + var(--h) * .06)); will-change: filter, transform, opacity; }
 .pairs-head p:first-child { font-size: clamp(30px, 4vw, 52px); line-height: 1.08; font-weight: 500; letter-spacing: -.045em; background: linear-gradient(180deg, #fff 30%, #9aab99); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .pairs-head p.muted { font-size: 18px; line-height: 1.6; }
 .pair-grid { display: grid; align-items: start; grid-template-columns: repeat(3, 1fr); gap: 18px; width: min(980px, calc(100% - 48px)); margin: 0 auto; padding: 0; list-style: none; }
 .pair-card { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 30px 20px 26px; width: 100%; border: 1px solid var(--line); border-radius: 28px; background: linear-gradient(180deg, rgba(20, 34, 24, .78), rgba(8, 14, 10, .78)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); filter: blur(calc((1 - var(--c, 1)) * 18px)); opacity: calc(.02 + var(--c, 1) * .98); transform: translateY(calc((1 - var(--c, 1)) * 70px)) scale(calc(.9 + var(--c, 1) * .1)); transition: border-color .25s ease, box-shadow .25s ease; will-change: filter, transform, opacity; }
-.pair-card { --c: clamp(0, calc((var(--pairs-p, 1) - 0.3 - var(--i) * 0.04) * 2.6), 1); }
+.pair-card { --c: clamp(0, calc((var(--pairs-p, 1) - 0.5 - var(--i) * 0.05) * 4), 1); }
 .pair-card:nth-child(2), .pair-card:nth-child(5) { margin-top: 34px; }
 .pair-card:nth-child(3), .pair-card:nth-child(6) { margin-top: 0; }
 .pair-card:hover { border-color: var(--line-strong); box-shadow: 0 0 34px rgba(184, 211, 184, .16), inset 0 1px 0 rgba(255, 255, 255, .06); }
@@ -366,6 +367,8 @@
   .ui-block + .ui-block { padding-left: 22px; }
   .stats { gap: 32px 16px; }
   .hero { padding-top: 112px; padding-bottom: 96px; min-height: 100svh; }
+  .pairs { height: auto; }
+  .pairs-inner { position: relative; height: auto; padding: 40px 0 70px; }
   .pair-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .pair-card, .pair-card:nth-child(n) { margin-top: 0; padding: 22px 12px 20px; }
   .pair-marks .ticker-token-mark, .pair-marks .ticker-token-mark img, .pair-marks .ticker-token-mark span { width: 52px; height: 52px; }
@@ -378,7 +381,7 @@
   .js-motion .reveal { opacity: 1; transform: none; filter: none; transition: none; }
   .hero-scene, .hero-copy { transform: none; opacity: 1; animation: none; }
   .iso, .iso path, .rain i, .spin { animation: none !important; }
-  .pairs-head, .pair-card, .hero-copy { filter: none !important; opacity: 1 !important; transform: none !important; }
+  .pairs-fade, .pairs-head, .pair-card, .hero-copy { filter: none !important; opacity: 1 !important; transform: none !important; }
   .footer-mark span::before { animation: none !important; }
   .ui-row, .bar-tip { opacity: 1; transform: none; animation: none !important; }
   .bar-group i { transform: none; animation: none !important; }

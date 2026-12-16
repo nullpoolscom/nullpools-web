@@ -288,11 +288,16 @@ export default function LandingPage() {
       const el = pairsRef.current;
       if (!el) return;
       const vh = window.innerHeight;
-      const top = el.getBoundingClientRect().top;
-      // 0 while the section is below the fold, 1 once its top reaches 18% of the viewport
-      const into = Math.min(1, Math.max(0, (vh - top) / (vh * 0.82)));
-      const out = Math.min(1, Math.max(0, window.scrollY / (vh * 0.9)));
-      root.style.setProperty('--pairs-p', into.toFixed(3));
+      const rect = el.getBoundingClientRect();
+      const travel = Math.max(0, rect.height - vh);
+      const clamp = (v: number) => Math.min(1, Math.max(0, v));
+      // enter: starts when the section peeks in, finishes 40% into the pinned travel
+      const enter = clamp((vh - rect.top) / (vh + travel * 0.4));
+      // exit: blur away over the last 40% of the pinned travel
+      const exit = travel > 0 ? clamp((-rect.top - travel * 0.65) / (travel * 0.35)) : 0;
+      const out = clamp(window.scrollY / (vh * 0.9));
+      root.style.setProperty('--pairs-p', enter.toFixed(3));
+      root.style.setProperty('--pairs-x', exit.toFixed(3));
       root.style.setProperty('--hero-out', out.toFixed(3));
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -304,6 +309,7 @@ export default function LandingPage() {
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
       root.style.removeProperty('--pairs-p');
+      root.style.removeProperty('--pairs-x');
       root.style.removeProperty('--hero-out');
     };
   }, []);
@@ -349,6 +355,7 @@ export default function LandingPage() {
 
       <section className="pairs" ref={pairsRef} aria-labelledby="pairs-title">
         <div className="pairs-inner">
+          <div className="pairs-fade">
           <div className="pairs-head">
             <p id="pairs-title">Any token pair, open to create.</p>
             <p className="muted">Each chain has its own vault and pairs stay on one chain. More chains coming soon.</p>
@@ -362,6 +369,7 @@ export default function LandingPage() {
           <ul className="pair-grid" aria-label="Example token pairs">
             {featuredPairs.map((pair, i) => <PairCard key={pair.join('/')} pair={pair} index={i} />)}
           </ul>
+          </div>
         </div>
       </section>
 
