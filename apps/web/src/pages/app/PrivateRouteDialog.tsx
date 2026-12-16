@@ -256,6 +256,7 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
   const [amount, setAmount] = useState('');
   const [addr, setAddr] = useState('');
   const [mid, setMid] = useState('');
+  const [showRefund, setShowRefund] = useState(false);
   const [extraHop, setExtraHop] = useState(true);
   const [fee, setFee] = useState<bigint>(10n);
   const [via, setVia] = useState<Delivery>('feed');
@@ -323,17 +324,30 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
             {tooMuch && <p className="mt-1 text-[12px] text-[#ff9b86]">More than your vault balance.</p>}
           </div>
           <QuoteLine s={q} toTicker={to?.ticker.toUpperCase() ?? ''} />
-          <label className="block"><span className={fieldLabel}>{kind === 'deposit' ? 'Refund address (on the paying chain)' : 'Send to'}</span>
-            <input className={inputClass} placeholder={link.address ?? '0x… address'} value={addr} onChange={(e) => setAddr(e.target.value)} spellCheck={false} />
-            {!refundOk && addr.trim() !== '' && <span className="mt-1 block text-[11px] text-[#ff9b86]">Not a valid address.</span>}
-          </label>
-          {same ? <p className="text-[11px] text-[#8b8499]">The exchange does not swap an asset to itself, so this route goes through a middle chain (Starknet) automatically.</p> : (
+          {kind === 'withdraw' && (
+            <label className="block"><span className={fieldLabel}>Send to</span>
+              <input className={inputClass} placeholder={link.address ?? '0x… address'} value={addr} onChange={(e) => setAddr(e.target.value)} spellCheck={false} />
+              {!refundOk && addr.trim() !== '' && <span className="mt-1 block text-[11px] text-[#ff9b86]">Not a valid address.</span>}
+            </label>
+          )}
+          {!same && (
             <label className="flex items-center gap-3 text-[12px] text-[#cfc8e4]"><input type="checkbox" checked={extraHop} onChange={(e) => setExtraHop(e.target.checked)} />Add an extra hop through Starknet (slower, harder to follow)</label>
           )}
-          {twoHops && (
-            <label className="block"><span className={fieldLabel}>Starknet refund address (only used if the exchange fails mid-route)</span>
+          {kind === 'deposit' && (
+            <p className="text-[11px] leading-5 text-[#8b8499]">If the route fails, the exchange refunds to {refundOk ? shortHex(refund) : 'the wallet you connect'}{' '}
+              <button type="button" className="underline underline-offset-2" onClick={() => setShowRefund((v) => !v)}>{showRefund ? 'Hide' : 'Change'}</button>
+            </p>
+          )}
+          {kind === 'deposit' && showRefund && (
+            <label className="block"><span className={fieldLabel}>Refund address on {other.name}</span>
+              <input className={inputClass} placeholder={link.address ?? '0x… address'} value={addr} onChange={(e) => setAddr(e.target.value)} spellCheck={false} />
+              {!refundOk && addr.trim() !== '' && <span className="mt-1 block text-[11px] text-[#ff9b86]">Not a valid address.</span>}
+            </label>
+          )}
+          {twoHops && (showRefund || !midOk) && (
+            <label className="block"><span className={fieldLabel}>Starknet refund address</span>
               <input className={inputClass} placeholder={stark.address ?? '0x… Starknet address'} value={mid} onChange={(e) => setMid(e.target.value)} spellCheck={false} />
-              {!midOk && mid.trim() !== '' && <span className="mt-1 block text-[11px] text-[#ff9b86]">Enter a Starknet address.</span>}
+              {!midOk && <span className="mt-1 block text-[11px] text-[#8b8499]">This route passes through Starknet, so the exchange needs an address there to refund to if it fails mid-route. {mid.trim() !== '' ? 'Enter a valid Starknet address.' : ''}</span>}
             </label>
           )}
           {kind === 'withdraw' && <Options fee={fee} setFee={setFee} via={via} setVia={setVia} ledger={stark.configured} />}
