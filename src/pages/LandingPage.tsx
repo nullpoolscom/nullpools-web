@@ -147,10 +147,10 @@ function IsoShape({ kind }: { kind: 'window' | 'shield' | 'bolt' | 'coin' }) {
 }
 
 const navItems = [
-  { href: '#features', label: 'Architecture' },
-  { href: '#flow', label: 'Protocol flow' },
+  { href: '/architecture', label: 'Architecture' },
+  { href: '/protocol-flow', label: 'Protocol flow' },
   { href: '/become-relayer', label: 'Relayers' },
-  { href: '#fees', label: 'Fees' },
+  { href: '/fees', label: 'Fees' },
   { href: '#faq', label: 'FAQ' },
 ];
 
@@ -253,7 +253,6 @@ export function HeroScene({ cards = true }: { cards?: boolean }) {
       <div className="hero-dither" />
       {cards && <>
       <div className="float-card float-card-a"><b>order.swap</b><span><i>nonce</i>41</span><span><i>fee_bps</i>10</span><span><i>sig</i>ML-DSA-44</span><span><i></i>2420 B</span></div>
-      <div className="float-card float-card-b"><b>account</b><span><i>id</i>keccak256(pk)</span><span><i></i>0x9f3a…c41e</span></div>
       <div className="float-card float-card-c"><b>vault</b><span><i>owner</i>0x0</span><span><i>upgradeable</i>false</span><span><i>max_fee_bps</i>100</span></div>
       <div className="float-card float-card-d"><span><i>signer</i><em>▮▮▮▮▮▮ ▮▮▮</em></span></div>
       </>}

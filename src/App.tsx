@@ -7,6 +7,9 @@ import './pages/notfound.css';
 
 const AppRoute = lazy(() => import('./pages/AppRoute'));
 const BecomeRelayerPage = lazy(() => import('./pages/BecomeRelayerPage'));
+const ArchitecturePage = lazy(() => import('./pages/ArchitecturePage'));
+const ProtocolFlowPage = lazy(() => import('./pages/ProtocolFlowPage'));
+const FeesPage = lazy(() => import('./pages/FeesPage'));
 const ChangelogPage = lazy(() => import('./pages/ChangelogPage'));
 
 function NotFound() {
@@ -43,6 +46,21 @@ function App() {
       <Route path="/changelog">
         <Suspense fallback={<main className="route-loading">Loading changelog…</main>}>
           <ChangelogPage />
+        </Suspense>
+      </Route>
+      <Route path="/architecture">
+        <Suspense fallback={<main className="route-loading" />}>
+          <ArchitecturePage />
+        </Suspense>
+      </Route>
+      <Route path="/protocol-flow">
+        <Suspense fallback={<main className="route-loading" />}>
+          <ProtocolFlowPage />
+        </Suspense>
+      </Route>
+      <Route path="/fees">
+        <Suspense fallback={<main className="route-loading" />}>
+          <FeesPage />
         </Suspense>
       </Route>
       <Route path="/become-relayer">
