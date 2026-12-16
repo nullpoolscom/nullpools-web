@@ -545,6 +545,7 @@ export default function LandingPage() {
             <nav className="footer-links" aria-label="Footer navigation">
               {navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
               <a href={hookDocs} target="_blank" rel="noreferrer" data-testid="link-footer-hooks-docs">Uniswap v4 hooks</a>
+              <a href="/changelog">Changelog</a>
             </nav>
           </div>
           <div className="footer-bottom">

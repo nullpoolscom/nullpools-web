@@ -8,6 +8,7 @@
     "build": "vite build",
     "serve": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "changelog": "tsx scripts/changelog.ts",
     "test": "tsx --test \"src/**/*.test.ts\""
   },
   "devDependencies": {

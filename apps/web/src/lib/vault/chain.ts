@@ -55,17 +55,17 @@ export async function depositToVault(
       step('Approve the token in your wallet');
       // Some tokens (USDT) refuse to change a non-zero allowance, so clear it first.
       if (allowance > 0n) {
-        const reset = await wallet.writeContract({ address: p.token, abi: erc20Abi, functionName: 'approve', args: [p.vault, 0n], account: p.owner, chain: wallet.chain });
+        const reset = await wallet.writeContract({ address: p.token, abi: erc20Abi, functionName: 'approve', args: [p.vault, 0n], account: p.owner, chain: wallet.chain ?? null });
         await pub.waitForTransactionReceipt({ hash: reset });
       }
-      const approval = await wallet.writeContract({ address: p.token, abi: erc20Abi, functionName: 'approve', args: [p.vault, p.amount], account: p.owner, chain: wallet.chain });
+      const approval = await wallet.writeContract({ address: p.token, abi: erc20Abi, functionName: 'approve', args: [p.vault, p.amount], account: p.owner, chain: wallet.chain ?? null });
       await pub.waitForTransactionReceipt({ hash: approval });
     }
   }
   step('Confirm the deposit in your wallet');
   const hash = await wallet.writeContract({
     address: p.vault, abi: vaultAbi, functionName: 'deposit', args: [p.account, p.token, p.amount],
-    value: native ? p.amount : 0n, account: p.owner, chain: wallet.chain,
+    value: native ? p.amount : 0n, account: p.owner, chain: wallet.chain ?? null,
   });
   const receipt = await pub.waitForTransactionReceipt({ hash });
   if (receipt.status !== 'success') throw new Error('The deposit transaction reverted.');
@@ -79,7 +79,7 @@ export async function selfRelay(
   p: { vault: Address; owner: Address; keyBlob: Hex; keyRegistered: boolean; signed: SignedWithdraw | SignedSwap },
 ): Promise<Hex> {
   const blob = p.keyRegistered ? ('0x' as Hex) : p.keyBlob;
-  const base = { address: p.vault, abi: vaultAbi, account: p.owner, chain: wallet.chain } as const;
+  const base = { address: p.vault, abi: vaultAbi, account: p.owner, chain: wallet.chain ?? null } as const;
   const request =
     p.signed.kind === 'withdraw'
       ? ({ ...base, functionName: 'withdraw', args: [p.signed.order, blob, p.signed.signature] } as const)
@@ -99,7 +99,7 @@ export async function cancelOnChain(
 ): Promise<Hex> {
   const hash = await wallet.writeContract({
     address: p.vault, abi: vaultAbi, functionName: 'cancelNonce',
-    args: [p.account, p.nonce, p.keyRegistered ? '0x' : p.keyBlob, p.signature], account: p.owner, chain: wallet.chain,
+    args: [p.account, p.nonce, p.keyRegistered ? '0x' : p.keyBlob, p.signature], account: p.owner, chain: wallet.chain ?? null,
   });
   await pub.waitForTransactionReceipt({ hash });
   return hash;

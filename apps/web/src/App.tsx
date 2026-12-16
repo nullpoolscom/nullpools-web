@@ -1,13 +1,12 @@
 import { lazy, Suspense } from 'react';
 import { Route, Switch } from 'wouter';
-import NetworkGate, { NetworkUnavailablePage } from './pages/NetworkGate';
-import { comingSoonNetworks, networkRegistry } from './lib/networkRegistry';
 
 import LandingPage from './pages/LandingPage';
 import './pages/notfound.css';
 
 const ExchangeRoute = lazy(() => import('./pages/ExchangeRoute'));
 const RelayerPage = lazy(() => import('./pages/RelayerPage'));
+const ChangelogPage = lazy(() => import('./pages/ChangelogPage'));
 
 function NotFound() {
   return (
@@ -30,19 +29,16 @@ function App() {
           <RelayerPage />
         </Suspense>
       </Route>
-      <Route path="/exchange">
-        <NetworkGate networks={networkRegistry} />
+      <Route path="/changelog">
+        <Suspense fallback={<main className="route-loading">Loading changelog…</main>}>
+          <ChangelogPage />
+        </Suspense>
       </Route>
-      <Route path="/exchange/robinhood">
+      <Route path="/exchange">
         <Suspense fallback={<main className="route-loading">Loading exchange…</main>}>
           <ExchangeRoute />
         </Suspense>
       </Route>
-      {comingSoonNetworks.map((network) => (
-        <Route path={network.destination} key={network.id}>
-          <NetworkUnavailablePage network={network} />
-        </Route>
-      ))}
       <Route component={NotFound} />
     </Switch>
   );
