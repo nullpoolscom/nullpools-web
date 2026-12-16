@@ -409,8 +409,8 @@ export default function LandingPage() {
         <div className="pairs-inner">
           <div className="pairs-fade">
           <div className="pairs-head">
-            <p id="pairs-title">Any token pair, open to create.</p>
-            <p className="muted">Any EVM chain, any token pair. Create a shadow pool and trade from your post-quantum account.</p>
+            <p id="pairs-title">Any EVM chain, any token pair</p>
+            <p className="muted">Create a shadow pool and trade from your post-quantum account.</p>
             <div className="chain-rows" aria-label="Supported chains">
               {chainRows.map((row, r) => (
                 <div key={r} className={`chain-row${r === 1 ? ' rev' : ''}`}>
