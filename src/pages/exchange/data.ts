@@ -116,7 +116,7 @@ export function useVaultView(chain: EvmChainInfo, accountId: Hex | null, owner: 
         }
         setError(null);
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Could not reach the RPC.');
+        if (!cancelled) setError('Could not read balances from the RPC. Try again in a moment.');
       } finally {
         if (!cancelled) setLoading(false);
       }

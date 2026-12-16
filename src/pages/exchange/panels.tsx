@@ -8,6 +8,7 @@ import { cancelOnChain, depositToVault, isNonceUsed, selfRelay } from '../../lib
 import { formatAmount, parseAmount, shortHex } from '../../lib/vault/format';
 import { relayerFeeFor, signCancel, signSwap, signWithdraw, toFeedBody, type OrderContext } from '../../lib/vault/trade';
 import { cancelOrderCalldata, submitOrderCalldata, type OrderBody } from '../../lib/starknet/ledgerCodec';
+import type { SignRequest } from './sidebar';
 import type { StarknetLink } from '../../lib/starknet/ledgerWallet';
 import { publicClientFor, useWalletClient, type VaultView, type WalletLink } from './data';
 import { loadLocalOrders, saveLocalOrder } from './localOrders';
@@ -18,6 +19,7 @@ export interface PanelProps {
   view: VaultView;
   link: WalletLink;
   stark: StarknetLink;
+  ask: (r: SignRequest) => void;
 }
 
 export const FEE_CHOICES = [
@@ -202,8 +204,11 @@ function useSubmitter(p: PanelProps) {
   return { a, ctxFor, toFeed, toLedger, toSelf };
 }
 
-function SendButtons({ disabled, busy, onLedger, onFeed, onSelf, link, stark }: { disabled: boolean; busy: boolean; onLedger: () => void; onFeed: () => void; onSelf: () => void; link: WalletLink; stark: StarknetLink }) {
+function SendButtons({ disabled, busy, onLedger: runLedger, onFeed: runFeed, onSelf: runSelf, link, stark, ask, title, lines }: { ask: (r: SignRequest) => void; title: string; lines: ReadonlyArray<readonly [string, string]>; disabled: boolean; busy: boolean; onLedger: () => void; onFeed: () => void; onSelf: () => void; link: WalletLink; stark: StarknetLink }) {
   const needsStarkWallet = stark.configured && !stark.address;
+  const onLedger = () => ask({ title, lines, via: 'ledger', run: runLedger });
+  const onFeed = () => ask({ title, lines, via: 'feed', run: runFeed });
+  const onSelf = () => ask({ title, lines, via: 'self', run: runSelf });
   return (
     <div className="ex-actions">
       {stark.configured ? (
@@ -258,7 +263,7 @@ export function WithdrawPanel(p: PanelProps) {
         </dl>
         {parsed !== null && !covered && <p className="ex-msg ex-bad">Your vault balance does not cover the amount plus the fee.</p>}
         {dest && !destOk && <p className="ex-msg ex-bad">That is not a valid address.</p>}
-        <SendButtons disabled={!ready} busy={a.busy} link={link} stark={p.stark} onLedger={() => void toLedger(sign(), feeBps)} onFeed={() => void toFeed(sign(), feeBps)} onSelf={() => void toSelf(sign())} />
+        <SendButtons ask={p.ask} title="Sign withdrawal" lines={[['Chain', chain.name], ['Withdraw', `${formatAmount(parsed ?? 0n, meta.decimals)} ${meta.symbol}`], ['To', dest], ['Relayer fee', `${formatAmount(fee, meta.decimals)} ${meta.symbol} (${Number(feeBps) / 100}%)`], ['Valid for', '1 hour']]} disabled={!ready} busy={a.busy} link={link} stark={p.stark} onLedger={() => void toLedger(sign(), feeBps)} onFeed={() => void toFeed(sign(), feeBps)} onSelf={() => void toSelf(sign())} />
         <Result chain={chain} a={a} />
       </div>
     </Gate>
@@ -334,7 +339,7 @@ export function SwapPanel(p: PanelProps) {
         {parsed !== null && !covered && <p className="ex-msg ex-bad">Your vault balance does not cover the amount plus the fee.</p>}
         <button className="ex-btn" type="button" disabled={!canQuote || q.busy} onClick={() => void getQuote()}>{q.busy ? 'Getting quote…' : fresh ? 'Refresh quote' : 'Get quote'}</button>
         <Result chain={chain} a={q} />
-        <SendButtons disabled={!fresh} busy={a.busy} link={link} stark={p.stark} onLedger={() => guard(() => void toLedger(sign(), feeBps))} onFeed={() => guard(() => void toFeed(sign(), feeBps))} onSelf={() => guard(() => void toSelf(sign()))} />
+        <SendButtons ask={p.ask} title="Sign swap" lines={[['Chain', chain.name], ['Sell', `${formatAmount(parsed ?? 0n, mIn.decimals)} ${mIn.symbol}`], ['Receive at least', fresh && mOut ? `${formatAmount(fresh.minOut, mOut.decimals)} ${mOut.symbol}` : '–'], ['Relayer fee', `${formatAmount(fee, mIn.decimals)} ${mIn.symbol} (${Number(feeBps) / 100}%)`], ['Valid for', '1 hour']]} disabled={!fresh} busy={a.busy} link={link} stark={p.stark} onLedger={() => guard(() => void toLedger(sign(), feeBps))} onFeed={() => guard(() => void toFeed(sign(), feeBps))} onSelf={() => guard(() => void toSelf(sign()))} />
         <Result chain={chain} a={a} />
       </div>
     </Gate>

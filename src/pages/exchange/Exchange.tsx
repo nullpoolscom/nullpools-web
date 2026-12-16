@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
 import { activeEvmChains, starknetLedger, type EvmChainInfo } from '../../lib/evmChains';
 import { shortHex } from '../../lib/vault/format';
 import { useStarknetWallet } from '../../lib/starknet/ledgerWallet';
 import { publicClientFor, useVaultView, type WalletLink } from './data';
 import { BalancesPanel, DepositPanel, OrdersPanel, SwapPanel, WithdrawPanel } from './panels';
+import { accountFromSeed } from '../../lib/mldsa/orders';
+import { wordsToSeed } from '../../lib/vault/seedVault';
+import { KeyFlow, SignRequestCard, useWordCheck, type SignRequest } from './sidebar';
 import { useShadowAccount } from './useShadowAccount';
 import './exchange.css';
 
@@ -36,6 +39,10 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
   const [copied, setCopied] = useState(false);
   const reset = () => { setPass(''); setPass2(''); setSaved(false); setPhrase(''); setRestoring(false); };
   const mismatch = pass2.length > 0 && pass !== pass2;
+  const check = useWordCheck(s.words ?? '');
+  const previewId = useMemo(() => {
+    try { return phrase.trim().split(/\s+/).length === 24 ? accountFromSeed(wordsToSeed(phrase)).accountId : null; } catch { return null; }
+  }, [phrase]);
 
   if (s.phase === 'unlocked' && s.account) {
     return (
@@ -47,6 +54,7 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
           <code>{accountId}</code>
           <button type="button" className="ex-link" onClick={async () => { await navigator.clipboard.writeText(accountId ?? ''); setCopied(true); window.setTimeout(() => setCopied(false), 1500); }}>{copied ? 'Copied' : 'Copy'}</button>
         </div>
+        <KeyFlow />
         <p className="ex-note">The same ID works on every chain. Deposits are credited to it, and only your ML-DSA key can move them.</p>
         <div className="ex-actions">
           <button className="ex-btn" type="button" onClick={s.lock}>Lock</button>
@@ -62,14 +70,19 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
       <section className="ex-card" aria-labelledby="acct-title">
         <h2 id="acct-title">Write down your recovery words</h2>
         <p className="ex-note">These 24 words are your account. Anyone with them can move your funds, and nobody can recover them for you.</p>
+        <KeyFlow />
         <ol className="ex-words">{list.map((w, i) => <li key={i}><span>{i + 1}</span>{w}</li>)}</ol>
+        <div className="ex-stack">
+          <p className="ex-note">Check that you wrote them down: type these words.</p>
+          <div className="ex-verify">{check.picks.map((p, i) => <label key={p} className="ex-field"><span>Word {p + 1}</span><input value={check.typed[i] ?? ''} onChange={(ev) => check.setTyped(check.typed.map((t, j) => (j === i ? ev.target.value : t)))} autoComplete="off" spellCheck={false} /></label>)}</div>
+        </div>
         <label className="ex-check"><input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} /> I wrote them down somewhere safe</label>
         <label className="ex-field"><span>Passphrase for this browser</span><input type="password" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="At least 8 characters" /></label>
         <label className="ex-field"><span>Repeat passphrase</span><input type="password" autoComplete="new-password" value={pass2} onChange={(e) => setPass2(e.target.value)} /></label>
         {mismatch && <p className="ex-msg ex-bad">The passphrases do not match.</p>}
         {s.error && <p className="ex-msg ex-bad">{s.error}</p>}
         <div className="ex-actions">
-          <button className="ex-btn ex-primary" type="button" disabled={!saved || pass.length < 8 || pass !== pass2 || s.busy} onClick={() => void s.confirmBackup(pass).then(reset)}>{s.busy ? 'Securing…' : 'Create account'}</button>
+          <button className="ex-btn ex-primary" type="button" disabled={!saved || !check.ok || pass.length < 8 || pass !== pass2 || s.busy} onClick={() => void s.confirmBackup(pass).then(reset)}>{s.busy ? 'Securing…' : 'Create account'}</button>
           <button className="ex-btn" type="button" onClick={() => { s.cancelCreate(); reset(); }}>Cancel</button>
         </div>
       </section>
@@ -109,6 +122,7 @@ function AccountCard({ s, chain, accountId }: { s: ReturnType<typeof useShadowAc
         <h2 id="acct-title">Restore account</h2>
         <form className="ex-stack" onSubmit={(e) => { e.preventDefault(); void s.restore(phrase, pass).then(() => { reset(); }); }}>
           <label className="ex-field"><span>24 recovery words</span><textarea rows={4} value={phrase} onChange={(e) => setPhrase(e.target.value)} spellCheck={false} autoComplete="off" /></label>
+          {previewId ? <div className="ex-id"><span>These words give this account. Check it is the one you expect.</span><code>{previewId}</code></div> : <KeyFlow />}
           <label className="ex-field"><span>New passphrase for this browser</span><input type="password" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="At least 8 characters" /></label>
           {s.error && <p className="ex-msg ex-bad">{s.error}</p>}
           <div className="ex-actions">
@@ -126,6 +140,7 @@ export default function Exchange({ link }: { link: WalletLink }) {
   const [chain, setChain] = useState<EvmChainInfo>(initialChain);
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('balances');
   const stark = useStarknetWallet();
+  const [request, setRequest] = useState<SignRequest | null>(null);
   const shadow = useShadowAccount();
   const view = useVaultView(chain, shadow.account?.accountId ?? null, link.address);
   const Panel = TABS.find((t) => t[0] === tab)![2];
@@ -153,6 +168,7 @@ export default function Exchange({ link }: { link: WalletLink }) {
 
         <div className="ex-grid">
           <aside className="ex-side">
+            {request && shadow.account && <SignRequestCard account={shadow.account.accountId} req={request} onCancel={() => setRequest(null)} onConfirm={() => { const r = request; setRequest(null); r.run(); }} />}
             <AccountCard s={shadow} chain={chain} accountId={shadow.account?.accountId ?? null} />
             <section className="ex-card">
               <h2>Vault status</h2>
@@ -188,7 +204,7 @@ export default function Exchange({ link }: { link: WalletLink }) {
                   {activeEvmChains.map((c) => <option key={c.chainId} value={c.chainId}>{c.name}</option>)}
                 </select>
               </label>
-              <Panel chain={chain} account={shadow.account} view={view} link={link} stark={stark} />
+              <Panel chain={chain} account={shadow.account} view={view} link={link} stark={stark} ask={setRequest} />
             </div>
           </section>
         </div>
