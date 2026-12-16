@@ -1,6 +1,7 @@
 import { starknetLedger, type EvmChainInfo } from './evmChains';
 
-export const RELAYER_API_URL = 'https://api.nullpools.com';
+/** The relayer appends /orders to this, and the API lives under /api. nullpools.com forwards /api to the API service. */
+export const RELAYER_API_URL = 'https://nullpools.com/api';
 const VAULT_PLACEHOLDER = '<vault address, published at launch>';
 
 /** `.env` for the relayer process. The private key is deliberately a placeholder: it lives only on the operator's server. */
