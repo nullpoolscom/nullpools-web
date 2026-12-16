@@ -258,19 +258,34 @@ function codeLine(seed: number): string {
   }
   return parts.join(' ');
 }
-/** Soft, blurred field of random code behind the hero. No frames, never in front of the headline. */
+/** Soft, blurred scatter of random code fragments behind the hero. No frames, no grid, never in front of the headline. */
 function CodeField() {
-  const cols = useMemo(() => Array.from({ length: 7 }, (_, c) => {
-    const lines = Array.from({ length: 34 }, (_, i) => codeLine(c * 101 + i + 7));
-    return { lines, dur: 70 + c * 9, delay: -(c * 11) };
-  }), []);
+  const bits = useMemo(() => {
+    let x = 4242;
+    const rnd = () => { x = (x * 9301 + 49297) % 233280; return x / 233280; };
+    return Array.from({ length: 80 }, (_, i) => {
+      const left = rnd() * 96, top = rnd() * 96;
+      const hot = rnd() > 0.78;
+      return {
+        t: codeLine(i * 37 + 11),
+        style: {
+          left: `${left}%`, top: `${top}%`,
+          fontSize: `${10 + Math.floor(rnd() * 16)}px`,
+          opacity: 0.35 + rnd() * 0.65,
+          filter: `blur(${(1.5 + rnd() * 4).toFixed(1)}px)`,
+          transform: `rotate(${(rnd() * 30 - 15).toFixed(1)}deg)`,
+          color: hot ? 'rgba(255,150,80,.5)' : 'rgba(150,200,165,.5)',
+          '--dx': `${Math.round(rnd() * 80 - 40)}px`,
+          '--dy': `${Math.round(rnd() * 80 - 40)}px`,
+          animationDuration: `${(18 + rnd() * 28).toFixed(1)}s`,
+          animationDelay: `-${(rnd() * 30).toFixed(1)}s`,
+        } as CSSProperties,
+      };
+    });
+  }, []);
   return (
     <div className="code-field">
-      {cols.map((col, c) => (
-        <div key={c} className="code-col" style={{ '--dur': `${col.dur}s`, animationDelay: `${col.delay}s` } as CSSProperties}>
-          <div>{[...col.lines, ...col.lines].map((l, i) => <p key={i}>{l}</p>)}</div>
-        </div>
-      ))}
+      {bits.map((b, i) => <span key={i} style={b.style}>{b.t}</span>)}
     </div>
   );
 }
