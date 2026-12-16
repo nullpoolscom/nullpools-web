@@ -11,7 +11,7 @@
     <id>https://nullpools.com/changelog#2026-12-16-starknet-ledger-for-signed-orders</id>
     <updated>2026-12-16T00:00:00Z</updated>
     <summary>Signed orders can now be posted to a small Starknet contract, and relayers read them from there. Funds never leave the EVM vault.</summary>
-    <content type="html">&lt;ul&gt;&lt;li&gt;New Starknet ledger contract: it only records signed orders and cancels as events. It has no owner, no upgrade key and holds no funds. Not yet compiled or deployed.&lt;/li&gt;&lt;li&gt;The exchange can post a signed swap or withdrawal to the ledger with a Starknet wallet, or keep using the relayer feed.&lt;/li&gt;&lt;li&gt;The relayer reads the ledger over a public Starknet RPC, checks every ML-DSA signature itself, and ignores forged or changed orders. Tests cover this.&lt;/li&gt;&lt;li&gt;The vault still checks the signature again before moving anything.&lt;/li&gt;&lt;/ul&gt;</content>
+    <content type="html">&lt;ul&gt;&lt;li&gt;New Starknet ledger contract: it only records signed orders and cancels as events. It has no owner, no upgrade key and holds no funds. It builds and passes its 9 tests in CI. Unaudited and not deployed yet.&lt;/li&gt;&lt;li&gt;The exchange can post a signed swap or withdrawal to the ledger with a Starknet wallet, or keep using the relayer feed.&lt;/li&gt;&lt;li&gt;The relayer reads the ledger over a public Starknet RPC, checks every ML-DSA signature itself, and ignores forged or changed orders. Tests cover this.&lt;/li&gt;&lt;li&gt;The vault still checks the signature again before moving anything.&lt;/li&gt;&lt;/ul&gt;</content>
   </entry>
   <entry>
     <title>Exchange rebuilt on the shared vault</title>

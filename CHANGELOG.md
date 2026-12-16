@@ -6,7 +6,7 @@ What ships, with the date and the public code behind it. Also at https://nullpoo
 
 Signed orders can now be posted to a small Starknet contract, and relayers read them from there. Funds never leave the EVM vault.
 
-- New Starknet ledger contract: it only records signed orders and cancels as events. It has no owner, no upgrade key and holds no funds. Not yet compiled or deployed.
+- New Starknet ledger contract: it only records signed orders and cancels as events. It has no owner, no upgrade key and holds no funds. It builds and passes its 9 tests in CI. Unaudited and not deployed yet.
 - The exchange can post a signed swap or withdrawal to the ledger with a Starknet wallet, or keep using the relayer feed.
 - The relayer reads the ledger over a public Starknet RPC, checks every ML-DSA signature itself, and ignores forged or changed orders. Tests cover this.
 - The vault still checks the signature again before moving anything.
