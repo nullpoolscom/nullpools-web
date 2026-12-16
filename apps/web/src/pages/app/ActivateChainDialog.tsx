@@ -1,3 +1,4 @@
+import ConnectHint from './ConnectHint';
 import { useEffect, useState } from 'react';
 import type { EvmChainInfo } from '../../lib/evmChains';
 import { activateChain, parseActivation, preflight, rememberVaultBlock, type ActivationFile, type Check } from '../../lib/vault/activation';
@@ -73,7 +74,7 @@ export default function ActivateChainDialog({ ctx, chain, onClose }: { ctx: AppC
           {error && <div className={warnBox}>{error}</div>}
           {step && <Progress step={step} />}
           <div className="flex gap-3">
-            {!ctx.link.address ? <button className={primaryBtn} onClick={ctx.link.connect}>Connect wallet</button> : <button className={primaryBtn} disabled={!ready || !!step} onClick={() => void run()}>Deploy on {chain.name}</button>}
+            {!ctx.link.address ? <><button className={primaryBtn} onClick={ctx.link.connect}>Connect wallet</button><ConnectHint /></> : <button className={primaryBtn} disabled={!ready || !!step} onClick={() => void run()}>Deploy on {chain.name}</button>}
             <button className={secondaryBtn} disabled={!!step} onClick={onClose}>Cancel</button>
           </div>
           <p className="text-[10px] text-[#7d768f]">The contracts are unaudited. Check gas costs in your wallet before you confirm; the verifier is a large contract.</p>

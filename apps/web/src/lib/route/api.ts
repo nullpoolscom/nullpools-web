@@ -22,7 +22,7 @@ export interface RouteApi {
   currencies(): Promise<ExchangeCurrency[]>;
   range(from: RouteAsset, to: RouteAsset): Promise<Range>;
   estimate(from: RouteAsset, to: RouteAsset, amount: string): Promise<string>;
-  create(p: { from: RouteAsset; to: RouteAsset; amount: string; addressTo: string; refund: string }): Promise<ExchangeOrder>;
+  create(p: { from: RouteAsset; to: RouteAsset; amount: string; addressTo: string; refund?: string }): Promise<ExchangeOrder>;
   confirm(id: string, p: { txFrom: string; depositAddress: string; targetAddress: string }): Promise<void>;
   state(id: string): Promise<ExchangeState>;
 }
@@ -32,7 +32,7 @@ export const routeApi: RouteApi = {
   async currencies() { return (await call<{ currencies: ExchangeCurrency[] }>('/currencies')).currencies; },
   range: (a, b) => call<Range>('/range', post('/range', pair(a, b))),
   async estimate(a, b, amount) { return (await call<{ toAmount: string }>('/estimate', post('/estimate', { ...pair(a, b), amount }))).toAmount; },
-  create: (p) => call<ExchangeOrder>('/exchanges', post('/exchanges', { ...pair(p.from, p.to), amount: p.amount, addressTo: p.addressTo, userRefundAddress: p.refund })),
+  create: (p) => call<ExchangeOrder>('/exchanges', post('/exchanges', { ...pair(p.from, p.to), amount: p.amount, addressTo: p.addressTo, ...(p.refund ? { userRefundAddress: p.refund } : {}) })),
   async confirm(id, p) { await call(`/exchanges/${encodeURIComponent(id)}/confirm`, post('', p, 'PUT')); },
   state: (id) => call<ExchangeState>(`/exchanges/${encodeURIComponent(id)}`),
 };

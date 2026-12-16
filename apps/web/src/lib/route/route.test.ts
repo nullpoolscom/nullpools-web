@@ -14,7 +14,7 @@ const account = `0x${'11'.repeat(32)}` as Hex;
 const W = '0x00000000000000000000000000000000000000aa' as Address;
 
 function fakeApi(states: Record<string, ExchangeState> = {}) {
-  const created: { from: string; to: string; addressTo: string; refund: string; amount: string }[] = [];
+  const created: { from: string; to: string; addressTo: string; refund?: string; amount: string }[] = [];
   const api: RouteApi = {
     configured: async () => true,
     currencies: async () => [],
@@ -150,4 +150,11 @@ test('drive keeps going through a dropped connection instead of ending the route
   const end = getRoute(account, rec.id)!;
   assert.equal(end.stage, 'done');
   assert.ok(end.log.some((l) => /Connection problem/.test(l.text)));
+});
+
+test('a route can be created with no refund addresses', async () => {
+  const { api, created } = fakeApi({});
+  const rec = await createRoute(api, { kind: 'deposit', chainId: 8453, account, amount: '0.01', from: ETH_BASE, to: ETH_BASE, extraHop: true, finalTo: W, walletIndex: 0, walletAddress: W });
+  assert.equal(rec.legs.length, 2);
+  assert.equal(created.every((c) => c.refund === undefined), true);
 });

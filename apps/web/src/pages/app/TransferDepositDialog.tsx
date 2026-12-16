@@ -1,3 +1,4 @@
+import ConnectHint from './ConnectHint';
 import { useEffect, useMemo, useState } from 'react';
 import type { Address } from 'viem';
 import { NATIVE_TOKEN } from '../../lib/vault/abi';
@@ -63,7 +64,7 @@ export default function TransferDepositDialog({ ctx, onClose }: { ctx: AppCtx; o
           )}
           <p className={warnBox}>This is a convenience, not a privacy feature. The transfer to the address and the vault deposit are both public, and the address is derived from your account id.</p>
           {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
-          {a.busy ? <Progress step={a.step} /> : !link.address ? <button className={primaryBtn + ' w-full'} onClick={link.connect}>Connect wallet to sweep</button> : (
+          {a.busy ? <Progress step={a.step} /> : !link.address ? <><button className={primaryBtn + ' w-full'} onClick={link.connect}>Connect wallet to sweep</button><ConnectHint /></> : (
             <button className={primaryBtn + ' w-full'} disabled={!live || !seen || seen.waiting === 0n} onClick={() => void sweep()}>{seen && seen.waiting > 0n ? 'Sweep into vault' : 'Nothing to sweep yet'}</button>
           )}
           <p className="text-[10px] leading-5 text-[#8b8499]">Anyone can run the sweep, and it costs gas on {chain.name}. Funds stay at the address until it runs.</p>

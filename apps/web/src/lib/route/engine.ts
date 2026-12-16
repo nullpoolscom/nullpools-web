@@ -36,9 +36,9 @@ export interface CreateParams {
   extraHop: boolean;
   /** Where the final payout goes (the one-time wallet for a deposit, the user's address for a withdrawal). */
   finalTo: string;
-  /** Refund address on the first asset's chain. */
-  refundFirst: string;
-  /** Refund address on the middle chain. Only used when there is a middle hop. */
+  /** Optional refund address on the first asset's chain. */
+  refundFirst?: string;
+  /** Optional refund address on the middle chain. */
   refundMiddle?: string;
   walletIndex?: number;
   walletAddress?: Address;
@@ -61,8 +61,7 @@ export async function createRoute(api: RouteApi, p: CreateParams): Promise<Route
   let payTo = p.finalTo;
   for (let i = quote.legs.length - 1; i >= 0; i--) {
     const q = quote.legs[i]!;
-    const refund = i === 0 ? p.refundFirst : p.refundMiddle;
-    if (!refund) throw new Error('A refund address on the middle chain is required.');
+    const refund = (i === 0 ? p.refundFirst : p.refundMiddle) || undefined;
     const order = await api.create({ from: q.hop.from, to: q.hop.to, amount: q.amountIn, addressTo: payTo, refund });
     legs[i] = { orderId: order.id, from: q.hop.from, to: q.hop.to, depositAddress: order.depositAddress, payoutAddress: payTo, amountIn: q.amountIn, expectedOut: order.toAmount ?? q.expectedOut, status: order.status ?? 'waiting', payinHash: null, payoutHash: null };
     payTo = order.depositAddress;

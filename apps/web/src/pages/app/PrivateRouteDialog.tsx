@@ -16,7 +16,6 @@ import { publicClientFor, useWalletClient } from './data';
 import { Options } from './Dialogs';
 import { ChainPicker, Modal, NotDeployed, Progress, SuccessMark, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
 
-const STARKNET_ADDRESS = /^0x[0-9a-fA-F]{60,64}$/;
 const routeChains = activeEvmChains.filter((c) => NATIVE_ROUTE_ASSET[c.chainId]);
 const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour12: false });
 
@@ -132,7 +131,7 @@ function RouteRun({ ctx, id, onClose }: { ctx: AppCtx; id: string; onClose: () =
             <button className={secondaryBtn + ' !px-3 !py-2 text-[12px]'} onClick={() => { void navigator.clipboard?.writeText(first!.depositAddress); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? 'Copied' : 'Copy address'}</button>
             {srcChain && !send.busy && <button className={primaryBtn + ' !px-3 !py-2 text-[12px]'} onClick={link.address ? () => void sendFromWallet() : link.connect}>{link.address ? `Send from my wallet` : 'Connect wallet'}</button>}
           </div>
-          <p className="text-[10px] text-[#9d96b2]">The funds go to the exchange, not to Nullpools. If the route fails, the exchange refunds to the refund address you entered.</p>
+          <p className="text-[10px] text-[#9d96b2]">The funds go to the exchange, not to Nullpools. If a step fails, the exchange decides how to return the funds; keep your route id and use Recover funds or the exchange's support.</p>
         </div>
       )}
       {send.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{send.error}</p>}
@@ -181,7 +180,7 @@ function QuoteLine({ s, toTicker }: { s: ReturnType<typeof useQuote>; toTicker: 
 }
 
 const Disclosure = () => (
-  <p className={warnBox}>Funds pass through a third-party exchange service and one-time wallets, and the exchange fee is already in the quote. It takes a few minutes. This breaks the on-chain link between your wallet and your account. It does not hide that a deposit or withdrawal happened, and the exchange sees the amounts. The contracts are unaudited.</p>
+  <p className={warnBox}>Funds pass through a third-party exchange service and one-time wallets, and the exchange fee is already in the quote. It takes a few minutes. This breaks the on-chain link between your wallet and your account.</p>
 );
 
 function useCurrencies() {
@@ -255,9 +254,8 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
   const [other, setOther] = useState<EvmChainInfo>(() => routeChains.find((c) => c.chainId === chain.chainId) ?? routeChains[0]!);
   const [amount, setAmount] = useState('');
   const [addr, setAddr] = useState('');
-  const [mid, setMid] = useState('');
-  const [showRefund, setShowRefund] = useState(false);
-  const [extraHop, setExtraHop] = useState(true);
+  // Every route goes through Starknet, so the exchange never swaps an asset to itself and the path is always the same.
+  const extraHop = true;
   const [fee, setFee] = useState<bigint>(10n);
   const [via, setVia] = useState<Delivery>('feed');
   const a = useAction();
@@ -268,32 +266,30 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
   const to = kind === 'deposit' ? vaultAsset : otherAsset;
   const same = !!from && !!to && assetKey(from) === assetKey(to);
   const twoHops = same || extraHop;
-  const refund = (addr.trim() || link.address) ?? '';
-  const refundOk = isAddress(refund, { strict: false });
-  const midVal = mid.trim() || stark.address || '';
-  const midOk = !twoHops || STARKNET_ADDRESS.test(midVal);
+  const dest = (addr.trim() || link.address) ?? '';
+  const destOk = isAddress(dest, { strict: false });
   const q = useQuote(from, to, amount, extraHop);
   const parsed = parseAmount(amount, 18);
   const have = view.vault[NATIVE_TOKEN] ?? 0n;
   const tooMuch = kind === 'withdraw' && parsed !== null && parsed > have;
   const deployed = !!chain.vault && ctx.activation.of(chain) !== 'inactive';
   const quoteOk = !!q.q && q.q.belowMin === null;
-  const ready = deployed && !!vaultAsset && parsed !== null && parsed > 0n && !tooMuch && quoteOk && refundOk && midOk && (kind === 'deposit' || link.address !== undefined || !!addr.trim());
+  const ready = deployed && !!vaultAsset && parsed !== null && parsed > 0n && !tooMuch && quoteOk && (kind === 'deposit' || destOk);
   const title = kind === 'deposit' ? 'Private deposit' : 'Private withdraw';
 
   const create = () => a.run(async (step) => {
     if (!account || !chain.vault || !from || !to || parsed === null) throw new Error('Check the form first.');
     step('Setting up your route');
-    const common = { chainId: chain.chainId, account: account.accountId, from, to, extraHop, refundMiddle: midVal || undefined };
+    const common = { chainId: chain.chainId, account: account.accountId, from, to, extraHop };
     if (kind === 'deposit') {
       const index = nextWalletIndex(account.accountId);
       const w = oneTimeWallet(account.derive, index);
-      const rec = await createRoute(routeApi, { ...common, kind, amount: amount.trim(), finalTo: w.address, refundFirst: refund, walletIndex: index, walletAddress: w.address });
+      const rec = await createRoute(routeApi, { ...common, kind, amount: amount.trim(), finalTo: w.address, refundFirst: link.address, walletIndex: index, walletAddress: w.address });
       setRouteId(rec.id);
       return { message: 'Route ready.' };
     }
     const gross = parsed; const net = gross - relayerFeeFor(gross, fee);
-    const rec = await createRoute(routeApi, { ...common, kind, amount: formatUnits(net, 18), finalTo: refund, refundFirst: refund });
+    const rec = await createRoute(routeApi, { ...common, kind, amount: formatUnits(net, 18), finalTo: dest, refundFirst: dest });
     setRouteId(rec.id);
     try {
       step('Signing with your ML-DSA key');
@@ -327,27 +323,7 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
           {kind === 'withdraw' && (
             <label className="block"><span className={fieldLabel}>Send to</span>
               <input className={inputClass} placeholder={link.address ?? '0x… address'} value={addr} onChange={(e) => setAddr(e.target.value)} spellCheck={false} />
-              {!refundOk && addr.trim() !== '' && <span className="mt-1 block text-[11px] text-[#ff9b86]">Not a valid address.</span>}
-            </label>
-          )}
-          {!same && (
-            <label className="flex items-center gap-3 text-[12px] text-[#cfc8e4]"><input type="checkbox" checked={extraHop} onChange={(e) => setExtraHop(e.target.checked)} />Add an extra hop through Starknet (slower, harder to follow)</label>
-          )}
-          {kind === 'deposit' && (
-            <p className="text-[11px] leading-5 text-[#8b8499]">If the route fails, the exchange refunds to {refundOk ? shortHex(refund) : 'the wallet you connect'}{' '}
-              <button type="button" className="underline underline-offset-2" onClick={() => setShowRefund((v) => !v)}>{showRefund ? 'Hide' : 'Change'}</button>
-            </p>
-          )}
-          {kind === 'deposit' && showRefund && (
-            <label className="block"><span className={fieldLabel}>Refund address on {other.name}</span>
-              <input className={inputClass} placeholder={link.address ?? '0x… address'} value={addr} onChange={(e) => setAddr(e.target.value)} spellCheck={false} />
-              {!refundOk && addr.trim() !== '' && <span className="mt-1 block text-[11px] text-[#ff9b86]">Not a valid address.</span>}
-            </label>
-          )}
-          {twoHops && (showRefund || !midOk) && (
-            <label className="block"><span className={fieldLabel}>Starknet refund address</span>
-              <input className={inputClass} placeholder={stark.address ?? '0x… Starknet address'} value={mid} onChange={(e) => setMid(e.target.value)} spellCheck={false} />
-              {!midOk && <span className="mt-1 block text-[11px] text-[#8b8499]">This route passes through Starknet, so the exchange needs an address there to refund to if it fails mid-route. {mid.trim() !== '' ? 'Enter a valid Starknet address.' : ''}</span>}
+              {!destOk && addr.trim() !== '' && <span className="mt-1 block text-[11px] text-[#ff9b86]">Not a valid address.</span>}
             </label>
           )}
           {kind === 'withdraw' && <Options fee={fee} setFee={setFee} via={via} setVia={setVia} ledger={stark.configured} />}

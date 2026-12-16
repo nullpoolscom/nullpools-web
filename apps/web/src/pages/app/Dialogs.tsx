@@ -1,3 +1,4 @@
+import ConnectHint from './ConnectHint';
 import { useMemo, useState } from 'react';
 import { isAddress, type Address } from 'viem';
 import { explorerTxUrl } from '../../lib/evmChains';
@@ -96,7 +97,7 @@ export function DepositDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => vo
           {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
           {!a.busy && <button type="button" className="text-[12px] text-[#9d96b2] underline underline-offset-4" onClick={() => setStep('choose')}>Back to deposit options</button>}
           {a.busy ? <Progress step={a.step} /> : !link.address ? (
-            <button className={primaryBtn + ' w-full'} onClick={link.connect}>Connect wallet</button>
+            <><button className={primaryBtn + ' w-full'} onClick={link.connect}>Connect wallet</button><ConnectHint /></>
           ) : (
             <button className={primaryBtn + ' w-full'} disabled={!chain.vault || ctx.activation.of(chain) === 'inactive' || parsed === null || parsed === 0n || tooMuch} onClick={() => void submit()}>{tooMuch ? 'More than your wallet holds' : 'Deposit'}</button>
           )}

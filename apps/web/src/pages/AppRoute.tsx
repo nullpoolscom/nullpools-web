@@ -17,7 +17,7 @@ function ConnectedApp() {
     address: account.isConnected ? (account.address as Address | undefined) : undefined,
     provider: walletProvider,
     chainId: typeof network.chainId === 'number' ? network.chainId : Number(network.chainId),
-    connect: () => void open(),
+    connect: () => void open({ view: 'AllWallets' }),
     switchChain: async (id) => {
       const target = networks.find((n) => n.id === id);
       if (target) await network.switchNetwork(target as never);
@@ -39,7 +39,8 @@ export default function AppRoute() {
       networks={networks as never}
       defaultNetwork={networks[0] as never}
       metadata={{ name: 'Nullpools', description: 'Shadow markets with post-quantum accounts', url: window.location.origin, icons: [] }}
-      features={{ analytics: false }}
+      features={{ analytics: false, email: false, socials: false, onramp: false, swaps: false }}
+      allWallets="SHOW"
       themeMode="dark"
     >
       <ConnectedApp />
