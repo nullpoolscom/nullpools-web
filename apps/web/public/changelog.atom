@@ -6,6 +6,14 @@
   <id>https://nullpools.com/changelog</id>
   <updated>2026-12-17T00:00:00Z</updated>
   <entry>
+    <title>Fallback relayer and a public list of ready relayers</title>
+    <link href="https://github.com/nullpoolscom/nullpools-relayer"/>
+    <id>https://nullpools.com/changelog#2026-12-17-fallback-relayer-and-a-public-list-of-ready-relayers</id>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <summary>A relayer can now run as a fallback that only steps in when no other relayer is online, and the API lists which relayers are ready.</summary>
+    <content type="html">&lt;ul&gt;&lt;li&gt;In fallback mode a relayer waits on each order while another relayer is ready on that chain, and takes it only if nobody else did in time. With no other relayer ready it acts at once. A relayer without this setting always acts, as before.&lt;/li&gt;&lt;li&gt;Relayers send a signed heartbeat every 20 seconds, and the API lists the ones that did in the last minute. A heartbeat shows the process is up and holds its key, not that its wallet has gas.&lt;/li&gt;&lt;li&gt;A chain where the vault is not deployed yet is skipped quietly, and the relayer starts serving it once the vault appears there.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
     <title>Vault v2 on Robinhood Chain</title>
     <link href="https://github.com/nullpoolscom/nullpools-evm"/>
     <id>https://nullpools.com/changelog#2026-12-17-vault-v2-on-robinhood-chain</id>

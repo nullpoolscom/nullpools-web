@@ -16,6 +16,17 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-17',
+    title: 'Fallback relayer and a public list of ready relayers',
+    summary: 'A relayer can now run as a fallback that only steps in when no other relayer is online, and the API lists which relayers are ready.',
+    items: [
+      'In fallback mode a relayer waits on each order while another relayer is ready on that chain, and takes it only if nobody else did in time. With no other relayer ready it acts at once. A relayer without this setting always acts, as before.',
+      'Relayers send a signed heartbeat every 20 seconds, and the API lists the ones that did in the last minute. A heartbeat shows the process is up and holds its key, not that its wallet has gas.',
+      'A chain where the vault is not deployed yet is skipped quietly, and the relayer starts serving it once the vault appears there.',
+    ],
+    source: { label: 'nullpools-relayer', href: `${org}/nullpools-relayer` },
+  },
+  {
+    date: '2026-12-17',
     title: 'Vault v2 on Robinhood Chain',
     summary: 'A new vault replaces v1 with a fairer fee split for liquidity providers and a clear rule for taxed tokens.',
     items: [

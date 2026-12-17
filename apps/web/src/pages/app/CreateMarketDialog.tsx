@@ -11,7 +11,7 @@ import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Done, Options } from './Dialogs';
-import { ChainPicker, DetailRow, Modal, NotDeployed, Progress, TokenPicker, fieldLabel, primaryBtn, warnBox } from './kit';
+import { ChainPicker, DetailRow, Modal, NotDeployed, Progress, TokenPicker, fieldLabel, primaryBtn } from './kit';
 
 export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => void }) {
   const { chain, setChain, account, view, link, stark } = ctx;
@@ -113,7 +113,6 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
             <DetailRow label="Your creator fee" value="10% of every swap fee, forever" />
             {sorted && <DetailRow label="Pool pair" value={`${sorted[0].symbol} / ${sorted[1].symbol}`} />}
           </div>
-          <p className={warnBox}>You set the price. If it is far from the real market, traders will buy the cheap side from you until it lines up, and you lose the difference. The first {MINIMUM_LIQUIDITY.toString()} shares are locked in the pool for good.</p>
           {exists && <p className="text-[12px] text-[#ffb49b]">A market for this pair already exists on {chain.name}. Open it under Shadow markets and add liquidity instead.</p>}
           {same && <p className="text-[12px] text-[#ff9b86]">Pick two different tokens.</p>}
           <Options via={via} setVia={setVia} ledger={stark.configured} note={sorted && parsedA !== null && parsedB !== null ? (sorted[0].address === metaA?.address ? feeNote(quote, sorted[0].address as Address, sorted[0].symbol, sorted[0].decimals, parsedA) : feeNote(quote, sorted[0].address as Address, sorted[0].symbol, sorted[0].decimals, parsedB)) : null} />

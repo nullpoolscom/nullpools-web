@@ -140,3 +140,13 @@
   .chain-pill { flex: none; display: inline-flex; align-items: center; gap: 9px; margin-right: 10px; padding: 8px 16px 8px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: #d6e6e0; font-size: 14px; white-space: nowrap; }
   .chain-pill img { width: 22px; height: 22px; object-fit: contain; border-radius: 50%; }
 }
+
+/* ready relayers */
+.rp-live { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.rp-live li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(8, 16, 11, .6); }
+.rp-live b { display: block; font: 500 14px var(--mono); color: #e8efe4; }
+.rp-live small { display: block; margin-top: 3px; color: #8fa08f; font-size: 12.5px; line-height: 1.45; }
+.rp-live em { font: normal 12px var(--mono); color: #8fa08f; }
+.rp-live-dot { width: 9px; height: 9px; border-radius: 50%; background: #3fae5f; box-shadow: 0 0 12px #3fae5f; }
+.rp-live-empty { margin: 0; color: #8fa08f; font-size: 15px; }
+

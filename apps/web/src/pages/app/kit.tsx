@@ -1,10 +1,11 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getAddress, isAddress } from 'viem';
 import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
 import { searchTokens, type TokenHit } from '../../lib/market/dexscreener';
 import { useTokenInfo } from '../../lib/market/useTokenInfo';
+import { knownTokenLogoKey } from '../../lib/vault/knownTokens';
 import { NATIVE_TOKEN } from '../../lib/vault/abi';
 import { readTokenMeta, type TokenMeta } from '../../lib/vault/chain';
 import { publicClientFor } from './data';
@@ -46,7 +47,9 @@ export function TokenLogo({ symbol, chain, address, size = 28 }: { symbol: strin
   const info = useTokenInfo(chain?.id, native ? null : address);
   const [broken, setBroken] = useState(false);
   useEffect(() => setBroken(false), [info?.imageUrl]);
-  const src = native ? tokenLogoFor(symbol, chain) : info?.imageUrl ?? undefined;
+  const known = native ? undefined : knownTokenLogoKey(chain?.chainId, address);
+  // A token whose exact contract we know uses the bundled issuer logo; any other token uses the logo DexScreener has for its contract.
+  const src = native ? tokenLogoFor(symbol, chain) : (known ? TOKEN_LOGOS[known] : undefined) ?? info?.imageUrl ?? undefined;
   const style = { width: size, height: size };
   if (src && !broken) return <img src={src} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="shrink-0 rounded-full np-logo-ring" style={style} />;
   return <span aria-hidden="true" className="grid shrink-0 place-items-center rounded-full border border-white/15 bg-white/[.06] font-bold text-[#d8e3d3]" style={{ ...style, fontSize: Math.max(9, size * 0.36) }}>{symbol.slice(0, 2).toUpperCase()}</span>;
@@ -153,6 +156,18 @@ export function TokenPicker({ value, onChange, options, chain, label, onImport }
   const [err, setErr] = useState<string | null>(null);
   const [found, setFound] = useState<{ hits: TokenHit[] | null; q: string } | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  // The list opens toward the left by default (the picker usually sits at the right end of an input). When the picker sits at the
+  // left of its dialog that would run out of the dialog and get cut off, so it opens toward the right instead.
+  const [openRight, setOpenRight] = useState(false);
+  useLayoutEffect(() => {
+    if (!open || !box.current) return;
+    const r = box.current.getBoundingClientRect();
+    const host = box.current.closest('[role="dialog"]')?.getBoundingClientRect();
+    const width = Math.min(300, window.innerWidth - 48);
+    const fitsLeftward = r.right - width >= (host?.left ?? 0) + 8;
+    const fitsRightward = r.left + width <= (host?.right ?? window.innerWidth) - 8;
+    setOpenRight(!fitsLeftward && fitsRightward);
+  }, [open]);
   const close = () => { setOpen(false); setQ(''); setErr(null); setProbe({ state: 'idle' }); };
   useEffect(() => {
     if (!open) return;
@@ -210,7 +225,7 @@ export function TokenPicker({ value, onChange, options, chain, label, onImport }
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .12 }} className="absolute right-0 z-40 mt-2 w-[300px] max-w-[calc(100vw-3rem)] overflow-hidden rounded-xl border border-white/[.12] bg-[#19152d] shadow-2xl">
+          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .12 }} className={`absolute ${openRight ? 'left-0' : 'right-0'} z-40 mt-2 w-[300px] max-w-[calc(100vw-3rem)] overflow-hidden rounded-xl border border-white/[.12] bg-[#19152d] shadow-2xl`}>
             <div className="border-b border-white/[.08] p-2">
               <div className="flex items-center gap-2 rounded-lg border border-white/[.1] bg-[#100d20]/70 px-2.5 focus-within:border-[#a78bfa]/70">
                 <Search size={14} className="shrink-0 text-[#8b8499]" />

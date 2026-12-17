@@ -26,6 +26,8 @@ const settings: [string, string][] = [
   ['TOKEN_MIN_FEE', 'Optional. A fixed smallest fee for an ERC-20, instead of pricing it from the market.'],
   ['ACCEPT_UNPRICED_TOKENS', 'Optional. Set to 1 to also take orders paid in a token with no market price. You carry the gas risk.'],
   ['LEDGER_ADDRESS', 'Optional. Also read orders from the Starknet ledger, read only.'],
+  ['HEARTBEAT', 'Optional. Set to 0 to stay off the public list of ready relayers. It is on by default.'],
+  ['FALLBACK_WAIT_SECONDS', 'Optional. Fallback mode: wait this long on an order while another relayer is ready. Unset means always act.'],
 ];
 
 const steps: { Icon: typeof Eye; title: string; text: string; skip: string }[] = [
@@ -82,6 +84,56 @@ function balancedRows<T extends { id: number | string; name: string }>(list: rea
   });
   const rank = new Map(list.map((c, i) => [c.id, i]));
   return out.map((row) => row.sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0)));
+}
+
+interface ReadyRelayer { address: string; chainIds: number[]; lastSeen: number; isDefault: boolean }
+
+const chainName = new Map(activeEvmChains.map((c) => [c.chainId, c.name]));
+const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+/** Relayers that sent a signed heartbeat in the last minute. Refreshes every 20 seconds. */
+function ReadyRelayers() {
+  const [list, setList] = useState<ReadyRelayer[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const res = await fetch('/api/relayers');
+        if (!res.ok) throw new Error(String(res.status));
+        const body = (await res.json()) as { relayers: ReadyRelayer[] };
+        if (alive) { setList(body.relayers); setFailed(false); setNow(Math.floor(Date.now() / 1000)); }
+      } catch {
+        if (alive) setFailed(true);
+      }
+    };
+    void load();
+    const t = window.setInterval(load, 20_000);
+    return () => { alive = false; window.clearInterval(t); };
+  }, []);
+
+  if (failed && !list) return <p className="rp-live-empty">The list could not be loaded right now.</p>;
+  if (!list) return <p className="rp-live-empty">Loading…</p>;
+  if (!list.length) return <p className="rp-live-empty">No relayer is online right now.</p>;
+  return (
+    <ul className="rp-live" aria-label="Ready relayers">
+      {list.map((r) => {
+        const names = r.chainIds.map((id) => chainName.get(id) ?? `Chain ${id}`);
+        const shown = names.slice(0, 4).join(', ') + (names.length > 4 ? ` and ${names.length - 4} more` : '');
+        return (
+          <li key={r.address}>
+            <span className="rp-live-dot" aria-hidden="true" />
+            <div>
+              <b>{shortAddr(r.address)}</b>
+              <small>{r.isDefault ? 'Nullpools default relayer. ' : ''}{shown}</small>
+            </div>
+            <em>{Math.max(0, now - r.lastSeen)}s ago</em>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 export default function BecomeRelayerPage() {
@@ -232,6 +284,13 @@ export default function BecomeRelayerPage() {
             ))}
           </div>
         </Reveal>
+      </section>
+
+      <section className="section" aria-labelledby="rp-live">
+        <SectionHead title={<span id="rp-live">Relayers online now.</span>}>
+          Each relayer signs a heartbeat every 20 seconds. This lists the ones that did in the last minute. It shows the process is up, not that its wallet has gas. The default relayer from the Nullpools team only takes an order when no other relayer is online, or after it has waited on it.
+        </SectionHead>
+        <Reveal className="rp-panel"><ReadyRelayers /></Reveal>
       </section>
 
       <section className="section" id="start" aria-labelledby="rp-start">
