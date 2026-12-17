@@ -23,7 +23,8 @@ const settings: [string, string][] = [
   ['API_URL', 'The order feed API.'],
   ['POLL_SECONDS', 'How often to look for orders. Default 5.'],
   ['RPC_URL_<chainId>', 'Use your own RPC for a chain. Public RPCs are the default.'],
-  ['TOKEN_MIN_FEE', 'ERC-20 fee tokens you accept and the smallest fee for each.'],
+  ['TOKEN_MIN_FEE', 'Optional. A fixed smallest fee for an ERC-20, instead of pricing it from the market.'],
+  ['ACCEPT_UNPRICED_TOKENS', 'Optional. Set to 1 to also take orders paid in a token with no market price. You carry the gas risk.'],
   ['LEDGER_ADDRESS', 'Optional. Also read orders from the Starknet ledger, read only.'],
 ];
 
@@ -31,7 +32,7 @@ const steps: { Icon: typeof Eye; title: string; text: string; skip: string }[] =
   { Icon: Eye, title: 'Read', text: 'Watch the signed-order feed. You can also read the Starknet ledger over a public RPC.', skip: 'Expired, cancelled or already executed orders are dropped.' },
   { Icon: ShieldCheck, title: 'Check', text: 'Verify the ML-DSA signature yourself when an order comes from the ledger.', skip: 'Orders reserved for another relayer are skipped.' },
   { Icon: Play, title: 'Simulate', text: 'Dry-run the transaction against the vault before spending any gas.', skip: 'If the simulation fails, nothing is sent.' },
-  { Icon: Send, title: 'Send', text: 'Submit it from your own wallet when the signed fee beats the gas cost.', skip: 'Fee below 110% of gas? Skipped, no transaction.' },
+  { Icon: Send, title: 'Send', text: 'Submit it from your own wallet when the signed fee beats the gas cost.', skip: 'Fee below the gas cost? Skipped, no transaction.' },
 ];
 
 const locked = ['Chain', 'Vault address', 'Token', 'Amount', 'Destination or swap route', 'Minimum output', 'Relayer fee', 'Nonce', 'Deadline'];
@@ -146,10 +147,10 @@ export default function BecomeRelayerPage() {
           <Reveal delay={120} className="rp-panel">
             <h3>When you send</h3>
             <p className="muted">Your relayer only sends when the fee clears the gas bar.</p>
-            <div className="rp-gauge" aria-label="Fee must be at least 110 percent of gas cost">
+            <div className="rp-gauge" aria-label="Fee must cover the gas cost">
               <div className="rp-gauge-row"><small>Gas cost</small><div><span style={{ width: '60%' }} /></div></div>
-              <div className="rp-gauge-row"><small>Signed fee</small><div className="is-fee"><span style={{ width: '82%' }} /><u style={{ left: '66%' }}><em>110% of gas</em></u></div></div>
-              <p className="rp-gauge-note"><Fuel size={14} />Native-token fees must reach 110% of the gas cost. ERC-20 fees are taken only for tokens you list.</p>
+              <div className="rp-gauge-row"><small>Signed fee</small><div className="is-fee"><span style={{ width: '82%' }} /><u style={{ left: '66%' }}><em>gas cost</em></u></div></div>
+              <p className="rp-gauge-note"><Fuel size={14} />The signed fee must cover the gas cost, which already includes a 20% margin. ERC-20 fees are priced from DexScreener and GeckoTerminal. A token with no market price is skipped unless you allow it.</p>
             </div>
           </Reveal>
         </div>

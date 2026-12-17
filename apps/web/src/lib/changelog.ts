@@ -21,6 +21,7 @@ export const changelog: readonly ChangelogEntry[] = [
       'The relayer fee is the network gas of your order with a 20% margin, plus 0.2% of the amount, signed into every order. There is nothing to choose, and the dialog shows the amount before you sign. A token with no market price pays a flat 0.25% instead. The vault still never accepts a fee above 1%.',
       'Create market now needs a market price for both tokens, from DexScreener or GeckoTerminal, so a token with no pair of at least $5,000 liquidity cannot get a market. If a price service does not answer you are asked to try again, never told the token has no price.',
       'The same token can no longer be picked on both sides of a new market.',
+      'Relayers now price ERC-20 fees from DexScreener and GeckoTerminal and take any order whose fee covers the gas. A token with no market price is skipped unless the operator allows it, and a price service that does not answer only delays the order to the next poll.',
       'Create market: type one amount and the other fills in for equal USD value, using DexScreener prices from a pair with at least $5,000 liquidity. You can still edit either amount, and with no market price you enter both yourself.',
       'Token logos are looked up by chain and contract address on DexScreener, so a token that only shares a symbol with a famous one no longer borrows its logo.',
     ],
