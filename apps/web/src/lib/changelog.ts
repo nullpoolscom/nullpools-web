@@ -24,7 +24,7 @@ export const changelog: readonly ChangelogEntry[] = [
       'The selected option in every choice (delivery, slippage, route, share of liquidity) is solid orange.',
       'The Starknet wallet delivery option is removed from the app. You can still send an order to the relayer feed or execute it yourself.',
       'More chains now find a price for their wrapped native coin, and twelve more chains are added to the GeckoTerminal price source.',
-      'Blast is removed from the chain list because it is shutting down, so the app now lists 39 EVM chains.',
+      'Blast is removed from the chain list because it is shutting down. ApeChain takes its place, so the app still lists 40 EVM chains. ApeChain runs ArbOS 59 (read on-chain), which includes the Cancun opcodes the verifier needs.',
       'Elysium now prices its native HYPE through WHYPE on Elysium and starts with HYPE and KNTQ as its default pair.',
     ],
     source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
