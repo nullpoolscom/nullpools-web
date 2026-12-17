@@ -1,7 +1,7 @@
 import type { Address } from 'viem';
 
 /**
- * The stablecoin each chain starts with next to its native coin, so Swap and Create market open on a useful pair.
+ * The token each chain starts with next to its native coin, a stablecoin wherever one is documented, so Swap and Create market open on a useful pair.
  * Only addresses taken from the issuer's or the chain's own documentation are listed: Circle's USDC table, Robinhood
  * Chain's contract page (USDG), and the explorer or custody docs noted per line. A chain without a line has no source
  * we could check yet and starts with the native coin alone. An address that is not an ERC-20 on its chain is simply skipped.
@@ -9,6 +9,7 @@ import type { Address } from 'viem';
 export interface DefaultStable { symbol: string; address: Address }
 
 export const DEFAULT_STABLE: Record<number, DefaultStable> = {
+  99901: { symbol: 'KNTQ', address: '0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0' }, // Elysium has no stablecoin we could confirm; KNTQ trades against WHYPE there
   4663: { symbol: 'USDG', address: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168' }, // Robinhood Chain docs
   1: { symbol: 'USDC', address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' }, // Circle USDC table
   42161: { symbol: 'USDC', address: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831' }, // Circle USDC table

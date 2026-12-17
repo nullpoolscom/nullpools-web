@@ -33,7 +33,7 @@ const WRAPPED_NATIVE: Record<number, string> = {
   143: '0x3bd359C1119dA7Da1D913D1C4D2B7c461115433A', // WMON
   146: '0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38', // wS, verified on sonicscan
   999: '0x5555555555555555555555555555555555555555', // WHYPE
-  99901: '0x5555555555555555555555555555555555555555', // Elysium's HYPE is bridged 1:1 from HyperEVM; priced there as WHYPE (see PRICE_HOME)
+  99901: '0xbA876237B0F021A6c6D852d6c26E107997cC5E81', // WHYPE on Elysium, priced by DexScreener on elysium directly
   80094: '0x6969696969696969696969696969696969696969', // WBERA, Chainlink CCIP directory
   9745: '0x6100E367285b01F48D07953803A2d8dCA5D19873', // WXPL, Chainlink CCIP directory
   5000: '0x78c1b0C915c4FAA5FffA6CAbf0219DA63d7f4cb8', // WMNT
@@ -140,7 +140,7 @@ const GECKO_NETWORK: Record<string, string> = {
   arbitrum: 'arbitrum', celo: 'celo', gnosis: 'xdai', moonbeam: 'glmr', optimism: 'optimism', flare: 'flare', core: 'core',
   mantle: 'mantle', linea: 'linea', base: 'base', opbnb: 'opbnb', sei: 'sei-network', manta: 'manta-pacific', scroll: 'scroll',
   mode: 'mode', fraxtal: 'fraxtal', zora: 'zora-network', taiko: 'taiko', robinhood: 'robinhood', sonic: 'sonic',
-  hyperevm: 'hyperevm', ink: 'ink', soneium: 'soneium', lisk: 'lisk', berachain: 'berachain', unichain: 'unichain', katana: 'katana', plasma: 'plasma', monad: 'monad', megaeth: 'megaeth', worldchain: 'world-chain',
+  elysium: 'elysium', hyperevm: 'hyperevm', ink: 'ink', soneium: 'soneium', lisk: 'lisk', berachain: 'berachain', unichain: 'unichain', katana: 'katana', plasma: 'plasma', monad: 'monad', megaeth: 'megaeth', worldchain: 'world-chain',
 };
 export const geckoNetwork = (chainKey: string): string | null => GECKO_NETWORK[chainKey] ?? null;
 
@@ -185,11 +185,7 @@ async function lookupOnce(chainKey: string, address: string): Promise<TokenLooku
 }
 
 /** Looks one token up, retrying a failed call twice. Answers are cached; a failure is never cached, and an older good answer is returned instead of a failure. */
-/** Chains whose native coin has no market of its own: the price comes from the chain it is bridged from. */
-const PRICE_HOME: Record<string, string> = { elysium: 'hyperevm' };
-
 export function fetchTokenLookup(chainKey: string, address: string): Promise<TokenLookup> {
-  if (PRICE_HOME[chainKey] && address.toLowerCase() === WRAPPED_NATIVE[99901]!.toLowerCase()) chainKey = PRICE_HOME[chainKey]!;
   const key = `${chainKey}:${address.toLowerCase()}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < hit.ttl) return Promise.resolve(hit.value);

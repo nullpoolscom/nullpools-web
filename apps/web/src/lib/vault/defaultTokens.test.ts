@@ -20,6 +20,7 @@ test('Robinhood Chain starts with USDG and unknown chains have no default', () =
   assert.equal(defaultStableFor(4663)?.address, '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168');
   assert.equal(defaultStableFor(1)?.symbol, 'USDC');
   assert.equal(defaultStableFor(56)?.symbol, 'USDT');
+  assert.equal(defaultStableFor(99901)?.symbol, 'KNTQ');
   assert.equal(defaultStableFor(999999), undefined);
 });
 
