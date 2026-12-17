@@ -103,8 +103,21 @@ test('GeckoTerminal fills in when DexScreener has no price, and a failed source 
     // thin reserves: no trusted price
     assert.equal(summarizeGeckoToken(gecko('4', '900'))?.priceUsd, null);
     // a chain GeckoTerminal does not list gets DexScreener only
-    assert.equal(geckoNetwork('monad'), null);
+    assert.equal(geckoNetwork('elysium'), null);
     globalThis.fetch = (async () => new Response('[]', { status: 200 })) as typeof fetch;
-    assert.equal((await fetchTokenLookup('monad', tok(4))).status, 'notfound');
+    assert.equal((await fetchTokenLookup('elysium', tok(4))).status, 'notfound');
+  } finally { globalThis.fetch = real; }
+});
+
+test('Elysium prices its native HYPE through WHYPE on HyperEVM, and everything else on its own chain', async () => {
+  const real = globalThis.fetch;
+  const seen: string[] = [];
+  try {
+    globalThis.fetch = (async (u: string) => { seen.push(String(u)); return new Response('[]', { status: 200 }); }) as typeof fetch;
+    await fetchTokenLookup('elysium', '0x5555555555555555555555555555555555555555');
+    assert.ok(seen.some((u) => u.includes('/hyperevm/')), 'WHYPE is looked up on hyperevm');
+    seen.length = 0;
+    await fetchTokenLookup('elysium', '0x00000000000000000000000000000000000000c1');
+    assert.ok(seen.every((u) => !u.includes('/hyperevm/')), 'other tokens stay on elysium');
   } finally { globalThis.fetch = real; }
 });
