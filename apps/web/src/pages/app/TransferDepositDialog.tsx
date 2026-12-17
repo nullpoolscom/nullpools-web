@@ -52,7 +52,7 @@ export default function TransferDepositDialog({ ctx, onClose }: { ctx: AppCtx; o
         <div className="space-y-5">
           <ChainPicker value={chain} onChange={setChain} />
           {!live && <NotDeployed ctx={ctx} onClose={onClose} />}
-          <div><span className={fieldLabel}>Asset</span><div className="max-w-[200px]"><TokenPicker chain={chain} value={token} onChange={setToken} options={options} /></div></div>
+          <div><span className={fieldLabel}>Asset</span><div className="max-w-[200px]"><TokenPicker chain={chain} value={token} onChange={setToken} options={options} onImport={view.addToken} /></div></div>
           {live && (
             <div className="space-y-2 rounded-xl border border-white/[.08] bg-white/[.025] p-3 text-[11px] text-[#9d96b2]">
               <p>Your deposit address for {symbol} on {chain.name}</p>

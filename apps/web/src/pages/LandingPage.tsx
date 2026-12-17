@@ -172,7 +172,7 @@ const steps = [
 
 const miniFeatures = [
   { Icon: Zap, title: 'Hooks per pool', text: 'Programmable behavior at the pool level.' },
-  { Icon: Route, title: 'Cross-source routing', text: 'Nullpools pools, KyberSwap and Matcha when supported.' },
+  { Icon: Route, title: 'Cross-source routing', text: 'Nullpools pools, KyberSwap and 0x when supported.' },
   { Icon: Link2, title: 'One account, every chain', text: 'One ML-DSA seed gives the same account id on each chain.' },
   { Icon: ShieldCheck, title: 'No upgrade key', text: 'New versions are new vaults. You choose whether to move.' },
 ];
@@ -180,7 +180,7 @@ const miniFeatures = [
 const routeRows = [
   { Icon: Layers, name: 'Nullpools pool', state: 'Best route', done: true },
   { Icon: Shuffle, name: 'KyberSwap quote', state: 'Compared', done: true },
-  { Icon: Route, name: 'Matcha quote', state: 'Quoting', done: false },
+  { Icon: Route, name: '0x quote', state: 'Quoting', done: false },
   { Icon: ShieldCheck, name: 'ML-DSA signature', state: 'Required', done: false, dim: true },
 ];
 

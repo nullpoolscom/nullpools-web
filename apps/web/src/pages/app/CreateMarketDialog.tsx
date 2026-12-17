@@ -1,6 +1,6 @@
 import { useFeeQuote } from './feeQuote';
 import { useEffect, useMemo, useState } from 'react';
-import { isAddress, type Address } from 'viem';
+import type { Address } from 'viem';
 import { MIN_PRICE_LIQUIDITY_USD, matchingAmount, priceAddressFor, toInputString } from '../../lib/market/dexscreener';
 import { useTokenLookup } from '../../lib/market/useTokenInfo';
 import { formatAmount, parseAmount } from '../../lib/vault/format';
@@ -11,7 +11,7 @@ import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Done, Options } from './Dialogs';
-import { ChainPicker, DetailRow, Modal, NotDeployed, Progress, TokenPicker, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
+import { ChainPicker, DetailRow, Modal, NotDeployed, Progress, TokenPicker, fieldLabel, primaryBtn, warnBox } from './kit';
 
 export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => void }) {
   const { chain, setChain, account, view, link, stark } = ctx;
@@ -23,8 +23,6 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
   const quote = useFeeQuote(chain, view);
   const [via, setVia] = useState<Delivery>('feed');
   const [exists, setExists] = useState<boolean | null>(null);
-  const [newTok, setNewTok] = useState('');
-  const [tokErr, setTokErr] = useState<string | null>(null);
   const run = useAction();
   const getWallet = useWalletClient(link, chain);
 
@@ -74,10 +72,6 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
   const sorted = metaA && metaB ? (metaA.address.toLowerCase() < metaB.address.toLowerCase() ? [metaA, metaB] as const : [metaB, metaA] as const) : null;
   const shares = parsedA !== null && parsedB !== null ? initialShares(parsedA, parsedB) : 0n;
 
-  const addToken = async () => {
-    setTokErr(null);
-    try { await view.addToken(newTok.trim()); setNewTok(''); } catch (e) { setTokErr(e instanceof Error ? e.message.split('\n')[0] ?? 'Not a token on this chain.' : 'Not a token on this chain.'); }
-  };
 
   const submit = () => run.run(async (step) => {
     if (!priced) throw new Error('Both tokens need a market price before a market can be created.');
@@ -98,7 +92,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
       <span className={fieldLabel}>{label}</span>
       <div className="flex items-center gap-3 rounded-xl border border-white/[.11] bg-[#100d20]/70 p-2 pl-4">
         <input inputMode="decimal" className="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-[#746d89]" placeholder="0.0" value={value} onChange={(e) => set(e.target.value)} aria-label={`${label} amount`} />
-        <div className="w-[130px]"><TokenPicker chain={chain} value={tok} onChange={setTok} options={other ? options.filter((o) => o.address.toLowerCase() !== other.toLowerCase()) : options} /></div>
+        <div className="w-[130px]"><TokenPicker chain={chain} value={tok} onChange={setTok} options={other ? options.filter((o) => o.address.toLowerCase() !== other.toLowerCase()) : options} onImport={view.addToken} /></div>
       </div>
       {meta && <p className="mt-2 text-[10px] text-[#8b8499]">In vault: {formatAmount(have, meta.decimals)} {meta.symbol}</p>}
     </div>
@@ -113,10 +107,6 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
           {amountField('First token', metaA, amtA, typeA, metaA?.address ?? '', setA, haveA, metaB?.address)}
           {amountField('Second token', metaB, amtB, typeB, metaB?.address ?? '', setB, haveB, metaA?.address)}
           {priceNote && <p className="text-[11px] leading-5 text-[#8b8499]">{priceNote}</p>}
-          <details className="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-[11px]"><summary className="cursor-pointer text-[#b5aecb]">Token not in the list? Add it by contract address</summary>
-            <div className="mt-3 flex gap-2"><input className={inputClass} placeholder="0x…" value={newTok} onChange={(e) => setNewTok(e.target.value)} spellCheck={false} /><button className={secondaryBtn} disabled={!isAddress(newTok.trim(), { strict: false })} onClick={() => void addToken()}>Add</button></div>
-            {tokErr && <p className="mt-2 text-[#ff9b86]">{tokErr}</p>}
-          </details>
           <div className="space-y-2.5 rounded-xl border border-white/[.08] bg-white/[.025] p-3.5">
             <DetailRow label="Starting price" value={price !== null && metaA && metaB && Number.isFinite(price) ? `1 ${metaA.symbol} = ${price >= 1000 ? price.toLocaleString('en-US', { maximumFractionDigits: 2 }) : price.toPrecision(4)} ${metaB.symbol}` : '—'} />
             <DetailRow label="Your pool shares" value={shares > MINIMUM_LIQUIDITY ? formatAmount(shares - MINIMUM_LIQUIDITY, 18) : '—'} />

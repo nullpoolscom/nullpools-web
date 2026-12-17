@@ -87,7 +87,7 @@ export function DepositDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => vo
             <span className={fieldLabel}>Amount</span>
             <div className="flex items-center gap-3 rounded-xl border border-white/[.11] bg-[#100d20]/70 p-2 pl-4">
               <input inputMode="decimal" className="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-[#746d89]" placeholder="0.0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount" />
-              <div className="w-[130px]"><TokenPicker chain={chain} value={token} onChange={setToken} options={options} /></div>
+              <div className="w-[130px]"><TokenPicker chain={chain} value={token} onChange={setToken} options={options} onImport={view.addToken} /></div>
             </div>
             {link.address && meta && <p className="mt-2 text-[10px] text-[#8b8499]">Wallet balance: {have === undefined ? '…' : formatAmount(have, meta.decimals)} {meta.symbol}{have ? <button className="ml-2 underline" onClick={() => setAmount(formatAmount(have, meta.decimals, 18))}>Max</button> : null}</p>}
           </div>
@@ -142,7 +142,7 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
             <span className={fieldLabel}>Amount</span>
             <div className="flex items-center gap-3 rounded-xl border border-white/[.11] bg-[#100d20]/70 p-2 pl-4">
               <input inputMode="decimal" className="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-[#746d89]" placeholder="0.0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount" />
-              <div className="w-[130px]"><TokenPicker chain={chain} value={token} onChange={setToken} options={options} /></div>
+              <div className="w-[130px]"><TokenPicker chain={chain} value={token} onChange={setToken} options={options} onImport={view.addToken} /></div>
             </div>
             {meta && <p className="mt-2 text-[10px] text-[#8b8499]">In vault: {formatAmount(have, meta.decimals)} {meta.symbol}</p>}
           </div>

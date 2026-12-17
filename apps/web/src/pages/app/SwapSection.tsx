@@ -1,7 +1,7 @@
 import { feeNote, useFeeQuote } from './feeQuote';
-import { ArrowDownUp, Plus } from 'lucide-react';
+import { ArrowDownUp } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { isAddress, type Address } from 'viem';
+import type { Address } from 'viem';
 import { requestSwapQuote, type SwapQuote } from '../../lib/vault/api';
 import { formatAmount, parseAmount } from '../../lib/vault/format';
 import { minWithSlippage, readPool, swapQuoteFor, type Pool } from '../../lib/vault/pools';
@@ -11,7 +11,7 @@ import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Options } from './Dialogs';
-import { ChainPicker, DetailRow, NotDeployed, PageTitle, Progress, SuccessMark, TokenPicker, fieldLabel, inputClass, primaryBtn, secondaryBtn, subCard } from './kit';
+import { ChainPicker, DetailRow, NotDeployed, PageTitle, Progress, SuccessMark, TokenPicker, fieldLabel, primaryBtn, subCard } from './kit';
 
 const QUOTE_SECONDS = 25;
 const SLIPPAGE = [50, 100, 300] as const;
@@ -27,8 +27,6 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
   const [via, setVia] = useState<Delivery>('feed');
   const [quote, setQuote] = useState<{ q: SwapQuote; at: number; key: string } | null>(null);
   const [left, setLeft] = useState(0);
-  const [newTok, setNewTok] = useState('');
-  const [tokErr, setTokErr] = useState<string | null>(null);
   const [pool, setPool] = useState<Pool | null>(null);
   const [route, setRoute] = useState<'pool' | 'agg'>('pool');
   const quoting = useAction();
@@ -105,10 +103,6 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
     return done;
   });
 
-  const addToken = async () => {
-    setTokErr(null);
-    try { await view.addToken(newTok.trim()); setNewTok(''); } catch (e) { setTokErr(e instanceof Error ? e.message.split('\n')[0] ?? 'Not a token on this chain.' : 'Not a token on this chain.'); }
-  };
 
   if (!account) return <div><PageTitle title="Swap" /><AccountGate ctx={ctx} /></div>;
 
@@ -123,7 +117,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
             <span className={fieldLabel}>You pay</span>
             <div className="flex items-center gap-3 rounded-xl border border-white/[.11] bg-[#100d20]/70 p-2 pl-4">
               <input inputMode="decimal" className="min-w-0 flex-1 bg-transparent text-xl outline-none placeholder:text-[#746d89]" placeholder="0.0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount to pay" />
-              <div className="w-[130px]"><TokenPicker chain={chain} value={inMeta?.address ?? ''} onChange={setTin} options={options} /></div>
+              <div className="w-[130px]"><TokenPicker chain={chain} value={inMeta?.address ?? ''} onChange={setTin} options={options} onImport={view.addToken} /></div>
             </div>
             {inMeta && <p className="mt-2 text-[10px] text-[#8b8499]">In vault: {formatAmount(have, inMeta.decimals)} {inMeta.symbol}{have > 0n && <button className="ml-2 underline" onClick={() => setAmount(formatAmount(have, inMeta.decimals, 18))}>Max</button>}</p>}
           </div>
@@ -132,7 +126,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
             <span className={fieldLabel}>You receive (at least)</span>
             <div className="flex items-center gap-3 rounded-xl border border-white/[.11] bg-[#100d20]/70 p-2 pl-4">
               <span className="min-w-0 flex-1 truncate text-xl text-[#e9e4f5]">{usePool && poolQuote && outMeta ? formatAmount(minWithSlippage(poolQuote.net, slip), outMeta.decimals) : !usePool && fresh && outMeta ? formatAmount(fresh.minOut, outMeta.decimals) : <span className="text-[#746d89]">—</span>}</span>
-              <div className="w-[130px]"><TokenPicker chain={chain} value={outMeta?.address ?? ''} onChange={setTout} options={options} /></div>
+              <div className="w-[130px]"><TokenPicker chain={chain} value={outMeta?.address ?? ''} onChange={setTout} options={options} onImport={view.addToken} /></div>
             </div>
           </div>
           <div><span className={fieldLabel}>Slippage</span><div className="flex gap-2">{SLIPPAGE.map((s) => <button key={s} onClick={() => { setSlip(s); }} aria-pressed={slip === s} className={`rounded-lg border px-3.5 py-2 text-[12px] font-semibold ${slip === s ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03]'}`}>{s / 100}%</button>)}</div></div>
@@ -145,10 +139,6 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
               {poolQuote && poolQuote.impactBps >= 100n && route === 'pool' && <p className="mt-2 text-[11px] text-[#ffb49b]">Price impact {(Number(poolQuote.impactBps) / 100).toFixed(1)}%. This market is thin for this size.</p>}
             </div>
           )}
-          <details className="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-[11px]"><summary className="cursor-pointer text-[#b5aecb]">Add a token by contract address</summary>
-            <div className="mt-3 flex gap-2"><input className={inputClass} placeholder="0x…" value={newTok} onChange={(e) => setNewTok(e.target.value)} spellCheck={false} /><button className={secondaryBtn} disabled={!isAddress(newTok.trim(), { strict: false })} onClick={() => void addToken()}><Plus size={15} />Add</button></div>
-            {tokErr && <p className="mt-2 text-[#ff9b86]">{tokErr}</p>}
-          </details>
         </div>
         <div className={`${subCard} space-y-5 p-5 sm:p-6`}>
           <Options via={via} setVia={setVia} ledger={stark.configured} note={inMeta ? feeNote(feeQ, inMeta.address as Address, inMeta.symbol, inMeta.decimals, parsed) : null} />

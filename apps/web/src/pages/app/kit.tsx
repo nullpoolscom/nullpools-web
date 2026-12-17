@@ -1,9 +1,12 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Check, ChevronDown, X } from 'lucide-react';
+import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { getAddress, isAddress } from 'viem';
 import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
 import { useTokenInfo } from '../../lib/market/useTokenInfo';
 import { NATIVE_TOKEN } from '../../lib/vault/abi';
+import { readTokenMeta, type TokenMeta } from '../../lib/vault/chain';
+import { publicClientFor } from './data';
 import { useActivationView } from './activation';
 import { WalkingCat } from './WalkingCat';
 import type { AppCtx } from './ctx';
@@ -129,33 +132,110 @@ export function ChainPicker({ value, onChange, label = 'Chain', chains = activeE
   );
 }
 
-/* ---------- Token picker with logos ---------- */
+/* ---------- Token picker: search, paste a contract address, pick ---------- */
 
 export interface TokenOption { address: string; symbol: string; name?: string }
 
-export function TokenPicker({ value, onChange, options, chain, label }: { value: string; onChange: (address: string) => void; options: readonly TokenOption[]; chain: EvmChainInfo; label?: string }) {
+type Probe = { state: 'idle' } | { state: 'loading' } | { state: 'ok'; meta: TokenMeta } | { state: 'bad' };
+
+const shortAddress = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+/**
+ * Opens a panel with a search field. Typing filters the list; pasting a contract address looks the token up on the chain and
+ * offers it as a row to import and pick in one click. `onImport` saves the token to the user's list (the vault view's addToken).
+ */
+export function TokenPicker({ value, onChange, options, chain, label, onImport }: { value: string; onChange: (address: string) => void; options: readonly TokenOption[]; chain: EvmChainInfo; label?: string; onImport?: (address: string) => Promise<void> }) {
   const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const [probe, setProbe] = useState<Probe>({ state: 'idle' });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const close = () => { setOpen(false); setQ(''); setErr(null); setProbe({ state: 'idle' }); };
   useEffect(() => {
     if (!open) return;
-    const close = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    const away = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) close(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
+
   const current = options.find((o) => o.address.toLowerCase() === value.toLowerCase()) ?? options[0];
+  const needle = q.trim();
+  const pasted = isAddress(needle, { strict: false }) ? getAddress(needle.toLowerCase()) : null;
+  const known = pasted ? options.some((o) => o.address.toLowerCase() === pasted.toLowerCase()) : false;
+  const importable = pasted && !known && onImport ? pasted : null;
+  const shown = useMemo(() => {
+    const n = needle.toLowerCase();
+    if (!n) return options;
+    return options.filter((o) => o.symbol.toLowerCase().includes(n) || (o.name ?? '').toLowerCase().includes(n) || o.address.toLowerCase().includes(n));
+  }, [options, needle]);
+
+  useEffect(() => {
+    setErr(null);
+    if (!importable) { setProbe({ state: 'idle' }); return; }
+    const pub = publicClientFor(chain);
+    if (!pub) { setProbe({ state: 'bad' }); return; }
+    let live = true;
+    setProbe({ state: 'loading' });
+    readTokenMeta(pub, importable, chain.nativeSymbol).then((meta) => { if (live) setProbe({ state: 'ok', meta }); }).catch(() => { if (live) setProbe({ state: 'bad' }); });
+    return () => { live = false; };
+  }, [importable, chain]);
+
+  const pick = (address: string) => { onChange(address); close(); };
+  const importAndPick = async () => {
+    if (!importable || !onImport) return;
+    setBusy(true); setErr(null);
+    try { await onImport(importable); pick(importable); } catch (e) { setErr(e instanceof Error ? e.message.split('\n')[0] ?? 'Could not add this token.' : 'Could not add this token.'); } finally { setBusy(false); }
+  };
+
   return (
     <div ref={box} className="relative">
       {label && <span className={fieldLabel}>{label}</span>}
-      <button type="button" aria-haspopup="listbox" aria-expanded={open} disabled={options.length === 0} onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-2 rounded-xl bg-[#29233f] px-3 py-2 text-xs font-bold text-[#eee9ff] disabled:opacity-50">
-        {current ? <><TokenLogo symbol={current.symbol} chain={chain} address={current.address} size={20} /><span className="flex-1 text-left">{current.symbol}</span></> : <span className="flex-1 text-left">No token</span>}<ChevronDown size={13} className="text-[#8b8499]" />
+      <button type="button" aria-haspopup="listbox" aria-expanded={open} disabled={options.length === 0} onClick={() => (open ? close() : setOpen(true))} className="flex w-full items-center gap-2 rounded-xl bg-[#29233f] px-3 py-2 text-xs font-bold text-[#eee9ff] disabled:opacity-50">
+        {current ? <><TokenLogo symbol={current.symbol} chain={chain} address={current.address} size={20} /><span className="flex-1 truncate text-left">{current.symbol}</span></> : <span className="flex-1 text-left">No token</span>}<ChevronDown size={13} className={`text-[#8b8499] transition ${open ? 'rotate-180' : ''}`} />
       </button>
       <AnimatePresence>
         {open && (
-          <motion.ul role="listbox" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .12 }} className="absolute right-0 z-40 mt-2 max-h-[260px] min-w-[190px] overflow-y-auto rounded-xl border border-white/[.12] bg-[#19152d] p-1.5 shadow-2xl">
-            {options.map((o) => (
-              <li key={o.address}><button type="button" role="option" aria-selected={o === current} onClick={() => { onChange(o.address); setOpen(false); }} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12px] text-[#e9e4f5] hover:bg-white/[.07]"><TokenLogo symbol={o.symbol} chain={chain} size={20} /><span className="flex-1 font-semibold">{o.symbol}</span>{o === current && <Check size={13} className="text-[#a3f0a3]" />}</button></li>
-            ))}
-          </motion.ul>
+          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .12 }} className="absolute right-0 z-40 mt-2 w-[300px] max-w-[calc(100vw-3rem)] overflow-hidden rounded-xl border border-white/[.12] bg-[#19152d] shadow-2xl">
+            <div className="border-b border-white/[.08] p-2">
+              <div className="flex items-center gap-2 rounded-lg border border-white/[.1] bg-[#100d20]/70 px-2.5 focus-within:border-[#a78bfa]/70">
+                <Search size={14} className="shrink-0 text-[#8b8499]" />
+                <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} spellCheck={false} autoComplete="off" aria-label="Search tokens or paste a contract address" placeholder={onImport ? 'Search or paste token address' : 'Search tokens'} className="w-full bg-transparent py-2.5 text-[12px] text-[#f3efff] outline-none placeholder:text-[#746d89]" />
+              </div>
+            </div>
+            <ul role="listbox" className="max-h-[260px] overflow-y-auto p-1.5">
+              {importable && (
+                <li>
+                  {probe.state === 'loading' && <p className="flex items-center gap-2 px-2.5 py-3 text-[11px] text-[#9690a8]"><Spinner />Looking up this token on {chain.name}…</p>}
+                  {probe.state === 'bad' && <p className="px-2.5 py-3 text-[11px] leading-5 text-[#ff9b86]">This address is not an ERC-20 token on {chain.name}.</p>}
+                  {probe.state === 'ok' && (
+                    <button type="button" role="option" aria-selected={false} disabled={busy} onClick={() => void importAndPick()} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12px] text-[#e9e4f5] hover:bg-white/[.07] disabled:opacity-60">
+                      <TokenLogo symbol={probe.meta.symbol} chain={chain} address={probe.meta.address} size={22} />
+                      <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{probe.meta.symbol}</span><span className="block text-[10px] text-[#8b8499]">{shortAddress(probe.meta.address)}</span></span>
+                      <span className="shrink-0 rounded-md bg-[#a78bfa] px-2 py-1 text-[10px] font-bold text-[#181129]">{busy ? 'Adding…' : 'Add and pick'}</span>
+                    </button>
+                  )}
+                  {err && <p className="px-2.5 pb-2 text-[11px] text-[#ff9b86]">{err}</p>}
+                </li>
+              )}
+              {shown.map((o) => {
+                const selected = current?.address.toLowerCase() === o.address.toLowerCase();
+                const native = o.address.toLowerCase() === NATIVE_TOKEN;
+                return (
+                  <li key={o.address}>
+                    <button type="button" role="option" aria-selected={selected} onClick={() => pick(o.address)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12px] text-[#e9e4f5] hover:bg-white/[.07]">
+                      <TokenLogo symbol={o.symbol} chain={chain} address={o.address} size={22} />
+                      <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{o.symbol}</span>{!native && <span className="block text-[10px] text-[#8b8499]">{o.name ? `${o.name} · ` : ''}{shortAddress(o.address)}</span>}</span>
+                      {selected && <Check size={13} className="shrink-0 text-[#a3f0a3]" />}
+                    </button>
+                  </li>
+                );
+              })}
+              {shown.length === 0 && !importable && <li className="px-2.5 py-3 text-[11px] leading-5 text-[#7d768f]">{onImport ? 'No token matches. Paste its contract address to add it.' : 'No token matches.'}</li>}
+            </ul>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
