@@ -1,3 +1,4 @@
+import { useFeeQuote } from './feeQuote';
 import { useMemo, useState } from 'react';
 import type { EvmChainInfo } from '../../lib/evmChains';
 import type { Address } from 'viem';
@@ -21,9 +22,10 @@ function useSend(ctx: AppCtx) {
   const a = useAction();
   const getWallet = useWalletClient(link, chain);
   const fee = RELAYER_FEE_BPS;
+  const quote = useFeeQuote(chain, view);
   const [via, setVia] = useState<Delivery>('feed');
   const finish = (market: Market | null) => { view.refresh(); ctx.markets.refresh(); if (market) ctx.markets.remember(market.pool.token0, market.pool.token1); };
-  return { a, getWallet, fee, via, setVia, finish, env: (step: (s: string) => void) => ({ chain, account: account!, view, link, stark, getWallet, step }) };
+  return { a, getWallet, fee, quote, via, setVia, finish, env: (step: (s: string) => void) => ({ chain, account: account!, view, link, stark, getWallet, step }) };
 }
 
 function Head({ m, chain }: { m: Market; chain: EvmChainInfo }) {
@@ -43,7 +45,7 @@ export function AddLiquidityDialog({ ctx, market: m, onClose }: { ctx: AppCtx; m
   const submit = () => s.a.run(async (step) => {
     if (!account || !chain.vault || amount0 === null || need1 === null || !q || q.shares === 0n) throw new Error('Enter an amount.');
     step('Signing with your ML-DSA key');
-    const signed = signAddLiquidity({ account, chainId: chain.chainId, vault: chain.vault, feeBps: s.fee }, {
+    const signed = signAddLiquidity({ account, chainId: chain.chainId, vault: chain.vault, feeBps: s.fee, feeOf: s.quote.feeOf }, {
       token0: m.pool.token0 as Address, token1: m.pool.token1 as Address, amount0Max: amount0, amount1Max: need1, minShares: minWithSlippage(q.shares, SLIPPAGE_BPS),
     });
     const done = await sendSigned(s.env(step), s.via, signed, s.fee);
@@ -88,7 +90,7 @@ export function RemoveLiquidityDialog({ ctx, market: m, onClose }: { ctx: AppCtx
     if (!account || !chain.vault || shares === 0n) throw new Error('You have no shares to remove.');
     step('Signing with your ML-DSA key');
     const feeSide = out.out0 > 0n ? 0 : 1;
-    const signed = signRemoveLiquidity({ account, chainId: chain.chainId, vault: chain.vault, feeBps: s.fee }, {
+    const signed = signRemoveLiquidity({ account, chainId: chain.chainId, vault: chain.vault, feeBps: s.fee, feeOf: s.quote.feeOf }, {
       token0: m.pool.token0 as Address, token1: m.pool.token1 as Address, shares,
       min0: minWithSlippage(out.out0, SLIPPAGE_BPS), min1: minWithSlippage(out.out1, SLIPPAGE_BPS), feeSide, expectedFeeSide: feeSide === 0 ? out.out0 : out.out1,
     });
@@ -127,7 +129,7 @@ export function ClaimFeesDialog({ ctx, market: m, onClose }: { ctx: AppCtx; mark
     if (!account || !chain.vault) throw new Error('Unlock your account first.');
     const feeSide = m.pool.owed0 >= m.pool.owed1 ? 0 : 1;
     step('Signing with your ML-DSA key');
-    const signed = signClaimFees({ account, chainId: chain.chainId, vault: chain.vault, feeBps: s.fee }, {
+    const signed = signClaimFees({ account, chainId: chain.chainId, vault: chain.vault, feeBps: s.fee, feeOf: s.quote.feeOf }, {
       token0: m.pool.token0 as Address, token1: m.pool.token1 as Address, feeSide, expectedFeeSide: feeSide === 0 ? m.pool.owed0 : m.pool.owed1,
     });
     const done = await sendSigned(s.env(step), s.via, signed, s.fee);

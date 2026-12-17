@@ -1,4 +1,5 @@
 import ConnectHint from './ConnectHint';
+import { feeNote, useFeeQuote } from './feeQuote';
 import { useMemo, useState } from 'react';
 import { isAddress, type Address } from 'viem';
 import { explorerTxUrl } from '../../lib/evmChains';
@@ -110,6 +111,7 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
   const [amount, setAmount] = useState('');
   const [to, setTo] = useState('');
   const fee = RELAYER_FEE_BPS;
+  const quote = useFeeQuote(chain, view);
   const [via, setVia] = useState<Delivery>('feed');
   const [step, setStep] = useState<'choose' | 'feed'>('choose');
   const a = useAction();
@@ -124,7 +126,7 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
   const submit = () => a.run(async (step) => {
     if (!account || !chain.vault || !meta || parsed === null) throw new Error('Check the amount and destination.');
     step('Signing with your ML-DSA key');
-    const signed = signWithdraw({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee }, { token: meta.address as Address, amount: parsed, to: dest as Address });
+    const signed = signWithdraw({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: quote.feeOf }, { token: meta.address as Address, amount: parsed, to: dest as Address });
     return sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
   });
 
@@ -145,7 +147,7 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
             {meta && <p className="mt-2 text-[10px] text-[#8b8499]">In vault: {formatAmount(have, meta.decimals)} {meta.symbol}</p>}
           </div>
           <label className="block"><span className={fieldLabel}>Send to</span><input className={inputClass} placeholder={link.address ?? '0x… destination address'} value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} /></label>
-          <Options via={via} setVia={setVia} ledger={stark.configured} delivery={false} />
+          <Options via={via} setVia={setVia} ledger={stark.configured} delivery={false} note={meta ? feeNote(quote, meta.address as Address, meta.symbol, meta.decimals, parsed) : null} />
           {parsed !== null && parsed > have && <p className="text-[12px] text-[#ff9b86]">More than your vault balance.</p>}
           {!a.busy && <button type="button" className="text-[12px] text-[#9d96b2] underline underline-offset-4" onClick={() => setStep('choose')}>Back to withdraw options</button>}
           {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
@@ -156,11 +158,11 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
   );
 }
 
-export function Options({ via, setVia, ledger, delivery = true }: { via: Delivery; setVia: (d: Delivery) => void; ledger: boolean; delivery?: boolean }) {
+export function Options({ via, setVia, ledger, delivery = true, note }: { via: Delivery; setVia: (d: Delivery) => void; ledger: boolean; delivery?: boolean; note?: string | null }) {
   const deliveries: Delivery[] = ledger ? ['feed', 'ledger', 'self'] : ['feed', 'self'];
   return (
     <div className="space-y-4">
-      <p className="rounded-xl border border-white/[.1] bg-white/[.03] px-3 py-2.5 text-[11px] leading-5 text-[#8b8499]"><span className="font-semibold text-[#e9e4f5]">Relayer fee 0.25%.</span> Signed inside your order. It pays whoever submits the order and covers their gas.</p>
+      <p className="rounded-xl border border-white/[.1] bg-white/[.03] px-3 py-2.5 text-[11px] leading-5 text-[#8b8499]"><span className="font-semibold text-[#e9e4f5]">Relayer fee: network gas + 20%, plus 0.2% of the amount.</span> Signed inside your order. It pays whoever submits the order and covers their gas. {note ?? 'The vault never takes more than 1% of an order.'}</p>
       {delivery && <div><span className={fieldLabel}>Deliver through</span>
         <div className={`grid gap-2 ${deliveries.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>{deliveries.map((d) => <button key={d} type="button" onClick={() => setVia(d)} aria-pressed={via === d} className={`rounded-xl border px-3 py-2.5 text-[12px] font-semibold transition ${via === d ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03] hover:bg-white/[.06]'}`}>{DELIVERY_LABEL[d]}</button>)}</div>
         {via !== 'feed' && <p className={`${warnBox} mt-2`}>{via === 'ledger' ? 'Your Starknet wallet posts this order, so that wallet becomes visibly linked to your account.' : 'Your EVM wallet sends this transaction, so that wallet becomes visibly linked to your account.'} Use the relayer feed to keep them apart.</p>}

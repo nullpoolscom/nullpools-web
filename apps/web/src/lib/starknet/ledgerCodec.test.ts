@@ -73,7 +73,7 @@ test('the largest allowed order still fits in one event', () => {
 test('routes above the limit are refused before reaching the wallet', () => {
   const signed = signSwap(ctx, {
     tokenIn: '0x0000000000000000000000000000000000000000', tokenOut: '0x00000000000000000000000000000000000000b2',
-    amountIn: 1n, minOut: 1n, route: { target: '0x00000000000000000000000000000000000000a1', data: `0x${'cd'.repeat(3100)}` },
+    amountIn: 10n ** 18n, minOut: 1n, route: { target: '0x00000000000000000000000000000000000000a1', data: `0x${'cd'.repeat(3100)}` },
   });
   assert.throws(() => submitOrderCalldata(toFeedBody(ctx, signed) as unknown as OrderBody), /too large/);
 });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { matchingAmount, summarizeTokenPairs, toInputString } from './dexscreener';
+import { fetchTokenLookup, geckoNetwork, lookupConfig, summarizeGeckoToken, matchingAmount, summarizeTokenPairs, toInputString } from './dexscreener';
 
 const T = '0x00000000000000000000000000000000000000aa';
 const W = '0x00000000000000000000000000000000000000bb';
@@ -50,4 +50,61 @@ test('input strings have no exponent, no trailing zeros and respect decimals', (
   assert.equal(toInputString(0.00000123456789, 18), '0.00000123457');
   assert.equal(toInputString(1.5, 6), '1.5');
   assert.equal(toInputString(0.123456789, 2), '0.12');
+});
+
+const reply = (status: number, body: unknown) => async () => new Response(JSON.stringify(body), { status });
+
+test('lookup tells a failed call from a token the service does not know', async () => {
+  lookupConfig.retryDelaysMs = [];
+  const real = globalThis.fetch;
+  try {
+    globalThis.fetch = reply(429, {}) as typeof fetch;
+    assert.deepEqual(await fetchTokenLookup('base', '0x00000000000000000000000000000000000000e1'), { status: 'error' });
+    globalThis.fetch = (async () => { throw new Error('offline'); }) as typeof fetch;
+    assert.deepEqual(await fetchTokenLookup('base', '0x00000000000000000000000000000000000000e2'), { status: 'error' });
+    globalThis.fetch = reply(200, []) as typeof fetch;
+    assert.deepEqual(await fetchTokenLookup('base', '0x00000000000000000000000000000000000000e3'), { status: 'notfound' });
+    globalThis.fetch = reply(200, [{ baseToken: { address: '0x00000000000000000000000000000000000000e4' }, quoteToken: { address: W }, priceUsd: '2', liquidity: { usd: 9_000 } }]) as typeof fetch;
+    const ok = await fetchTokenLookup('base', '0x00000000000000000000000000000000000000e4');
+    assert.equal(ok.status === 'ok' && ok.info.priceUsd, 2);
+  } finally { globalThis.fetch = real; }
+});
+
+test('a failure is not cached and does not wipe an earlier good answer', async () => {
+  lookupConfig.retryDelaysMs = [];
+  const real = globalThis.fetch;
+  const tok = '0x00000000000000000000000000000000000000e5';
+  try {
+    globalThis.fetch = reply(500, {}) as typeof fetch;
+    assert.equal((await fetchTokenLookup('base', tok)).status, 'error');
+    globalThis.fetch = reply(200, [{ baseToken: { address: tok }, quoteToken: { address: W }, priceUsd: '3', liquidity: { usd: 9_000 } }]) as typeof fetch;
+    assert.equal((await fetchTokenLookup('base', tok)).status, 'ok'); // the earlier failure did not stick
+    globalThis.fetch = reply(429, {}) as typeof fetch;
+    assert.equal((await fetchTokenLookup('base', tok)).status, 'ok'); // served from cache while the service rate-limits
+  } finally { globalThis.fetch = real; }
+});
+
+test('GeckoTerminal fills in when DexScreener has no price, and a failed source is never read as "no price"', async () => {
+  lookupConfig.retryDelaysMs = [];
+  const real = globalThis.fetch;
+  const tok = (n: number) => `0x00000000000000000000000000000000000000f${n}`;
+  const gecko = (price: string, reserve: string) => ({ data: { attributes: { price_usd: price, total_reserve_in_usd: reserve, image_url: 'https://assets.example/t.png' } } });
+  try {
+    // DexScreener empty, GeckoTerminal priced: ok
+    globalThis.fetch = (async (u: string) => String(u).includes('geckoterminal') ? new Response(JSON.stringify(gecko('4', '12000')), { status: 200 }) : new Response('[]', { status: 200 })) as typeof fetch;
+    const a = await fetchTokenLookup('base', tok(1));
+    assert.equal(a.status === 'ok' && a.info.priceUsd, 4);
+    // DexScreener empty, GeckoTerminal rate-limited: error, not notfound
+    globalThis.fetch = (async (u: string) => String(u).includes('geckoterminal') ? new Response('{}', { status: 429 }) : new Response('[]', { status: 200 })) as typeof fetch;
+    assert.equal((await fetchTokenLookup('base', tok(2))).status, 'error');
+    // both answered with nothing: notfound
+    globalThis.fetch = (async (u: string) => new Response(String(u).includes('geckoterminal') ? '{}' : '[]', { status: String(u).includes('geckoterminal') ? 404 : 200 })) as typeof fetch;
+    assert.equal((await fetchTokenLookup('base', tok(3))).status, 'notfound');
+    // thin reserves: no trusted price
+    assert.equal(summarizeGeckoToken(gecko('4', '900'))?.priceUsd, null);
+    // a chain GeckoTerminal does not list gets DexScreener only
+    assert.equal(geckoNetwork('monad'), null);
+    globalThis.fetch = (async () => new Response('[]', { status: 200 })) as typeof fetch;
+    assert.equal((await fetchTokenLookup('monad', tok(4))).status, 'notfound');
+  } finally { globalThis.fetch = real; }
 });

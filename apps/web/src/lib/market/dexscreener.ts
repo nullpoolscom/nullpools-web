@@ -27,6 +27,21 @@ const WRAPPED_NATIVE: Record<number, string> = {
   59144: '0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f',
   534352: '0x5300000000000000000000000000000000000004',
   81457: '0x4300000000000000000000000000000000000004',
+  // Each address below was matched against the chain's own docs, a block explorer, Chainlink CCIP, or two or more market data sites.
+  4663: '0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73', // WETH, Robinhood Chain docs
+  4326: OP_WETH, // WETH, MegaETH docs
+  143: '0x3bd359C1119dA7Da1D913D1C4D2B7c461115433A', // WMON
+  146: '0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38', // wS, verified on sonicscan
+  999: '0x5555555555555555555555555555555555555555', // WHYPE
+  80094: '0x6969696969696969696969696969696969696969', // WBERA
+  9745: '0x6100E367285b01F48D07953803A2d8dCA5D19873', // WXPL
+  5000: '0x78c1b0C915c4FAA5FffA6CAbf0219DA63d7f4cb8', // WMNT
+  1329: '0xE30feDd158A2e3b13e9badaeABaFc5516e95e8C7', // WSEI, Sei docs
+  1116: '0x40375C92d9FAf44d2f9db9Bd9ba41a3317a2404f', // WCORE
+  167000: '0xA51894664A773981C6C112C43ce576f315d5b1B6', // WETH on Taiko
+  100: '0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d', // WXDAI
+  1284: '0xAcc15dC74880C9944775448304B263D191c6077F', // WGLMR, Moonbeam docs
+  1285: '0x98878B06940aE243284CA214f92Bb71a2b032B8A', // WMOVR, Moonbeam docs
 };
 
 /**
@@ -83,27 +98,102 @@ export function summarizeTokenPairs(pairs: readonly RawPair[], token: string): T
   };
 }
 
-const cache = new Map<string, { at: number; value: Promise<TokenMarketInfo | null> }>();
+/**
+ * What a lookup found. `notfound` means DexScreener answered and knows nothing about the token (a brand-new token,
+ * say). `error` means the call itself failed (rate limit, network, server error), which says nothing about the token.
+ */
+export type TokenLookup = { status: 'ok'; info: TokenMarketInfo } | { status: 'notfound' } | { status: 'error' };
 
-/** Looks one token up. Resolves null when the API is unreachable or knows nothing; results are cached for ten minutes. */
-export function fetchTokenInfo(chainKey: string, address: string): Promise<TokenMarketInfo | null> {
+const cache = new Map<string, { at: number; ttl: number; value: TokenLookup }>();
+const inflight = new Map<string, Promise<TokenLookup>>();
+const OK_TTL_MS = TTL_MS;
+const NOTFOUND_TTL_MS = 2 * 60_000;
+/** Waits between the retries of a failed call. A test may empty it. */
+export const lookupConfig = { retryDelaysMs: [600, 1_500] };
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+async function dexLookup(chainKey: string, address: string): Promise<TokenLookup> {
+  const res = await fetch(`${API}/tokens/v1/${encodeURIComponent(dexChainSlug(chainKey))}/${address}`);
+  if (res.status === 429 || res.status >= 500) return { status: 'error' };
+  if (!res.ok) return { status: 'notfound' };
+  const body = (await res.json()) as unknown;
+  if (!Array.isArray(body) || body.length === 0) return { status: 'notfound' };
+  const info = summarizeTokenPairs(body as RawPair[], address);
+  // pairs came back but none holds this token on a side we can read
+  if (info.priceUsd === null && info.liquidityUsd === 0 && info.imageUrl === null) return { status: 'notfound' };
+  return { status: 'ok', info };
+}
+
+/** GeckoTerminal network ids, taken from its own /networks list. Chains missing here have no second source. */
+const GECKO_NETWORK: Record<string, string> = {
+  ethereum: 'eth', bnb: 'bsc', polygon: 'polygon_pos', avalanche: 'avax', moonriver: 'movr', cronos: 'cro', aurora: 'aurora',
+  arbitrum: 'arbitrum', celo: 'celo', gnosis: 'xdai', moonbeam: 'glmr', optimism: 'optimism', flare: 'flare', core: 'core',
+  mantle: 'mantle', linea: 'linea', base: 'base', opbnb: 'opbnb', sei: 'sei-network', manta: 'manta-pacific', scroll: 'scroll',
+  mode: 'mode', fraxtal: 'fraxtal', zora: 'zora-network', taiko: 'taiko', robinhood: 'robinhood',
+};
+export const geckoNetwork = (chainKey: string): string | null => GECKO_NETWORK[chainKey] ?? null;
+
+/** Pure: reads GeckoTerminal's token answer. The price counts only with at least MIN_PRICE_LIQUIDITY_USD of reserves behind it. */
+export function summarizeGeckoToken(body: unknown): TokenMarketInfo | null {
+  const a = (body as { data?: { attributes?: Record<string, unknown> } } | null)?.data?.attributes;
+  if (!a) return null;
+  const price = num(a.price_usd), reserve = num(a.total_reserve_in_usd);
+  const img = typeof a.image_url === 'string' && a.image_url.startsWith('https://') && !a.image_url.includes('missing') ? a.image_url : null;
+  const liq = Number.isFinite(reserve) ? reserve : 0;
+  return { priceUsd: price > 0 && liq >= MIN_PRICE_LIQUIDITY_USD ? price : null, liquidityUsd: liq, imageUrl: img };
+}
+
+async function geckoLookup(network: string, address: string): Promise<TokenLookup> {
+  const res = await fetch(`https://api.geckoterminal.com/api/v2/networks/${encodeURIComponent(network)}/tokens/${address}`, { headers: { accept: 'application/json;version=20230302' } });
+  if (res.status === 429 || res.status >= 500) return { status: 'error' };
+  if (!res.ok) return { status: 'notfound' };
+  const info = summarizeGeckoToken(await res.json().catch(() => null));
+  return info ? { status: 'ok', info } : { status: 'notfound' };
+}
+
+const hasPrice = (r: TokenLookup) => r.status === 'ok' && r.info.priceUsd !== null;
+
+/**
+ * DexScreener first; GeckoTerminal when DexScreener has no usable price. A token counts as unpriced only when every source
+ * that covers the chain answered and had none. If any of them failed, the answer is `error`, never `notfound`.
+ */
+async function lookupOnce(chainKey: string, address: string): Promise<TokenLookup> {
+  const dex = await dexLookup(chainKey, address).catch((): TokenLookup => ({ status: 'error' }));
+  if (hasPrice(dex)) return dex;
+  const net = geckoNetwork(chainKey);
+  if (!net) return dex;
+  const gecko = await geckoLookup(net, address).catch((): TokenLookup => ({ status: 'error' }));
+  if (hasPrice(gecko)) {
+    const img = dex.status === 'ok' ? dex.info.imageUrl : null;
+    return gecko.status === 'ok' && img && !gecko.info.imageUrl ? { status: 'ok', info: { ...gecko.info, imageUrl: img } } : gecko;
+  }
+  if (dex.status === 'error' || gecko.status === 'error') return { status: 'error' };
+  // both answered without a trusted price: keep whichever knows the logo and liquidity
+  if (dex.status === 'ok') return dex;
+  return gecko;
+}
+
+/** Looks one token up, retrying a failed call twice. Answers are cached; a failure is never cached, and an older good answer is returned instead of a failure. */
+export function fetchTokenLookup(chainKey: string, address: string): Promise<TokenLookup> {
   const key = `${chainKey}:${address.toLowerCase()}`;
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
-  const value = (async () => {
-    try {
-      const res = await fetch(`${API}/tokens/v1/${encodeURIComponent(dexChainSlug(chainKey))}/${address}`);
-      if (!res.ok) return null;
-      const body = (await res.json()) as unknown;
-      if (!Array.isArray(body) || body.length === 0) return null;
-      return summarizeTokenPairs(body as RawPair[], address);
-    } catch {
-      return null;
+  if (hit && Date.now() - hit.at < hit.ttl) return Promise.resolve(hit.value);
+  const running = inflight.get(key);
+  if (running) return running;
+  const run = (async (): Promise<TokenLookup> => {
+    let result: TokenLookup = { status: 'error' };
+    for (let i = 0; i <= lookupConfig.retryDelaysMs.length; i++) {
+      try { result = await lookupOnce(chainKey, address); } catch { result = { status: 'error' }; }
+      if (result.status !== 'error' || i === lookupConfig.retryDelaysMs.length) break;
+      await sleep(lookupConfig.retryDelaysMs[i]!);
     }
-  })();
-  cache.set(key, { at: Date.now(), value });
-  value.then((v) => { if (v === null) cache.delete(key); });
-  return value;
+    if (result.status === 'error') return hit && hit.value.status === 'ok' ? hit.value : result;
+    cache.set(key, { at: Date.now(), ttl: result.status === 'ok' ? OK_TTL_MS : NOTFOUND_TTL_MS, value: result });
+    return result;
+  })().finally(() => inflight.delete(key));
+  inflight.set(key, run);
+  return run;
 }
 
 /** Amount of the other token that has the same USD value. Returns null when a price is missing. */

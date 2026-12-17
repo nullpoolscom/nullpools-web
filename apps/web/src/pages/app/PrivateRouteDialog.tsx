@@ -1,3 +1,4 @@
+import { useFeeQuote } from './feeQuote';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { formatUnits, isAddress, type Address } from 'viem';
 import { activeEvmChains, explorerTxUrl, type EvmChainInfo } from '../../lib/evmChains';
@@ -9,7 +10,7 @@ import { assetKey, type RouteRecord } from '../../lib/route/types';
 import { oneTimeWallet, scanWallets, sweepIntoVault } from '../../lib/route/wallet';
 import { NATIVE_TOKEN } from '../../lib/vault/abi';
 import { formatAmount, parseAmount, shortHex } from '../../lib/vault/format';
-import { RELAYER_FEE_BPS, relayerFeeFor, signWithdraw } from '../../lib/vault/trade';
+import { RELAYER_FEE_BPS, signWithdraw } from '../../lib/vault/trade';
 import { DELIVERY_LABEL, sendSigned, useAction, type Delivery } from './actions';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
@@ -257,6 +258,7 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
   // Every route goes through Starknet, so the exchange never swaps an asset to itself and the path is always the same.
   const extraHop = true;
   const fee = RELAYER_FEE_BPS;
+  const quote = useFeeQuote(chain, view);
   const [via, setVia] = useState<Delivery>('feed');
   const a = useAction();
   const getWallet = useWalletClient(link, chain);
@@ -288,12 +290,12 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
       setRouteId(rec.id);
       return { message: 'Route ready.' };
     }
-    const gross = parsed; const net = gross - relayerFeeFor(gross, fee);
+    const gross = parsed; const net = gross - quote.feeOf(NATIVE_TOKEN, gross);
     const rec = await createRoute(routeApi, { ...common, kind, amount: formatUnits(net, 18), finalTo: dest, refundFirst: dest });
     setRouteId(rec.id);
     try {
       step('Signing with your ML-DSA key');
-      const signed = signWithdraw({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee }, { token: NATIVE_TOKEN, amount: gross, to: rec.legs[0]!.depositAddress as Address });
+      const signed = signWithdraw({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: quote.feeOf }, { token: NATIVE_TOKEN, amount: gross, to: rec.legs[0]!.depositAddress as Address });
       await sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
       markSent(rec, null, `Signed withdrawal delivered through ${DELIVERY_LABEL[via]}.`);
     } catch (e) {

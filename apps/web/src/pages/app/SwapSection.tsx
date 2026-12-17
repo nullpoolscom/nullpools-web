@@ -1,3 +1,4 @@
+import { feeNote, useFeeQuote } from './feeQuote';
 import { ArrowDownUp, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { isAddress, type Address } from 'viem';
@@ -22,6 +23,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
   const [amount, setAmount] = useState('');
   const [slip, setSlip] = useState<number>(100);
   const fee = RELAYER_FEE_BPS;
+  const feeQ = useFeeQuote(chain, view);
   const [via, setVia] = useState<Delivery>('feed');
   const [quote, setQuote] = useState<{ q: SwapQuote; at: number; key: string } | null>(null);
   const [left, setLeft] = useState(0);
@@ -90,14 +92,14 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
     const net = swapQuoteFor(live, inMeta.address as Address, parsed).net;
     if (net === 0n) throw new Error('The amount is too small for this pool.');
     step('Signing with your ML-DSA key');
-    const signed = signPoolSwap({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee }, { tokenIn: inMeta.address as Address, tokenOut: outMeta.address as Address, amountIn: parsed, minOut: minWithSlippage(net, slip) });
+    const signed = signPoolSwap({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: feeQ.feeOf }, { tokenIn: inMeta.address as Address, tokenOut: outMeta.address as Address, amountIn: parsed, minOut: minWithSlippage(net, slip) });
     return sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
   });
 
   const submit = () => send.run(async (step) => {
     if (!account || !chain.vault || !inMeta || !outMeta || parsed === null || !fresh) throw new Error('Get a fresh quote first.');
     step('Signing with your ML-DSA key');
-    const signed = signSwap({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee }, { tokenIn: inMeta.address as Address, tokenOut: outMeta.address as Address, amountIn: parsed, minOut: fresh.minOut, route: { target: fresh.target, data: fresh.data } });
+    const signed = signSwap({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: feeQ.feeOf }, { tokenIn: inMeta.address as Address, tokenOut: outMeta.address as Address, amountIn: parsed, minOut: fresh.minOut, route: { target: fresh.target, data: fresh.data } });
     const done = await sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
     setQuote(null);
     return done;
@@ -149,7 +151,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
           </details>
         </div>
         <div className={`${subCard} space-y-5 p-5 sm:p-6`}>
-          <Options via={via} setVia={setVia} ledger={stark.configured} />
+          <Options via={via} setVia={setVia} ledger={stark.configured} note={inMeta ? feeNote(feeQ, inMeta.address as Address, inMeta.symbol, inMeta.decimals, parsed) : null} />
           <div className="space-y-2.5 border-t border-white/[.08] pt-4">
             {usePool ? (
               <>

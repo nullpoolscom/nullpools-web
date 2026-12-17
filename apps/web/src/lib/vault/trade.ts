@@ -5,7 +5,7 @@ import {
   type ShadowAccount,
 } from '../mldsa/orders';
 
-/** Relayer reward the app signs into every order, in basis points of the order amount (0.25%). The vault caps any signed fee at 1%. */
+/** Flat relayer reward in basis points of the order amount (0.25%). The app uses it only for a token with no market price; every other order pays network gas plus 20% and 0.2% (see relayerFee.ts). The vault caps any signed fee at 1%. */
 export const DEFAULT_RELAYER_FEE_BPS = 25n;
 export const RELAYER_FEE_BPS = DEFAULT_RELAYER_FEE_BPS;
 export const MAX_RELAYER_FEE_BPS = 100n;
@@ -33,6 +33,15 @@ export interface OrderContext {
   /** Restrict execution to one relayer. Zero address means anyone. */
   relayer?: Address;
   feeBps?: bigint;
+  /** Full relayer fee for an order that takes it from `amount` of `token` (network gas plus a share of the amount). Without it the flat rate in `feeBps` applies. */
+  feeOf?: (token: Address, amount: bigint) => bigint;
+}
+
+/** The relayer fee to sign. Refuses an order whose fee would pass the vault's 1% cap, which the vault would reject anyway. */
+export function orderFee(ctx: OrderContext, token: Address, amount: bigint): bigint {
+  const fee = ctx.feeOf ? ctx.feeOf(token, amount) : relayerFeeFor(amount, ctx.feeBps);
+  if (fee * BPS > amount * MAX_RELAYER_FEE_BPS) throw new Error('This amount is too small to cover the network fee on this chain. Use a larger amount.');
+  return fee;
 }
 
 const deadlineOf = (ctx: OrderContext) => ctx.deadline ?? BigInt(Math.floor((ctx.now ?? Date.now)() / 1000) + 3600);
@@ -52,7 +61,7 @@ export function signWithdraw(ctx: OrderContext, p: { token: Address; amount: big
     token: p.token,
     amount: p.amount,
     to: p.to,
-    relayerFee: relayerFeeFor(p.amount, ctx.feeBps),
+    relayerFee: orderFee(ctx, p.token, p.amount),
     relayer: ctx.relayer ?? ZERO_ADDRESS,
     nonce: ctx.nonce ?? newNonce(),
     deadline: deadlineOf(ctx),
@@ -84,7 +93,7 @@ export function signSwap(
     amountIn: p.amountIn,
     minOut: p.minOut,
     routeHash: routeHashFor(p.route.target, p.route.data),
-    relayerFee: relayerFeeFor(p.amountIn, ctx.feeBps),
+    relayerFee: orderFee(ctx, p.tokenIn, p.amountIn),
     relayer: ctx.relayer ?? ZERO_ADDRESS,
     nonce: ctx.nonce ?? newNonce(),
     deadline: deadlineOf(ctx),
@@ -99,7 +108,7 @@ export function signCancel(ctx: OrderContext, nonce: bigint): { digest: Hex; sig
 }
 
 /** Fee for orders that take it out of proceeds the user cannot know exactly yet: 0 when there is nothing to take it from. */
-const feeOnEstimate = (estimate: bigint, bps?: bigint): bigint => (estimate > 0n ? relayerFeeFor(estimate, bps) : 0n);
+const feeOnEstimate = (ctx: OrderContext, token: Address, estimate: bigint): bigint => (estimate > 0n ? orderFee(ctx, token, estimate) : 0n);
 
 interface PoolBase { digest: Hex; signature: Hex }
 export interface SignedCreateMarket extends PoolBase { kind: 'createMarket'; order: CreateMarketOrder }
@@ -125,7 +134,7 @@ export function signCreateMarket(ctx: OrderContext, p: { token0: Address; token1
   const feeSide = p.feeSide ?? 0;
   const order: CreateMarketOrder = {
     account: ctx.account.accountId, token0: p.token0, token1: p.token1, amount0: p.amount0, amount1: p.amount1, feeSide,
-    ...tail(ctx, relayerFeeFor(feeSide === 0 ? p.amount0 : p.amount1, ctx.feeBps)),
+    ...tail(ctx, orderFee(ctx, feeSide === 0 ? p.token0 : p.token1, feeSide === 0 ? p.amount0 : p.amount1)),
   };
   const digest = createMarketDigest(BigInt(ctx.chainId), ctx.vault, order);
   return { kind: 'createMarket', order, digest, signature: ctx.account.sign(digest) };
@@ -136,7 +145,7 @@ export function signAddLiquidity(ctx: OrderContext, p: { token0: Address; token1
   const feeSide = p.feeSide ?? 0;
   const order: AddLiquidityOrder = {
     account: ctx.account.accountId, token0: p.token0, token1: p.token1, amount0Max: p.amount0Max, amount1Max: p.amount1Max,
-    minShares: p.minShares, feeSide, ...tail(ctx, relayerFeeFor(feeSide === 0 ? p.amount0Max : p.amount1Max, ctx.feeBps)),
+    minShares: p.minShares, feeSide, ...tail(ctx, orderFee(ctx, feeSide === 0 ? p.token0 : p.token1, feeSide === 0 ? p.amount0Max : p.amount1Max)),
   };
   const digest = addLiquidityDigest(BigInt(ctx.chainId), ctx.vault, order);
   return { kind: 'addLiquidity', order, digest, signature: ctx.account.sign(digest) };
@@ -148,7 +157,7 @@ export function signRemoveLiquidity(ctx: OrderContext, p: { token0: Address; tok
   const feeSide = p.feeSide ?? 0;
   const order: RemoveLiquidityOrder = {
     account: ctx.account.accountId, token0: p.token0, token1: p.token1, shares: p.shares, min0: p.min0, min1: p.min1, feeSide,
-    ...tail(ctx, feeOnEstimate(p.expectedFeeSide, ctx.feeBps)),
+    ...tail(ctx, feeOnEstimate(ctx, feeSide === 0 ? p.token0 : p.token1, p.expectedFeeSide)),
   };
   const digest = removeLiquidityDigest(BigInt(ctx.chainId), ctx.vault, order);
   return { kind: 'removeLiquidity', order, digest, signature: ctx.account.sign(digest) };
@@ -158,7 +167,7 @@ export function signPoolSwap(ctx: OrderContext, p: { tokenIn: Address; tokenOut:
   if (p.minOut <= 0n) throw new Error('A minimum output is required to protect the swap.');
   const order: PoolSwapOrder = {
     account: ctx.account.accountId, tokenIn: p.tokenIn, tokenOut: p.tokenOut, amountIn: p.amountIn, minOut: p.minOut,
-    ...tail(ctx, relayerFeeFor(p.amountIn, ctx.feeBps)),
+    ...tail(ctx, orderFee(ctx, p.tokenIn, p.amountIn)),
   };
   const digest = poolSwapDigest(BigInt(ctx.chainId), ctx.vault, order);
   return { kind: 'poolSwap', order, digest, signature: ctx.account.sign(digest) };
@@ -167,7 +176,7 @@ export function signPoolSwap(ctx: OrderContext, p: { tokenIn: Address; tokenOut:
 export function signClaimFees(ctx: OrderContext, p: { token0: Address; token1: Address; feeSide?: 0 | 1; expectedFeeSide: bigint }): SignedClaimFees {
   const feeSide = p.feeSide ?? 0;
   const order: ClaimFeesOrder = {
-    account: ctx.account.accountId, token0: p.token0, token1: p.token1, feeSide, ...tail(ctx, feeOnEstimate(p.expectedFeeSide, ctx.feeBps)),
+    account: ctx.account.accountId, token0: p.token0, token1: p.token1, feeSide, ...tail(ctx, feeOnEstimate(ctx, feeSide === 0 ? p.token0 : p.token1, p.expectedFeeSide)),
   };
   const digest = claimFeesDigest(BigInt(ctx.chainId), ctx.vault, order);
   return { kind: 'claimFees', order, digest, signature: ctx.account.sign(digest) };

@@ -31,8 +31,8 @@ export default function FeesPage() {
           </div>
           <div className="ip-card">
             <Chip>relayer fee</Chip>
-            <b style={{ fontSize: 'clamp(40px, 5vw, 64px)', fontWeight: 500, letterSpacing: '-.04em' }}>0.25% <small style={{ fontSize: 18, color: '#8fa08f', fontWeight: 400 }}>fixed, 1% max in the contract</small></b>
-            <p className="ip-fine" style={{ fontSize: 14 }}>of the amount sold. The app signs it into your order, so a relayer cannot change it. The pool never accepts more than 1%.</p>
+            <b style={{ fontSize: 'clamp(40px, 5vw, 64px)', fontWeight: 500, letterSpacing: '-.04em' }}>Gas + 20% <small style={{ fontSize: 18, color: '#8fa08f', fontWeight: 400 }}>plus 0.2%, 1% max in the contract</small></b>
+            <p className="ip-fine" style={{ fontSize: 14 }}>The network gas of your order with a 20% margin, plus 0.2% of the amount. The app works it out from live prices and signs it into your order, so a relayer cannot change it. Tokens with no market price pay a flat 0.25% instead. The vault never accepts more than 1%.</p>
           </div>
         </Reveal>
       </PageHero>
@@ -64,7 +64,7 @@ export default function FeesPage() {
           <div>
             <p className="ip-fine" style={{ marginBottom: 10 }}>Relayer fee</p>
             <div className="ip-feeopts">
-              <div className="ip-feeopt is-default"><small>In the app</small><b>0.25%</b><span>{usd(amount * 0.0025)}</span></div>
+              <div className="ip-feeopt is-default"><small>In the app</small><b>Gas + 0.2%</b><span>{usd(amount * 0.002)} + gas</span></div>
               <div className="ip-feeopt is-cap"><small>Vault cap</small><b>1%</b><span>{usd(amount * 0.01)}</span></div>
             </div>
           </div>
@@ -114,7 +114,7 @@ export default function FeesPage() {
             </div>
           }
         >
-          <p>The fee is part of what you sign, so a relayer cannot raise it. It is 0.25% of the amount sold.</p>
+          <p>The fee is part of what you sign, so a relayer cannot raise it. It is the network gas with a 20% margin plus 0.2% of the amount sold.</p>
           <ul>
             <li>The pool never accepts a fee above 1% and takes it from your own balance.</li>
             <li>Relayers send an order only when the fee is at least 110% of the gas cost, so a fee that is too small simply waits.</li>

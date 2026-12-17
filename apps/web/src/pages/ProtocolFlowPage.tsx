@@ -94,7 +94,7 @@ export default function ProtocolFlowPage() {
               <dl className="ip-kv">
                 <div><dt>Quote</dt><dd>valid about 25 s</dd></div>
                 <div><dt>Slippage</dt><dd>0.3% / 0.5% / 1%</dd></div>
-                <div><dt>Relayer fee</dt><dd>0.25%, fixed</dd></div>
+                <div><dt>Relayer fee</dt><dd>Gas + 20%, plus 0.2%</dd></div>
                 <div><dt>Expires</dt><dd>after 1 hour</dd></div>
               </dl>
               <h4>Send it by</h4>
@@ -106,10 +106,10 @@ export default function ProtocolFlowPage() {
             </div>
           }
         >
-          <p>Pick what to sell and buy and get a quote. Choose your slippage. The relayer fee is a fixed 0.25%. The sidebar shows exactly what you are signing, and then your browser signs it with the ML-DSA key.</p>
+          <p>Pick what to sell and buy and get a quote. Choose your slippage. The relayer fee is the network gas plus 20%, plus 0.2% of the amount. The sidebar shows exactly what you are signing, and then your browser signs it with the ML-DSA key.</p>
           <ul>
             <li>The signature locks the chain, pool, token, amount, route, minimum output, relayer fee, nonce and deadline.</li>
-            <li>The relayer fee is 0.25% of the amount sold. The pool never accepts more than 1%.</li>
+            <li>The relayer fee is the network gas plus 20%, plus 0.2% of the amount sold. The vault never accepts more than 1%.</li>
           </ul>
         </Split>
 

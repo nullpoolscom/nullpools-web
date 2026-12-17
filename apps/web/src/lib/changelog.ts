@@ -15,10 +15,12 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-17',
-    title: 'Fixed relayer fee, market prices and token logos',
-    summary: 'One relayer fee for everyone, a second amount that fills itself in when you create a market, and logos that come from each token\'s own contract.',
+    title: 'Relayer fee from live gas, market prices and token logos',
+    summary: 'A relayer fee that follows the network gas, a second amount that fills itself in when you create a market, and logos that come from each token\'s own contract.',
     items: [
-      'The relayer fee is a fixed 0.25% of the order amount, signed into every order. There is nothing to choose any more. The vault still never accepts a fee above 1%.',
+      'The relayer fee is the network gas of your order with a 20% margin, plus 0.2% of the amount, signed into every order. There is nothing to choose, and the dialog shows the amount before you sign. A token with no market price pays a flat 0.25% instead. The vault still never accepts a fee above 1%.',
+      'Create market now needs a market price for both tokens, from DexScreener or GeckoTerminal, so a token with no pair of at least $5,000 liquidity cannot get a market. If a price service does not answer you are asked to try again, never told the token has no price.',
+      'The same token can no longer be picked on both sides of a new market.',
       'Create market: type one amount and the other fills in for equal USD value, using DexScreener prices from a pair with at least $5,000 liquidity. You can still edit either amount, and with no market price you enter both yourself.',
       'Token logos are looked up by chain and contract address on DexScreener, so a token that only shares a symbol with a famous one no longer borrows its logo.',
     ],
