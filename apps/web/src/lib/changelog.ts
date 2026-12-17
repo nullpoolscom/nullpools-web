@@ -16,26 +16,6 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-17',
-    title: 'Markets are now called shadow pools',
-    summary: 'The app, the site and the docs call a token pair with liquidity a shadow pool, because swaps can also go through the aggregator for any token.',
-    items: [
-      'The Shadow markets page is now Shadow pools, and Create market is now Create pool. Nothing changes on-chain: the vault still emits MarketCreated and the API still serves /markets.',
-    ],
-    source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
-  },
-  {
-    date: '2026-12-17',
-    title: 'Markets are stored in a database and listed across all chains',
-    summary: 'The API now indexes every market of the vault, so the Shadow markets page shows the same list to everyone without reading chain logs.',
-    items: [
-      'The API reads the vault\'s market creation events on each chain and keeps the pair and token names in its database, and never publishes pool sizes. A new market is listed as soon as its transaction is reported.',
-      'The Shadow markets page lists markets from all chains, with a chain filter and a search by name, symbol, token contract or pool id. The pair lookup by token address is removed.',
-      'If the API cannot be reached the app falls back to scanning the chain itself and says when the scan was partial.',
-    ],
-    source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
-  },
-  {
-    date: '2026-12-17',
     title: 'Anyone can relay from the app, and there is no default relayer',
     summary: 'The new Feed page lists every open order and lets anyone execute one from their own wallet. The fallback mode and the team-run default relayer are gone.',
     items: [
