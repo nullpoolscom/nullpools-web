@@ -1,39 +1,35 @@
 # Nullpools Web
 
-The Nullpools web client brings compatible token-pair markets, community liquidity, and supported execution routes into one interface.
+The Nullpools web client: shadow swap pools on EVM chains, run from a post-quantum account in your browser.
 
-> Privacy pools for any compatible token pair. Powered by Starknet shielded accounts, EVM and Solana connectivity, programmable execution, community liquidity, and cross-source routing.
+Nullpools is now post-quantum first. Your account is an off-chain ML-DSA (FIPS 204) key derived from 24 recovery words and kept encrypted in your browser, not a wallet. There are two ways to fund it:
 
-Nullpools brings open pool creation, programmable execution, community liquidity, and cross-source routing into one interface. Starknet shielded accounts provide the privacy architecture, with EVM and Solana connectivity as part of the multi-chain product direction.
+- **Direct deposit.** Your wallet calls the vault. It is the simplest path, but the deposit event records your wallet next to your account, so the two are linked on-chain.
+- **Private route.** Funds travel through an exchange route and arrive from a one-time wallet, so nothing on-chain links your account to your wallet.
 
-## Capabilities
+## What you can do
 
-- Permissionless pools for compatible token pairs.
-- Programmable liquidity through Uniswap v4 Pools and Hooks, Meteora DLMM, Orca Whirlpools, and Raydium AMM/CLMM.
-- Multiple independent liquidity providers per pool.
-- Route comparison across Nullpools liquidity, KyberSwap, Matcha, Meteora, Orca, and Raydium.
-- Starknet STRK20 shielded-account and private-note flows.
-- EVM and Solana wallet/network connectivity.
-
-## Network connectivity
-
-- **EVM:** Robinhood Chain, Ethereum, Base, and BNB Chain.
-- **Solana:** Meteora DLMM, Orca Whirlpools, and Raydium AMM/CLMM.
-- **Starknet:** Shadow Accounts and STRK20 shielded accounts.
+- **Create or restore an account.** 24 recovery words derive an ML-DSA (FIPS 204) key. A passphrase encrypts it in the browser. Lose the words and nobody can recover the account.
+- **Deposit.** Direct from your wallet, or through the private route.
+- **Swap.** Through a Nullpools pool (1% pool fee) or through an aggregator (KyberSwap or 0x/Matcha, no pool fee). Both quotes are shown before you sign.
+- **Pools and liquidity.** Create a pool for any token pair, add and remove liquidity, claim fees. Pool fee split: 10% creator, 70% liquidity providers, 20% treasury.
+- **Orders.** Every action is a signed order. Send it to the Feed or execute it from your own wallet.
+- **Feed.** Anyone can execute a posted order from their own wallet. The page dry-runs it, shows the gas, and pays the signed fee to the wallet that executes it. See also `/become-relayer` for the optional relayer bot.
+- **Chains.** 40 EVM chains are listed. Anyone can activate the vault on a chain from their own wallet. The vault has the same address on every chain; today it is live on Robinhood Chain and BNB Chain.
+- **Docs and changelog.** User documentation at `/docs`, protocol changes at `/changelog`.
 
 ## Get started
 
 ### Requirements
 
-- Node.js 20 or newer
-- pnpm 10
+- Node.js 22 (`.node-version`) and pnpm 10
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-The app uses Vite's default development port. API requests use the `/api` path. Point that path to a compatible API service when running the full application.
+The app uses Vite's default development port. API requests use the `/api` path. Point that path to a compatible API service ([`nullpools-api`](https://github.com/nullpoolscom/nullpools-api)) when running the full application. Account creation, restore and the recovery-word check work offline.
 
 ## Quality checks
 
@@ -45,7 +41,9 @@ pnpm build
 
 ## Code map
 
-- `apps/web` — React/Vite application, wallet integrations, and market experience.
-- `packages/api-client-react` — generated React Query client used by the app.
+- `apps/web` — React/Vite application: account and ML-DSA, pools and orders, Feed, chain activation, docs and landing pages.
+- `packages/api-client-react` — generated React Query client for the API contract.
 
 The generated client is kept alongside the app so the web repository can install and build independently. Its interface source is maintained in the API Client Contracts repository.
+
+*contract not audited yet, try with small amounts first*

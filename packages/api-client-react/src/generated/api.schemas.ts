@@ -108,170 +108,42 @@ export interface StarknetRpcResponse {
   [key: string]: unknown;
  }
 
-export type Strk20SettlementStatus = typeof Strk20SettlementStatus[keyof typeof Strk20SettlementStatus];
-
-
-export const Strk20SettlementStatus = {
-  pending_strk20_credit: 'pending_strk20_credit',
-  confirmation_submitted: 'confirmation_submitted',
-  completed: 'completed',
-} as const;
-
-export interface Strk20Settlement {
-  /** @pattern ^0x[0-9a-fA-F]{64}$ */
-  operationId: string;
+export interface SwapQuoteRequest {
   /** @pattern ^0x[0-9a-fA-F]{40}$ */
-  evmAddress: string;
-  status: Strk20SettlementStatus;
-  /** @pattern ^0x[0-9a-fA-F]{1,64}$ */
-  recipient: string;
-  /** @pattern ^0x[0-9a-fA-F]{1,64}$ */
-  representation: string;
-  /** @pattern ^[0-9]+$ */
-  amount: string;
-  /** @nullable */
-  walletTransactionHash: string | null;
-  /** @nullable */
-  confirmationTransactionHash: string | null;
-  /** @nullable */
-  creditJobStatus: string | null;
-  liveTransactionsEnabled: boolean;
+  sellToken: string;
+  /** @pattern ^0x[0-9a-fA-F]{40}$ */
+  buyToken: string;
+  /** @pattern ^[1-9][0-9]*$ */
+  sellAmount: string;
+  /** @pattern ^0x[0-9a-fA-F]{40}$ */
+  taker: string;
+  /**
+     * @minimum 1
+     * @maximum 5000
+     */
+  slippageBps: number;
 }
 
-export interface Strk20CreditInput {
-  /** @pattern ^0x[0-9a-fA-F]{40}$ */
-  evmAddress: string;
-  /** @pattern ^0x[0-9a-fA-F]{1,64}$ */
-  transactionHash: string;
-}
-
-export type Strk20CreditJobStatus = typeof Strk20CreditJobStatus[keyof typeof Strk20CreditJobStatus];
-
-
-export const Strk20CreditJobStatus = {
-  queued: 'queued',
-  awaiting_finality: 'awaiting_finality',
-  confirmation_submitted: 'confirmation_submitted',
-  completed: 'completed',
-  rejected: 'rejected',
-  retrying: 'retrying',
-  processing: 'processing',
-  recovery_required: 'recovery_required',
-} as const;
-
-export interface Strk20CreditJob {
-  /** @pattern ^0x[0-9a-fA-F]{64}$ */
-  operationId: string;
-  status: Strk20CreditJobStatus;
-  /** @pattern ^0x[0-9a-fA-F]{1,64}$ */
-  walletTransactionHash: string;
+export type SwapQuoteTransaction = {
+  to: string;
+  data: string;
+  value: string;
   /** @nullable */
-  confirmationTransactionHash: string | null;
+  gas: string | null;
+};
+
+export interface SwapQuote {
+  chainId: number;
+  sellToken: string;
+  buyToken: string;
+  sellAmount: string;
+  buyAmount: string;
+  /** @nullable */
+  allowanceTarget: string | null;
+  transaction: SwapQuoteTransaction;
 }
 
 export interface ApiError {
   error: string;
 }
 
-export interface PoolAssetRegistrationInput {
-  /** @pattern ^0x[0-9a-fA-F]{64}$ */
-  transactionHash: string;
-  /** @minimum 1 */
-  authorizationTimestamp: number;
-  /** @pattern ^0x[0-9a-fA-F]{130}$ */
-  signature: string;
-}
-
-export interface PrivacyAccountChallengeInput {
-  /** @pattern ^0x[0-9a-fA-F]{40}$ */
-  evmAddress: string;
-}
-
-export interface PrivacyAccountChallenge {
-  /** @pattern ^0x[0-9a-fA-F]{64}$ */
-  challengeId: string;
-  typedData: string;
-  expiresAt: number;
-}
-
-export interface PrivacyAccountAuthorizationInput {
-  /** @pattern ^0x[0-9a-fA-F]{64}$ */
-  challengeId: string;
-  /** @pattern ^0x[0-9a-fA-F]{40}$ */
-  evmAddress: string;
-  /** @pattern ^0x[0-9a-fA-F]{130}$ */
-  signature: string;
-}
-
-export type PrivacyAccountAuthorizationAccountStatus = typeof PrivacyAccountAuthorizationAccountStatus[keyof typeof PrivacyAccountAuthorizationAccountStatus];
-
-
-export const PrivacyAccountAuthorizationAccountStatus = {
-  creating: 'creating',
-  initializing: 'initializing',
-  ready: 'ready',
-  recovery_required: 'recovery_required',
-} as const;
-
-export type PrivacyAccountAuthorizationDeploymentStatus = typeof PrivacyAccountAuthorizationDeploymentStatus[keyof typeof PrivacyAccountAuthorizationDeploymentStatus];
-
-
-export const PrivacyAccountAuthorizationDeploymentStatus = {
-  not_deployed: 'not_deployed',
-  pending: 'pending',
-  deployed: 'deployed',
-  failed: 'failed',
-} as const;
-
-export type PrivacyAccountAuthorizationViewingKeyStatus = typeof PrivacyAccountAuthorizationViewingKeyStatus[keyof typeof PrivacyAccountAuthorizationViewingKeyStatus];
-
-
-export const PrivacyAccountAuthorizationViewingKeyStatus = {
-  unregistered: 'unregistered',
-  registered: 'registered',
-  failed: 'failed',
-} as const;
-
-export interface PrivacyAccountAuthorization {
-  accountStatus: PrivacyAccountAuthorizationAccountStatus;
-  /** @pattern ^0x[0-9a-fA-F]{1,64}$ */
-  starknetAddress: string;
-  deploymentStatus: PrivacyAccountAuthorizationDeploymentStatus;
-  viewingKeyStatus: PrivacyAccountAuthorizationViewingKeyStatus;
-}
-
-export type PoolAssetRegistrationStatus = typeof PoolAssetRegistrationStatus[keyof typeof PoolAssetRegistrationStatus];
-
-
-export const PoolAssetRegistrationStatus = {
-  not_started: 'not_started',
-  pending: 'pending',
-  submitted: 'submitted',
-  confirmed: 'confirmed',
-  failed: 'failed',
-  recovery_required: 'recovery_required',
-  unavailable: 'unavailable',
-} as const;
-
-export interface PoolAssetRegistration {
-  /** @pattern ^0x[0-9a-fA-F]{64}$ */
-  assetId: string;
-  sourceChainId: number;
-  sourceToken: string;
-  name: string;
-  symbol: string;
-  decimals: number;
-  status: PoolAssetRegistrationStatus;
-  /** @nullable */
-  representationAddress: string | null;
-  /** @nullable */
-  transactionHash: string | null;
-  message: string;
-}
-
-export interface PoolAssetRegistrations {
-  /** @pattern ^0x[0-9a-fA-F]{64}$ */
-  poolId: string;
-  crossChainReady: boolean;
-  assets: PoolAssetRegistration[];
-}

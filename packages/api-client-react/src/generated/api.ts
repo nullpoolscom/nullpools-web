@@ -27,31 +27,40 @@ import type {
 import type {
   ApiError,
   HealthStatus,
-  PoolAssetRegistrationInput,
-  PoolAssetRegistrations,
-  PrivacyAccountAuthorization,
-  PrivacyAccountAuthorizationInput,
-  PrivacyAccountChallenge,
-  PrivacyAccountChallengeInput,
   RobinhoodRpcRequest,
   RobinhoodRpcResponse,
   StarknetRpcRequest,
   StarknetRpcResponse,
-  Strk20CreditInput,
-  Strk20CreditJob,
-  Strk20Settlement
+  SwapQuote,
+  SwapQuoteRequest
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
 import type { ErrorType , BodyType } from '../custom-fetch';
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -125,6 +134,10 @@ export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healt
 export type HealthCheckQueryError = ErrorType<unknown>
 
 
+/**
+ * Returns server health status
+ * @summary Health check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -135,6 +148,10 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns server health status
+ * @summary Health check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -145,14 +162,18 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns server health status
+ * @summary Health check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Returns server health status
  * @summary Health check
  */
-
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -180,30 +201,16 @@ export const getProxyRobinhoodRpcUrl = () => {
 }
 
 /**
- * Transaction-submission and signing RPC methods are not accepted. The Alchemy credential is never returned to clients.
- * @summary Forward an allowlisted read-only Robinhood Chain RPC request through the server-side Alchemy connection
+ * Transaction-submission and signing RPC methods are not accepted. Only a public RPC endpoint is used.
+ * @summary Forward an allowlisted read-only Robinhood Chain RPC request through the server-side public RPC connection
  */
 export const proxyRobinhoodRpc = async (robinhoodRpcRequest: RobinhoodRpcRequest, options?: Parameters<typeof customFetch>[1]): Promise<RobinhoodRpcResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<RobinhoodRpcResponse>(getProxyRobinhoodRpcUrl(),
+  return customFetch<RobinhoodRpcResponse>(getProxyRobinhoodRpcUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(robinhoodRpcRequest)
   }
 );}
@@ -247,7 +254,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ProxyRobinhoodRpcMutationVariables = {data: BodyType<RobinhoodRpcRequest>}
 
     /**
- * @summary Forward an allowlisted read-only Robinhood Chain RPC request through the server-side Alchemy connection
+ * Transaction-submission and signing RPC methods are not accepted. Only a public RPC endpoint is used.
+ * @summary Forward an allowlisted read-only Robinhood Chain RPC request through the server-side public RPC connection
  */
 export const useProxyRobinhoodRpc = <TError = ErrorType<ApiError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof proxyRobinhoodRpc>>, TError,ProxyRobinhoodRpcMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -274,25 +282,11 @@ export const getProxyStarknetReadRpcUrl = () => {
  */
 export const proxyStarknetReadRpc = async (starknetRpcRequest: StarknetRpcRequest, options?: Parameters<typeof customFetch>[1]): Promise<StarknetRpcResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<StarknetRpcResponse>(getProxyStarknetReadRpcUrl(),
+  return customFetch<StarknetRpcResponse>(getProxyStarknetReadRpcUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(starknetRpcRequest)
   }
 );}
@@ -336,6 +330,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ProxyStarknetReadRpcMutationVariables = {data: BodyType<StarknetRpcRequest>}
 
     /**
+ * Requires a configured Starknet Mainnet RPC. Transaction submission methods are not accepted.
  * @summary Forward an allowlisted read-only Starknet Mainnet RPC request
  */
 export const useProxyStarknetReadRpc = <TError = ErrorType<ApiError>,
@@ -349,141 +344,25 @@ export const useProxyStarknetReadRpc = <TError = ErrorType<ApiError>,
       return useMutation(getProxyStarknetReadRpcMutationOptions(options), queryClient);
     }
 
-export const getGetPoolAssetRegistrationsUrl = (poolId: string,) => {
+export const getGetKyberQuoteUrl = () => {
 
 
 
 
-  return `/api/pools/${poolId}/asset-registrations`
+  return `/api/kyber/quote`
 }
 
 /**
- * @summary Read verified representation registration state for a pool
+ * @summary Quote a KyberSwap route on Robinhood Chain
  */
-export const getPoolAssetRegistrations = async (poolId: string, options?: Parameters<typeof customFetch>[1]): Promise<PoolAssetRegistrations> => {
+export const getKyberQuote = async (swapQuoteRequest: SwapQuoteRequest, options?: Parameters<typeof customFetch>[1]): Promise<SwapQuote> => {
 
-  return customFetch<PoolAssetRegistrations>(getGetPoolAssetRegistrationsUrl(poolId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetPoolAssetRegistrationsQueryKey = (poolId: string,) => {
-    return [
-    `/api/pools/${poolId}/asset-registrations`
-    ] as const;
-    }
-
-
-export const getGetPoolAssetRegistrationsQueryOptions = <TData = Awaited<ReturnType<typeof getPoolAssetRegistrations>>, TError = ErrorType<ApiError>>(poolId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPoolAssetRegistrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetPoolAssetRegistrationsQueryKey(poolId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPoolAssetRegistrations>>> = ({ signal }) => getPoolAssetRegistrations(poolId, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: poolId !== null && poolId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPoolAssetRegistrations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetPoolAssetRegistrationsQueryResult = NonNullable<Awaited<ReturnType<typeof getPoolAssetRegistrations>>>
-export type GetPoolAssetRegistrationsQueryError = ErrorType<ApiError>
-
-
-export function useGetPoolAssetRegistrations<TData = Awaited<ReturnType<typeof getPoolAssetRegistrations>>, TError = ErrorType<ApiError>>(
- poolId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPoolAssetRegistrations>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPoolAssetRegistrations>>,
-          TError,
-          Awaited<ReturnType<typeof getPoolAssetRegistrations>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPoolAssetRegistrations<TData = Awaited<ReturnType<typeof getPoolAssetRegistrations>>, TError = ErrorType<ApiError>>(
- poolId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPoolAssetRegistrations>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPoolAssetRegistrations>>,
-          TError,
-          Awaited<ReturnType<typeof getPoolAssetRegistrations>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPoolAssetRegistrations<TData = Awaited<ReturnType<typeof getPoolAssetRegistrations>>, TError = ErrorType<ApiError>>(
- poolId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPoolAssetRegistrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Read verified representation registration state for a pool
- */
-
-export function useGetPoolAssetRegistrations<TData = Awaited<ReturnType<typeof getPoolAssetRegistrations>>, TError = ErrorType<ApiError>>(
- poolId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPoolAssetRegistrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetPoolAssetRegistrationsQueryOptions(poolId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const getRegisterPoolAssetsUrl = (poolId: string,) => {
-
-
-
-
-  return `/api/pools/${poolId}/asset-registrations`
-}
-
-/**
- * @summary Verify a confirmed pool creation and start idempotent asset registration
- */
-export const registerPoolAssets = async (poolId: string,
-    poolAssetRegistrationInput: PoolAssetRegistrationInput, options?: Parameters<typeof customFetch>[1]): Promise<PoolAssetRegistrations> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<PoolAssetRegistrations>(getRegisterPoolAssetsUrl(poolId),
+  return customFetch<SwapQuote>(getGetKyberQuoteUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(poolAssetRegistrationInput)
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(swapQuoteRequest)
   }
 );}
 
@@ -491,13 +370,13 @@ return customFetch<PoolAssetRegistrations>(getRegisterPoolAssetsUrl(poolId),
 
 
 
-export const getRegisterPoolAssetsMutationKey = () => ['registerPoolAssets'] as const;
+export const getGetKyberQuoteMutationKey = () => ['getKyberQuote'] as const;
 
-export const getRegisterPoolAssetsMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerPoolAssets>>, TError,RegisterPoolAssetsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof registerPoolAssets>>, TError,RegisterPoolAssetsMutationVariables, TContext> => {
+export const getGetKyberQuoteMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getKyberQuote>>, TError,GetKyberQuoteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof getKyberQuote>>, TError,GetKyberQuoteMutationVariables, TContext> => {
 
-const mutationKey = getRegisterPoolAssetsMutationKey();
+const mutationKey = getGetKyberQuoteMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -507,98 +386,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerPoolAssets>>, RegisterPoolAssetsMutationVariables> = (props) => {
-          const {poolId,data} = props ?? {};
-
-          return  registerPoolAssets(poolId,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RegisterPoolAssetsMutationResult = NonNullable<Awaited<ReturnType<typeof registerPoolAssets>>>
-    export type RegisterPoolAssetsMutationBody = BodyType<PoolAssetRegistrationInput>
-    export type RegisterPoolAssetsMutationError = ErrorType<ApiError>
-    export type RegisterPoolAssetsMutationVariables = {poolId: string;data: BodyType<PoolAssetRegistrationInput>}
-
-    /**
- * @summary Verify a confirmed pool creation and start idempotent asset registration
- */
-export const useRegisterPoolAssets = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerPoolAssets>>, TError,RegisterPoolAssetsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof registerPoolAssets>>,
-        TError,
-        RegisterPoolAssetsMutationVariables,
-        TContext
-      > => {
-      return useMutation(getRegisterPoolAssetsMutationOptions(options), queryClient);
-    }
-
-export const getCreatePrivacyAccountChallengeUrl = () => {
-
-
-
-
-  return `/api/privacy-accounts/challenges`
-}
-
-/**
- * @summary Create a one-time EIP-712 authentication challenge
- */
-export const createPrivacyAccountChallenge = async (privacyAccountChallengeInput: PrivacyAccountChallengeInput, options?: Parameters<typeof customFetch>[1]): Promise<PrivacyAccountChallenge> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<PrivacyAccountChallenge>(getCreatePrivacyAccountChallengeUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(privacyAccountChallengeInput)
-  }
-);}
-
-
-
-
-
-export const getCreatePrivacyAccountChallengeMutationKey = () => ['createPrivacyAccountChallenge'] as const;
-
-export const getCreatePrivacyAccountChallengeMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPrivacyAccountChallenge>>, TError,CreatePrivacyAccountChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createPrivacyAccountChallenge>>, TError,CreatePrivacyAccountChallengeMutationVariables, TContext> => {
-
-const mutationKey = getCreatePrivacyAccountChallengeMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPrivacyAccountChallenge>>, CreatePrivacyAccountChallengeMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getKyberQuote>>, GetKyberQuoteMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  createPrivacyAccountChallenge(data,requestOptions)
+          return  getKyberQuote(data,requestOptions)
         }
 
 
@@ -608,58 +399,42 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CreatePrivacyAccountChallengeMutationResult = NonNullable<Awaited<ReturnType<typeof createPrivacyAccountChallenge>>>
-    export type CreatePrivacyAccountChallengeMutationBody = BodyType<PrivacyAccountChallengeInput>
-    export type CreatePrivacyAccountChallengeMutationError = ErrorType<ApiError>
-    export type CreatePrivacyAccountChallengeMutationVariables = {data: BodyType<PrivacyAccountChallengeInput>}
+    export type GetKyberQuoteMutationResult = NonNullable<Awaited<ReturnType<typeof getKyberQuote>>>
+    export type GetKyberQuoteMutationBody = BodyType<SwapQuoteRequest>
+    export type GetKyberQuoteMutationError = ErrorType<ApiError>
+    export type GetKyberQuoteMutationVariables = {data: BodyType<SwapQuoteRequest>}
 
-    /**
- * @summary Create a one-time EIP-712 authentication challenge
- */
-export const useCreatePrivacyAccountChallenge = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPrivacyAccountChallenge>>, TError,CreatePrivacyAccountChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+    /** @summary Quote a KyberSwap route on Robinhood Chain */
+export const useGetKyberQuote = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getKyberQuote>>, TError,GetKyberQuoteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createPrivacyAccountChallenge>>,
+        Awaited<ReturnType<typeof getKyberQuote>>,
         TError,
-        CreatePrivacyAccountChallengeMutationVariables,
+        GetKyberQuoteMutationVariables,
         TContext
       > => {
-      return useMutation(getCreatePrivacyAccountChallengeMutationOptions(options), queryClient);
+      return useMutation(getGetKyberQuoteMutationOptions(options), queryClient);
     }
 
-export const getAuthorizePrivacyAccountUrl = () => {
+export const getGetZeroXQuoteUrl = () => {
 
 
 
 
-  return `/api/privacy-accounts/authorize`
+  return `/api/zero-x/quote`
 }
 
 /**
- * @summary Authenticate an EVM wallet and create or reuse its persistent encrypted Starknet identity
+ * @summary Quote a 0x (Matcha) route on Robinhood Chain
  */
-export const authorizePrivacyAccount = async (privacyAccountAuthorizationInput: PrivacyAccountAuthorizationInput, options?: Parameters<typeof customFetch>[1]): Promise<PrivacyAccountAuthorization> => {
+export const getZeroXQuote = async (swapQuoteRequest: SwapQuoteRequest, options?: Parameters<typeof customFetch>[1]): Promise<SwapQuote> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<PrivacyAccountAuthorization>(getAuthorizePrivacyAccountUrl(),
+  return customFetch<SwapQuote>(getGetZeroXQuoteUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(privacyAccountAuthorizationInput)
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(swapQuoteRequest)
   }
 );}
 
@@ -667,13 +442,13 @@ return customFetch<PrivacyAccountAuthorization>(getAuthorizePrivacyAccountUrl(),
 
 
 
-export const getAuthorizePrivacyAccountMutationKey = () => ['authorizePrivacyAccount'] as const;
+export const getGetZeroXQuoteMutationKey = () => ['getZeroXQuote'] as const;
 
-export const getAuthorizePrivacyAccountMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authorizePrivacyAccount>>, TError,AuthorizePrivacyAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof authorizePrivacyAccount>>, TError,AuthorizePrivacyAccountMutationVariables, TContext> => {
+export const getGetZeroXQuoteMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getZeroXQuote>>, TError,GetZeroXQuoteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof getZeroXQuote>>, TError,GetZeroXQuoteMutationVariables, TContext> => {
 
-const mutationKey = getAuthorizePrivacyAccountMutationKey();
+const mutationKey = getGetZeroXQuoteMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -683,10 +458,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authorizePrivacyAccount>>, AuthorizePrivacyAccountMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getZeroXQuote>>, GetZeroXQuoteMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  authorizePrivacyAccount(data,requestOptions)
+          return  getZeroXQuote(data,requestOptions)
         }
 
 
@@ -696,388 +471,20 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type AuthorizePrivacyAccountMutationResult = NonNullable<Awaited<ReturnType<typeof authorizePrivacyAccount>>>
-    export type AuthorizePrivacyAccountMutationBody = BodyType<PrivacyAccountAuthorizationInput>
-    export type AuthorizePrivacyAccountMutationError = ErrorType<ApiError>
-    export type AuthorizePrivacyAccountMutationVariables = {data: BodyType<PrivacyAccountAuthorizationInput>}
+    export type GetZeroXQuoteMutationResult = NonNullable<Awaited<ReturnType<typeof getZeroXQuote>>>
+    export type GetZeroXQuoteMutationBody = BodyType<SwapQuoteRequest>
+    export type GetZeroXQuoteMutationError = ErrorType<ApiError>
+    export type GetZeroXQuoteMutationVariables = {data: BodyType<SwapQuoteRequest>}
 
-    /**
- * @summary Authenticate an EVM wallet and create or reuse its persistent encrypted Starknet identity
- */
-export const useAuthorizePrivacyAccount = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authorizePrivacyAccount>>, TError,AuthorizePrivacyAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+    /** @summary Quote a 0x (Matcha) route on Robinhood Chain */
+export const useGetZeroXQuote = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getZeroXQuote>>, TError,GetZeroXQuoteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof authorizePrivacyAccount>>,
+        Awaited<ReturnType<typeof getZeroXQuote>>,
         TError,
-        AuthorizePrivacyAccountMutationVariables,
+        GetZeroXQuoteMutationVariables,
         TContext
       > => {
-      return useMutation(getAuthorizePrivacyAccountMutationOptions(options), queryClient);
+      return useMutation(getGetZeroXQuoteMutationOptions(options), queryClient);
     }
 
-export const getGetPrivacyAccountSessionUrl = () => {
-
-
-
-
-  return `/api/privacy-accounts/me`
-}
-
-/**
- * @summary Read the public account status for the current short-lived session
- */
-export const getPrivacyAccountSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<PrivacyAccountAuthorization> => {
-
-  return customFetch<PrivacyAccountAuthorization>(getGetPrivacyAccountSessionUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetPrivacyAccountSessionQueryKey = () => {
-    return [
-    `/api/privacy-accounts/me`
-    ] as const;
-    }
-
-
-export const getGetPrivacyAccountSessionQueryOptions = <TData = Awaited<ReturnType<typeof getPrivacyAccountSession>>, TError = ErrorType<ApiError>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPrivacyAccountSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetPrivacyAccountSessionQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPrivacyAccountSession>>> = ({ signal }) => getPrivacyAccountSession({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPrivacyAccountSession>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetPrivacyAccountSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getPrivacyAccountSession>>>
-export type GetPrivacyAccountSessionQueryError = ErrorType<ApiError>
-
-
-export function useGetPrivacyAccountSession<TData = Awaited<ReturnType<typeof getPrivacyAccountSession>>, TError = ErrorType<ApiError>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPrivacyAccountSession>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPrivacyAccountSession>>,
-          TError,
-          Awaited<ReturnType<typeof getPrivacyAccountSession>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPrivacyAccountSession<TData = Awaited<ReturnType<typeof getPrivacyAccountSession>>, TError = ErrorType<ApiError>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPrivacyAccountSession>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPrivacyAccountSession>>,
-          TError,
-          Awaited<ReturnType<typeof getPrivacyAccountSession>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPrivacyAccountSession<TData = Awaited<ReturnType<typeof getPrivacyAccountSession>>, TError = ErrorType<ApiError>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPrivacyAccountSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Read the public account status for the current short-lived session
- */
-
-export function useGetPrivacyAccountSession<TData = Awaited<ReturnType<typeof getPrivacyAccountSession>>, TError = ErrorType<ApiError>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPrivacyAccountSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetPrivacyAccountSessionQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const getGetStrk20CreditSettlementUrl = (operationId: string,) => {
-
-
-
-
-  return `/api/privacy-accounts/settlements/${operationId}`
-}
-
-/**
- * The Starknet recipient must match the Robinhood router mapping for the authenticated EVM wallet.
- * @summary Read the authenticated wallet's exact pending NullToken settlement
- */
-export const getStrk20CreditSettlement = async (operationId: string, options?: Parameters<typeof customFetch>[1]): Promise<Strk20Settlement> => {
-
-  return customFetch<Strk20Settlement>(getGetStrk20CreditSettlementUrl(operationId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetStrk20CreditSettlementQueryKey = (operationId: string,) => {
-    return [
-    `/api/privacy-accounts/settlements/${operationId}`
-    ] as const;
-    }
-
-
-export const getGetStrk20CreditSettlementQueryOptions = <TData = Awaited<ReturnType<typeof getStrk20CreditSettlement>>, TError = ErrorType<ApiError>>(operationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStrk20CreditSettlement>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetStrk20CreditSettlementQueryKey(operationId);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStrk20CreditSettlement>>> = ({ signal }) => getStrk20CreditSettlement(operationId, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: operationId !== null && operationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStrk20CreditSettlement>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetStrk20CreditSettlementQueryResult = NonNullable<Awaited<ReturnType<typeof getStrk20CreditSettlement>>>
-export type GetStrk20CreditSettlementQueryError = ErrorType<ApiError>
-
-
-export function useGetStrk20CreditSettlement<TData = Awaited<ReturnType<typeof getStrk20CreditSettlement>>, TError = ErrorType<ApiError>>(
- operationId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStrk20CreditSettlement>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getStrk20CreditSettlement>>,
-          TError,
-          Awaited<ReturnType<typeof getStrk20CreditSettlement>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetStrk20CreditSettlement<TData = Awaited<ReturnType<typeof getStrk20CreditSettlement>>, TError = ErrorType<ApiError>>(
- operationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStrk20CreditSettlement>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getStrk20CreditSettlement>>,
-          TError,
-          Awaited<ReturnType<typeof getStrk20CreditSettlement>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetStrk20CreditSettlement<TData = Awaited<ReturnType<typeof getStrk20CreditSettlement>>, TError = ErrorType<ApiError>>(
- operationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStrk20CreditSettlement>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Read the authenticated wallet's exact pending NullToken settlement
- */
-
-export function useGetStrk20CreditSettlement<TData = Awaited<ReturnType<typeof getStrk20CreditSettlement>>, TError = ErrorType<ApiError>>(
- operationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStrk20CreditSettlement>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetStrk20CreditSettlementQueryOptions(operationId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const getSubmitStrk20CreditTransactionUrl = (operationId: string,) => {
-
-
-
-
-  return `/api/privacy-accounts/settlements/${operationId}/strk20-credit`
-}
-
-/**
- * The wallet transaction is only a submission; the server worker verifies its accepted-L1 Deposit event before OApp confirmation.
- * @summary Queue a user-approved STRK20 Wallet API transaction for verified settlement
- */
-export const submitStrk20CreditTransaction = async (operationId: string,
-    strk20CreditInput: Strk20CreditInput, options?: Parameters<typeof customFetch>[1]): Promise<Strk20CreditJob> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<Strk20CreditJob>(getSubmitStrk20CreditTransactionUrl(operationId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(strk20CreditInput)
-  }
-);}
-
-
-
-
-
-export const getSubmitStrk20CreditTransactionMutationKey = () => ['submitStrk20CreditTransaction'] as const;
-
-export const getSubmitStrk20CreditTransactionMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitStrk20CreditTransaction>>, TError,SubmitStrk20CreditTransactionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof submitStrk20CreditTransaction>>, TError,SubmitStrk20CreditTransactionMutationVariables, TContext> => {
-
-const mutationKey = getSubmitStrk20CreditTransactionMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitStrk20CreditTransaction>>, SubmitStrk20CreditTransactionMutationVariables> = (props) => {
-          const {operationId,data} = props ?? {};
-
-          return  submitStrk20CreditTransaction(operationId,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SubmitStrk20CreditTransactionMutationResult = NonNullable<Awaited<ReturnType<typeof submitStrk20CreditTransaction>>>
-    export type SubmitStrk20CreditTransactionMutationBody = BodyType<Strk20CreditInput>
-    export type SubmitStrk20CreditTransactionMutationError = ErrorType<ApiError>
-    export type SubmitStrk20CreditTransactionMutationVariables = {operationId: string;data: BodyType<Strk20CreditInput>}
-
-    /**
- * @summary Queue a user-approved STRK20 Wallet API transaction for verified settlement
- */
-export const useSubmitStrk20CreditTransaction = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitStrk20CreditTransaction>>, TError,SubmitStrk20CreditTransactionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof submitStrk20CreditTransaction>>,
-        TError,
-        SubmitStrk20CreditTransactionMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSubmitStrk20CreditTransactionMutationOptions(options), queryClient);
-    }
-
-export const getRevokePrivacyAccountSessionUrl = () => {
-
-
-
-
-  return `/api/privacy-accounts/logout`
-}
-
-/**
- * @summary Revoke the current privacy-account session
- */
-export const revokePrivacyAccountSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
-
-  return customFetch<void>(getRevokePrivacyAccountSessionUrl(),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
-
-export const getRevokePrivacyAccountSessionMutationKey = () => ['revokePrivacyAccountSession'] as const;
-
-export const getRevokePrivacyAccountSessionMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokePrivacyAccountSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof revokePrivacyAccountSession>>, TError,void, TContext> => {
-
-const mutationKey = getRevokePrivacyAccountSessionMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokePrivacyAccountSession>>, void> = () => {
-
-
-          return  revokePrivacyAccountSession(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RevokePrivacyAccountSessionMutationResult = NonNullable<Awaited<ReturnType<typeof revokePrivacyAccountSession>>>
-
-    export type RevokePrivacyAccountSessionMutationError = ErrorType<ApiError>
-
-
-    /**
- * @summary Revoke the current privacy-account session
- */
-export const useRevokePrivacyAccountSession = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokePrivacyAccountSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof revokePrivacyAccountSession>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getRevokePrivacyAccountSessionMutationOptions(options), queryClient);
-    }
