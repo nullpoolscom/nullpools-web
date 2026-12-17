@@ -173,30 +173,6 @@ export interface ApiError {
   error: string;
 }
 
-export interface LayerZeroScanMessage {
-  /** @pattern ^0x[0-9a-fA-F]{64}$ */
-  guid: string;
-  statusName: string;
-  statusMessage: string;
-  sourceStatus: string;
-  verificationStatus: string;
-  commitStatus: string;
-  destinationStatus: string;
-  /** @minimum 0 */
-  sourceEndpointId: number;
-  /** @minimum 0 */
-  destinationEndpointId: number;
-  /** @nullable */
-  sourceTransactionHash: string | null;
-  /** @nullable */
-  destinationTransactionHash: string | null;
-}
-
-export interface LayerZeroScanMessages {
-  messages: LayerZeroScanMessage[];
-  checkedAt: string;
-}
-
 export interface PoolAssetRegistrationInput {
   /** @pattern ^0x[0-9a-fA-F]{64}$ */
   transactionHash: string;

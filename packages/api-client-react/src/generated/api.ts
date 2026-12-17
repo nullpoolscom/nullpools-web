@@ -27,7 +27,6 @@ import type {
 import type {
   ApiError,
   HealthStatus,
-  LayerZeroScanMessages,
   PoolAssetRegistrationInput,
   PoolAssetRegistrations,
   PrivacyAccountAuthorization,
@@ -349,108 +348,6 @@ export const useProxyStarknetReadRpc = <TError = ErrorType<ApiError>,
       > => {
       return useMutation(getProxyStarknetReadRpcMutationOptions(options), queryClient);
     }
-
-export const getGetLayerZeroMessageStatusUrl = (txHash: string,) => {
-
-
-
-
-  return `/api/layerzero/messages/tx/${txHash}`
-}
-
-/**
- * Returns indexed LayerZero source, DVN verification, commit, and destination execution states. It does not prove Starknet application settlement or STRK20 private-note credit.
- * @summary Read LayerZero Scan delivery states for a Robinhood transaction
- */
-export const getLayerZeroMessageStatus = async (txHash: string, options?: Parameters<typeof customFetch>[1]): Promise<LayerZeroScanMessages> => {
-
-  return customFetch<LayerZeroScanMessages>(getGetLayerZeroMessageStatusUrl(txHash),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetLayerZeroMessageStatusQueryKey = (txHash: string,) => {
-    return [
-    `/api/layerzero/messages/tx/${txHash}`
-    ] as const;
-    }
-
-
-export const getGetLayerZeroMessageStatusQueryOptions = <TData = Awaited<ReturnType<typeof getLayerZeroMessageStatus>>, TError = ErrorType<ApiError>>(txHash: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLayerZeroMessageStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetLayerZeroMessageStatusQueryKey(txHash);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLayerZeroMessageStatus>>> = ({ signal }) => getLayerZeroMessageStatus(txHash, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: txHash !== null && txHash !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLayerZeroMessageStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetLayerZeroMessageStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getLayerZeroMessageStatus>>>
-export type GetLayerZeroMessageStatusQueryError = ErrorType<ApiError>
-
-
-export function useGetLayerZeroMessageStatus<TData = Awaited<ReturnType<typeof getLayerZeroMessageStatus>>, TError = ErrorType<ApiError>>(
- txHash: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLayerZeroMessageStatus>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getLayerZeroMessageStatus>>,
-          TError,
-          Awaited<ReturnType<typeof getLayerZeroMessageStatus>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetLayerZeroMessageStatus<TData = Awaited<ReturnType<typeof getLayerZeroMessageStatus>>, TError = ErrorType<ApiError>>(
- txHash: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLayerZeroMessageStatus>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getLayerZeroMessageStatus>>,
-          TError,
-          Awaited<ReturnType<typeof getLayerZeroMessageStatus>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetLayerZeroMessageStatus<TData = Awaited<ReturnType<typeof getLayerZeroMessageStatus>>, TError = ErrorType<ApiError>>(
- txHash: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLayerZeroMessageStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Read LayerZero Scan delivery states for a Robinhood transaction
- */
-
-export function useGetLayerZeroMessageStatus<TData = Awaited<ReturnType<typeof getLayerZeroMessageStatus>>, TError = ErrorType<ApiError>>(
- txHash: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLayerZeroMessageStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetLayerZeroMessageStatusQueryOptions(txHash,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
 
 export const getGetPoolAssetRegistrationsUrl = (poolId: string,) => {
 
