@@ -102,9 +102,9 @@ test('GeckoTerminal fills in when DexScreener has no price, and a failed source 
     assert.equal((await fetchTokenLookup('base', tok(3))).status, 'notfound');
     // thin reserves: no trusted price
     assert.equal(summarizeGeckoToken(gecko('4', '900'))?.priceUsd, null);
-    // a chain GeckoTerminal does not list gets DexScreener only
-    assert.equal(geckoNetwork('blast'), null);
+    // a chain GeckoTerminal does not list (none of ours today) gets DexScreener only
+    assert.equal(geckoNetwork('unlisted-chain'), null);
     globalThis.fetch = (async () => new Response('[]', { status: 200 })) as typeof fetch;
-    assert.equal((await fetchTokenLookup('blast', tok(4))).status, 'notfound');
+    assert.equal((await fetchTokenLookup('unlisted-chain', tok(4))).status, 'notfound');
   } finally { globalThis.fetch = real; }
 });
