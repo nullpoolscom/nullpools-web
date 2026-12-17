@@ -1,4 +1,4 @@
-import { useFeeQuote } from './feeQuote';
+import { feeFor, relayGate, useFeeQuote } from './feeQuote';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { formatUnits, isAddress, type Address } from 'viem';
 import { activeEvmChains, explorerTxUrl, type EvmChainInfo } from '../../lib/evmChains';
@@ -15,7 +15,7 @@ import { DELIVERY_LABEL, sendSigned, useAction, type Delivery } from './actions'
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Options } from './Dialogs';
-import { ChainPicker, Modal, NotDeployed, Progress, SuccessMark, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
+import { BalanceLine, ChainPicker, Modal, NotDeployed, Progress, SuccessMark, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
 
 const routeChains = activeEvmChains.filter((c) => NATIVE_ROUTE_ASSET[c.chainId]);
 const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour12: false });
@@ -260,6 +260,7 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
   const fee = RELAYER_FEE_BPS;
   const quote = useFeeQuote(chain, view);
   const [via, setVia] = useState<Delivery>('feed');
+  const [picked, setPicked] = useState(false);
   const a = useAction();
   const getWallet = useWalletClient(link, chain);
 
@@ -276,7 +277,8 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
   const tooMuch = kind === 'withdraw' && parsed !== null && parsed > have;
   const deployed = !!chain.vault && ctx.activation.of(chain) !== 'inactive';
   const quoteOk = !!q.q && q.q.belowMin === null;
-  const ready = deployed && !!vaultAsset && parsed !== null && parsed > 0n && !tooMuch && quoteOk && (kind === 'deposit' || destOk);
+  const gate = kind === 'withdraw' ? relayGate(quote, via, NATIVE_TOKEN, 18, chain.nativeSymbol, parsed) : undefined;
+  const ready = deployed && !!vaultAsset && parsed !== null && parsed > 0n && !tooMuch && !gate?.tooSmall && quoteOk && (kind === 'deposit' || destOk);
   const title = kind === 'deposit' ? 'Private deposit' : 'Private withdraw';
 
   const create = () => a.run(async (step) => {
@@ -291,7 +293,7 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
       return { message: 'Route ready.' };
     }
     // The fee is read once: the amount sent to the exchange and the fee the order signs must come from the same number.
-    const gross = parsed; const fixedFee = quote.feeOf(NATIVE_TOKEN, gross); const net = gross - fixedFee;
+    const gross = parsed; const fixedFee = feeFor(quote, via)(NATIVE_TOKEN, gross); const net = gross - fixedFee;
     if (net <= 0n) throw new Error('The amount is too small to cover the relayer fee.');
     const rec = await createRoute(routeApi, { ...common, kind, amount: formatUnits(net, 18), finalTo: dest, refundFirst: dest });
     setRouteId(rec.id);
@@ -320,8 +322,8 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
           <div>
             <span className={fieldLabel}>Amount ({(kind === 'deposit' ? other : chain).nativeSymbol})</span>
             <input inputMode="decimal" className={inputClass} placeholder="0.0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount" />
-            {kind === 'withdraw' && <p className="mt-2 text-[10px] text-[#8b8499]">In vault: {formatAmount(have, 18)} {chain.nativeSymbol}{have > 0n && <button className="ml-2 underline" onClick={() => setAmount(formatAmount(have, 18, 18))}>Max</button>}</p>}
-            {tooMuch && <p className="mt-1 text-[12px] text-[#ff9b86]">More than your vault balance.</p>}
+            {kind === 'withdraw' && <BalanceLine have={have} decimals={18} symbol={chain.nativeSymbol} onPick={setAmount} />}
+            {tooMuch && <p className="mt-1 text-[12px] text-[#ff9b86]">More than your ledger balance.</p>}
           </div>
           <QuoteLine s={q} toTicker={to?.ticker.toUpperCase() ?? ''} />
           {kind === 'withdraw' && (
@@ -330,10 +332,10 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
               {!destOk && addr.trim() !== '' && <span className="mt-1 block text-[11px] text-[#ff9b86]">Not a valid address.</span>}
             </label>
           )}
-          {kind === 'withdraw' && <Options via={via} setVia={setVia} ledger={stark.configured} />}
+          {kind === 'withdraw' && <Options via={via} setVia={setVia} gate={gate} picked={picked} setPicked={setPicked} ledger={stark.configured} />}
           <Disclosure />
           {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
-          {a.busy ? <Progress step={a.step} /> : kind === 'deposit' || link.address !== undefined || via === 'feed' ? (
+          {a.busy ? <Progress step={a.step} /> : kind === 'deposit' || (picked && (link.address !== undefined || via === 'feed')) ? (
             <button className={primaryBtn + ' w-full'} disabled={!ready} onClick={() => void create()}>{kind === 'deposit' ? 'Create route' : 'Sign and start route'}</button>
           ) : null}
           <Resume ctx={ctx} kind={kind} open={setRouteId} />

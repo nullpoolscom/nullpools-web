@@ -1,4 +1,4 @@
-import { feeNote, useFeeQuote } from './feeQuote';
+import { feeFor, feeNote, relayGate, useFeeQuote } from './feeQuote';
 import { useEffect, useMemo, useState } from 'react';
 import type { Address } from 'viem';
 import { MIN_PRICE_LIQUIDITY_USD, matchingAmount, priceAddressFor, toInputString } from '../../lib/market/dexscreener';
@@ -11,7 +11,7 @@ import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Done, Options } from './Dialogs';
-import { ChainPicker, DetailRow, Modal, NotDeployed, Progress, TokenPicker, fieldLabel, primaryBtn } from './kit';
+import { BalanceLine, ChainPicker, DetailRow, Modal, NotDeployed, Progress, TokenPicker, fieldLabel, primaryBtn } from './kit';
 
 export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => void }) {
   const { chain, setChain, account, view, link, stark } = ctx;
@@ -22,6 +22,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
   const fee = RELAYER_FEE_BPS;
   const quote = useFeeQuote(chain, view);
   const [via, setVia] = useState<Delivery>('feed');
+  const [picked, setPicked] = useState(false);
   const [exists, setExists] = useState<boolean | null>(null);
   const run = useAction();
   const getWallet = useWalletClient(link, chain);
@@ -35,6 +36,9 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
   const haveB = metaB ? view.vault[metaB.address.toLowerCase()] ?? 0n : 0n;
   const same = metaA && metaB && metaA.address.toLowerCase() === metaB.address.toLowerCase();
   const short = (parsedA !== null && parsedA > haveA) || (parsedB !== null && parsedB > haveB);
+  const sortedFirst = metaA && metaB ? (metaA.address.toLowerCase() < metaB.address.toLowerCase() ? 'A' : 'B') : null;
+  const feeMeta = sortedFirst === 'A' ? metaA : sortedFirst === 'B' ? metaB : undefined;
+  const gate = feeMeta ? relayGate(quote, via, feeMeta.address as Address, feeMeta.decimals, feeMeta.symbol, sortedFirst === 'A' ? parsedA : parsedB) : undefined;
 
   // Market prices (DexScreener) fill the other side with the same USD value. Either amount can still be edited by hand.
   const infoA = useTokenLookup(chain.id, priceAddressFor(chain.chainId, chain.nativeSymbol, metaA, view.tokens));
@@ -79,7 +83,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
     const [t0, t1] = sortTokens(metaA.address as Address, metaB.address as Address);
     const aIsT0 = t0.toLowerCase() === metaA.address.toLowerCase();
     step('Signing with your ML-DSA key');
-    const signed = signCreateMarket({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: quote.feeOf }, {
+    const signed = signCreateMarket({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: feeFor(quote, via) }, {
       token0: t0, token1: t1, amount0: aIsT0 ? parsedA : parsedB, amount1: aIsT0 ? parsedB : parsedA,
     });
     const done = await sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
@@ -94,7 +98,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
         <input inputMode="decimal" className="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-[#746d89]" placeholder="0.0" value={value} onChange={(e) => set(e.target.value)} aria-label={`${label} amount`} />
         <div className="w-[130px]"><TokenPicker chain={chain} value={tok} onChange={setTok} options={other ? options.filter((o) => o.address.toLowerCase() !== other.toLowerCase()) : options} onImport={view.addToken} /></div>
       </div>
-      {meta && <p className="mt-2 text-[10px] text-[#8b8499]">In vault: {formatAmount(have, meta.decimals)} {meta.symbol}</p>}
+      {meta && <BalanceLine have={have} decimals={meta.decimals} symbol={meta.symbol} onPick={set} />}
     </div>
   );
 
@@ -115,10 +119,10 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
           </div>
           {exists && <p className="text-[12px] text-[#ffb49b]">A market for this pair already exists on {chain.name}. Open it under Shadow markets and add liquidity instead.</p>}
           {same && <p className="text-[12px] text-[#ff9b86]">Pick two different tokens.</p>}
-          <Options via={via} setVia={setVia} ledger={stark.configured} note={sorted && parsedA !== null && parsedB !== null ? (sorted[0].address === metaA?.address ? feeNote(quote, sorted[0].address as Address, sorted[0].symbol, sorted[0].decimals, parsedA) : feeNote(quote, sorted[0].address as Address, sorted[0].symbol, sorted[0].decimals, parsedB)) : null} />
-          {short && <p className="text-[12px] text-[#ff9b86]">More than your vault balance. Deposit first.</p>}
+          <Options via={via} setVia={setVia} gate={gate} picked={picked} setPicked={setPicked} ledger={stark.configured} note={sorted && parsedA !== null && parsedB !== null ? (sorted[0].address === metaA?.address ? feeNote(quote, sorted[0].address as Address, sorted[0].symbol, sorted[0].decimals, parsedA) : feeNote(quote, sorted[0].address as Address, sorted[0].symbol, sorted[0].decimals, parsedB)) : null} />
+          {short && <p className="text-[12px] text-[#ff9b86]">More than your ledger balance. Deposit first.</p>}
           {run.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{run.error}</p>}
-          {run.busy ? <Progress step={run.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || !!same || !priced || exists === true || parsedA === null || parsedB === null || short || shares <= MINIMUM_LIQUIDITY || (via === 'self' && !link.address)} onClick={() => void submit()}>Sign and create market</button>}
+          {run.busy ? <Progress step={run.step} /> : !picked ? null : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || !!same || !priced || exists === true || parsedA === null || parsedB === null || short || !!gate?.tooSmall || shares <= MINIMUM_LIQUIDITY || (via === 'self' && !link.address)} onClick={() => void submit()}>Sign and create market</button>}
         </div>
       )}
     </Modal>

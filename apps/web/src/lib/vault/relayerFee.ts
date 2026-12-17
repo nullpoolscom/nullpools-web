@@ -40,17 +40,21 @@ export function gasCostWei(p: Pick<FeePricing, 'gasPriceWei' | 'firstAction'>): 
   return (p.gasPriceWei * (p.firstAction ? FIRST_ACTION_GAS : ACTION_GAS) * GAS_MARGIN_PCT) / 100n;
 }
 
-/** The gas part of the fee in raw units of `token`, or null when no price exists. Throws PriceUnavailableError when the price call failed. */
-export function gasFeeInToken(p: FeePricing, token: Address): bigint | null {
-  const cost = gasCostWei(p);
-  if (token.toLowerCase() === NATIVE_TOKEN) return cost;
+/** `wei` of the chain's native coin worth of value in raw units of `token`, or null when no price exists. Throws PriceUnavailableError when a price call failed. */
+export function weiInToken(p: FeePricing, token: Address, wei: bigint): bigint | null {
+  if (token.toLowerCase() === NATIVE_TOKEN) return wei;
   const t = p.token(token);
   if (t?.usd === undefined && t !== null) throw new PriceUnavailableError();
   if (p.nativeUsd === undefined) throw new PriceUnavailableError();
   if (!t || !t.usd || !(t.usd > 0) || !p.nativeUsd || !(p.nativeUsd > 0)) return null;
-  const nativeAmount = Number(cost) / 1e18;
+  const nativeAmount = Number(wei) / 1e18;
   const raw = Math.ceil(((nativeAmount * p.nativeUsd) / t.usd) * 10 ** t.decimals);
   return Number.isFinite(raw) && raw > 0 ? BigInt(raw) : null;
+}
+
+/** The gas part of the fee in raw units of `token`, or null when no price exists. Throws PriceUnavailableError when the price call failed. */
+export function gasFeeInToken(p: FeePricing, token: Address): bigint | null {
+  return weiInToken(p, token, gasCostWei(p));
 }
 
 /** Full fee for an order whose fee is taken from `amount` of `token`. */

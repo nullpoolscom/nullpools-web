@@ -3,7 +3,9 @@ import type { Address } from 'viem';
 import { priceAddressFor, fetchTokenLookup, type TokenLookup } from '../../lib/market/dexscreener';
 import { NATIVE_TOKEN } from '../../lib/vault/abi';
 import { formatAmount } from '../../lib/vault/format';
-import { gasFeeInToken, PriceUnavailableError, relayerFeeWithGas, type FeePricing } from '../../lib/vault/relayerFee';
+import { formatUnits } from 'viem';
+import { gasFeeInToken, minimumOrderAmount, PriceUnavailableError, relayerFeeWithGas, type FeePricing } from '../../lib/vault/relayerFee';
+import type { Delivery } from './actions';
 import type { EvmChainInfo } from '../../lib/evmChains';
 import { publicClientFor, type VaultView } from './data';
 
@@ -12,6 +14,8 @@ export interface FeeQuote {
   feeOf: (token: Address, amount: bigint) => bigint;
   /** True when the fee for this token is the flat 0.25% because the price service has no price for it. */
   isFlat: (token: Address) => boolean;
+  /** Smallest amount the vault accepts through a relayer for this token (fee within its 1% cap). null when there is no limit, or it cannot be worked out yet. */
+  minAmount: (token: Address) => bigint | null;
 }
 
 const REFRESH_MS = 30_000;
@@ -83,7 +87,11 @@ export function useFeeQuote(chain: EvmChainInfo, view: VaultView): FeeQuote {
     if (!pricing) return false;
     try { return gasFeeInToken(pricing, token) === null; } catch { return false; }
   }, [pricing]);
-  return useMemo(() => ({ feeOf, isFlat }), [feeOf, isFlat]);
+  const minAmount = useCallback((token: Address): bigint | null => {
+    if (!pricing) return null;
+    try { return minimumOrderAmount(pricing, token); } catch { return null; }
+  }, [pricing]);
+  return useMemo(() => ({ feeOf, isFlat, minAmount }), [feeOf, isFlat, minAmount]);
 }
 
 /** One line telling the person what the relayer fee will be for this order, or why it cannot be worked out yet. */
@@ -96,4 +104,27 @@ export function feeNote(q: FeeQuote, token: Address, symbol: string, decimals: n
   } catch (e) {
     return e instanceof PriceUnavailableError ? 'The fee is being worked out. If this stays, the price service or the chain RPC is not answering.' : (e as Error).message;
   }
+}
+
+/** Executing it yourself pays no relayer, so the signed fee is zero and there is no minimum. Every other route signs the priced fee. */
+export function feeFor(q: FeeQuote, via: Delivery): FeeQuote['feeOf'] {
+  return via === 'self' ? () => 0n : q.feeOf;
+}
+
+export interface RelayGate {
+  /** The smallest amount a relayer will take, rounded up for display; null when there is no minimum. */
+  minText: string | null;
+  symbol: string;
+  /** The entered amount is below the minimum, so a relayer could not be paid. */
+  tooSmall: boolean;
+}
+
+/** The relayer minimum for the amount the fee is taken from. Never applies when the person executes it themselves. */
+export function relayGate(q: FeeQuote, via: Delivery, token: Address, decimals: number, symbol: string, amount: bigint | null): RelayGate {
+  if (via === 'self') return { minText: null, symbol, tooSmall: false };
+  const min = q.minAmount(token);
+  if (min === null) return { minText: null, symbol, tooSmall: false };
+  const step = decimals > 6 ? 10n ** BigInt(decimals - 6) : 1n;
+  const up = ((min + step - 1n) / step) * step; // round up so typing the shown number always passes
+  return { minText: formatUnits(up, decimals), symbol, tooSmall: amount !== null && amount > 0n && amount < min };
 }

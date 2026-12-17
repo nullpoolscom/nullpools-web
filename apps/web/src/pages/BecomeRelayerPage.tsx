@@ -27,7 +27,6 @@ const settings: [string, string][] = [
   ['ACCEPT_UNPRICED_TOKENS', 'Optional. Set to 1 to also take orders paid in a token with no market price. You carry the gas risk.'],
   ['LEDGER_ADDRESS', 'Optional. Also read orders from the Starknet ledger, read only.'],
   ['HEARTBEAT', 'Optional. Set to 0 to stay off the public list of ready relayers. It is on by default.'],
-  ['FALLBACK_WAIT_SECONDS', 'Optional. Fallback mode: wait this long on an order while another relayer is ready. Unset means always act.'],
 ];
 
 const steps: { Icon: typeof Eye; title: string; text: string; skip: string }[] = [
@@ -86,7 +85,7 @@ function balancedRows<T extends { id: number | string; name: string }>(list: rea
   return out.map((row) => row.sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0)));
 }
 
-interface ReadyRelayer { address: string; chainIds: number[]; lastSeen: number; isDefault: boolean }
+interface ReadyRelayer { address: string; chainIds: number[]; lastSeen: number }
 
 const chainName = new Map(activeEvmChains.map((c) => [c.chainId, c.name]));
 const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -126,7 +125,7 @@ function ReadyRelayers() {
             <span className="rp-live-dot" aria-hidden="true" />
             <div>
               <b>{shortAddr(r.address)}</b>
-              <small>{r.isDefault ? 'Nullpools default relayer. ' : ''}{shown}</small>
+              <small>{shown}</small>
             </div>
             <em>{Math.max(0, now - r.lastSeen)}s ago</em>
           </li>
@@ -288,7 +287,7 @@ export default function BecomeRelayerPage() {
 
       <section className="section" aria-labelledby="rp-live">
         <SectionHead title={<span id="rp-live">Relayers online now.</span>}>
-          Each relayer signs a heartbeat every 20 seconds. This lists the ones that did in the last minute. It shows the process is up, not that its wallet has gas. The default relayer from the Nullpools team only takes an order when no other relayer is online, or after it has waited on it.
+          Each relayer signs a heartbeat every 20 seconds. This lists the ones that did in the last minute. It shows the process is up, not that its wallet has gas.
         </SectionHead>
         <Reveal className="rp-panel"><ReadyRelayers /></Reveal>
       </section>

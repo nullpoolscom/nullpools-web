@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'framer-motion';
-import { Activity, ArrowLeftRight, Droplets, Globe, KeyRound, LayoutDashboard, Lock, Menu, Network, Store, UserRound, X } from 'lucide-react';
+import { Activity, ArrowLeftRight, Droplets, Globe, KeyRound, LayoutDashboard, Lock, Menu, Network, Radio, Store, UserRound, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
@@ -18,6 +18,7 @@ import PrivateRouteDialog from './PrivateRouteDialog';
 import TransferDepositDialog from './TransferDepositDialog';
 import { useMarkets } from './markets';
 import NetworkSection from './NetworkSection';
+import FeedSection from './FeedSection';
 import OrdersSection from './OrdersSection';
 import Overview from './Overview';
 import { LiquiditySection, MarketsSection } from './Markets';
@@ -30,6 +31,7 @@ const NAV: { id: Section; label: string; icon: ReactNode }[] = [
   { id: 'liquidity', label: 'Liquidity', icon: <Droplets size={17} /> },
   { id: 'markets', label: 'Shadow markets', icon: <Store size={17} /> },
   { id: 'orders', label: 'Orders', icon: <Activity size={17} /> },
+  { id: 'feed', label: 'Feed', icon: <Radio size={17} /> },
   { id: 'chains', label: 'Chains', icon: <Globe size={17} /> },
   { id: 'network', label: 'Network', icon: <Network size={17} /> },
   { id: 'account', label: 'Account', icon: <KeyRound size={17} /> },
@@ -105,7 +107,7 @@ export default function AppShell({ link }: { link: WalletLink }) {
 
   const body = {
     overview: <Overview ctx={ctx} />, swap: <SwapSection ctx={ctx} />, liquidity: <LiquiditySection ctx={ctx} />, markets: <MarketsSection ctx={ctx} />,
-    orders: <OrdersSection ctx={ctx} />, chains: <ChainsSection ctx={ctx} />, network: <NetworkSection />, account: <AccountSection ctx={ctx} />,
+    orders: <OrdersSection ctx={ctx} />, feed: <FeedSection ctx={ctx} />, chains: <ChainsSection ctx={ctx} />, network: <NetworkSection />, account: <AccountSection ctx={ctx} />,
   }[section];
 
   const nav = (
@@ -136,7 +138,7 @@ export default function AppShell({ link }: { link: WalletLink }) {
 
       <main className="relative mx-auto w-full max-w-[1080px] px-4 py-8 sm:px-8 lg:ml-[240px] lg:w-[calc(100%-240px)] lg:max-w-none lg:px-12 lg:py-12">
         <div className="mx-auto max-w-[1000px]">
-          {['swap', 'liquidity', 'markets', 'orders'].includes(section) && activation.of(chain) === 'inactive' && (
+          {['swap', 'liquidity', 'markets', 'orders', 'feed'].includes(section) && activation.of(chain) === 'inactive' && (
             <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-[#ff8d70]/25 bg-[#ff8d70]/[.06] px-4 py-3 text-[12px] text-[#d9bdb4]">
               <span className="flex-1">The pool is not deployed on {chain.name} yet. Deploy it from your wallet (you pay the one-time gas), or pick a chain where it is deployed.</span>
               <button className="rounded-lg border border-white/[.14] px-3 py-1.5 font-semibold text-white hover:bg-white/[.08]" onClick={() => setActivating(chain)}>Deploy on {chain.name}</button>

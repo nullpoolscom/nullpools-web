@@ -7,7 +7,7 @@ import type { ActivationView } from './activation';
 import type { MarketsView } from './markets';
 import type { useShadowAccount } from './useShadowAccount';
 
-export type Section = 'overview' | 'swap' | 'liquidity' | 'markets' | 'orders' | 'chains' | 'network' | 'account';
+export type Section = 'overview' | 'swap' | 'liquidity' | 'markets' | 'orders' | 'feed' | 'chains' | 'network' | 'account';
 export type DialogKind = 'deposit' | 'withdraw' | 'transfer-deposit' | 'route-deposit' | 'route-withdraw' | 'create-market' | null;
 
 export interface AppCtx {

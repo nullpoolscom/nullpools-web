@@ -16,6 +16,17 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-17',
+    title: 'Anyone can relay from the app, and there is no default relayer',
+    summary: 'The new Feed page lists every open order and lets anyone execute one from their own wallet. The fallback mode and the team-run default relayer are gone.',
+    items: [
+      'The Feed page lists every open order on a chain. Before it asks your wallet it dry-runs the transaction and shows the fee you earn, the real gas and what is left. You pay the gas up front and the fee in the order is paid to your wallet when the transaction succeeds.',
+      'The relayer no longer has a fallback mode and the API no longer marks a default relayer. Orders in the relayer feed are executed by whoever runs a relayer or uses the Feed page.',
+      'An order you execute yourself signs no relayer fee, so it has no minimum amount. An order sent through a relayer shows its minimum amount before you sign, and the app points to executing it yourself when the amount is too small.',
+    ],
+    source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
+  },
+  {
+    date: '2026-12-17',
     title: 'Fallback relayer and a public list of ready relayers',
     summary: 'A relayer can now run as a fallback that only steps in when no other relayer is online, and the API lists which relayers are ready.',
     items: [

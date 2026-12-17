@@ -25,6 +25,24 @@ export interface FeedOrder {
   reportedTx: Hex | null;
 }
 
+/** An order as the relayer feed serves it, with everything a relayer needs to submit it. */
+export interface RelayableOrder extends FeedOrder {
+  publicKey: Hex;
+  signature: Hex;
+  route: { target: Address; data: Hex } | null;
+}
+
+/** Every open order on a chain's vault, whoever signed it. Most profitable first. */
+export async function listAllOrders(chainId: number, vault: Address, f: typeof fetch = fetch): Promise<RelayableOrder[]> {
+  const res = await json<{ orders: RelayableOrder[] }>(await f(`${API}/orders?chainId=${chainId}&vault=${vault}&limit=200`));
+  return res.orders;
+}
+
+/** Tells the feed which transaction executed an order, so the signer sees it as done. A failure here changes nothing on chain. */
+export async function reportOrderTx(id: Hex, txHash: Hex, f: typeof fetch = fetch): Promise<void> {
+  await f(`${API}/orders/${id}/tx`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txHash }) }).catch(() => undefined);
+}
+
 export async function postOrder(body: Record<string, unknown>, f: typeof fetch = fetch): Promise<FeedOrder> {
   return json(await f(`${API}/orders`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }));
 }

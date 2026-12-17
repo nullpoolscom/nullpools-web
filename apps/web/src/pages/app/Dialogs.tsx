@@ -1,5 +1,5 @@
 import ConnectHint from './ConnectHint';
-import { feeNote, useFeeQuote } from './feeQuote';
+import { feeFor, feeNote, relayGate, useFeeQuote, type RelayGate } from './feeQuote';
 import { useMemo, useState } from 'react';
 import { isAddress, type Address } from 'viem';
 import { explorerTxUrl } from '../../lib/evmChains';
@@ -10,7 +10,7 @@ import { DELIVERY_LABEL, sendSigned, useAction, type Delivery } from './actions'
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { AccountGate } from './AccountSection';
-import { ChainPicker, Modal, NotDeployed, Progress, SuccessMark, TokenPicker, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
+import { BalanceLine, ChainPicker, Modal, NotDeployed, Progress, SuccessMark, TokenPicker, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
 
 export function Done({ done, chain, onClose }: { done: { message: string; hash?: string }; chain: AppCtx['chain']; onClose: () => void }) {
   return (
@@ -120,13 +120,14 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
   const parsed = meta ? parseAmount(amount, meta.decimals) : null;
   const have = meta ? view.vault[meta.address.toLowerCase()] ?? 0n : 0n;
   const dest = to.trim() || link.address || '';
+  const gate = meta ? relayGate(quote, via, meta.address as Address, meta.decimals, meta.symbol, parsed) : undefined;
   const destOk = isAddress(dest, { strict: false });
   const options = useMemo(() => view.tokens.map((t) => ({ address: t.address, symbol: t.symbol })), [view.tokens]);
 
   const submit = () => a.run(async (step) => {
     if (!account || !chain.vault || !meta || parsed === null) throw new Error('Check the amount and destination.');
     step('Signing with your ML-DSA key');
-    const signed = signWithdraw({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: quote.feeOf }, { token: meta.address as Address, amount: parsed, to: dest as Address });
+    const signed = signWithdraw({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: feeFor(quote, via) }, { token: meta.address as Address, amount: parsed, to: dest as Address });
     return sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
   });
 
@@ -144,30 +145,51 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
               <input inputMode="decimal" className="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-[#746d89]" placeholder="0.0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount" />
               <div className="w-[130px]"><TokenPicker chain={chain} value={token} onChange={setToken} options={options} onImport={view.addToken} /></div>
             </div>
-            {meta && <p className="mt-2 text-[10px] text-[#8b8499]">In vault: {formatAmount(have, meta.decimals)} {meta.symbol}</p>}
+            {meta && <BalanceLine have={have} decimals={meta.decimals} symbol={meta.symbol} onPick={setAmount} />}
           </div>
           <label className="block"><span className={fieldLabel}>Send to</span><input className={inputClass} placeholder={link.address ?? '0x… destination address'} value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} /></label>
-          <Options via={via} setVia={setVia} ledger={stark.configured} delivery={false} note={meta ? feeNote(quote, meta.address as Address, meta.symbol, meta.decimals, parsed) : null} />
-          {parsed !== null && parsed > have && <p className="text-[12px] text-[#ff9b86]">More than your vault balance.</p>}
+          <Options via={via} setVia={setVia} gate={gate} ledger={stark.configured} delivery={false} note={meta ? feeNote(quote, meta.address as Address, meta.symbol, meta.decimals, parsed) : null} />
+          {parsed !== null && parsed > have && <p className="text-[12px] text-[#ff9b86]">More than your ledger balance.</p>}
           {!a.busy && <button type="button" className="text-[12px] text-[#9d96b2] underline underline-offset-4" onClick={() => setStep('choose')}>Back to withdraw options</button>}
           {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
-          {a.busy ? <Progress step={a.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || ctx.activation.of(chain) === 'inactive' || parsed === null || parsed === 0n || parsed > have || !destOk} onClick={() => void submit()}>Sign and send</button>}
+          {a.busy ? <Progress step={a.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || ctx.activation.of(chain) === 'inactive' || parsed === null || parsed === 0n || parsed > have || !destOk || !!gate?.tooSmall} onClick={() => void submit()}>Sign and send</button>}
         </div>
       )}
     </Modal>
   );
 }
 
-export function Options({ via, setVia, ledger, delivery = true, note }: { via: Delivery; setVia: (d: Delivery) => void; ledger: boolean; delivery?: boolean; note?: string | null }) {
+const deliveryHint = (d: Delivery, ledger: boolean) => (d === 'feed' ? (ledger ? 'No wallet or gas. Nullpools posts it to the public Starknet ledger from its own wallet, and a relayer picks it up. Your wallet never appears.' : 'No wallet or gas. A relayer picks it up.') : d === 'ledger' ? 'Posted on Starknet with your own Starknet wallet, so it does not depend on Nullpools. Relayers read it from there.' : 'You send it yourself from an EVM wallet and pay the gas.');
+
+/** The relayer fee note and the delivery choice. Until a method is picked only the two options show; the caller keeps its submit button hidden until `picked` is true. */
+export function Options({ via, setVia, ledger, delivery = true, note, picked = true, setPicked, gate }: { via: Delivery; setVia: (d: Delivery) => void; ledger: boolean; delivery?: boolean; note?: string | null; picked?: boolean; setPicked?: (p: boolean) => void; gate?: RelayGate }) {
   const deliveries: Delivery[] = ['feed', 'self'];
   return (
     <div className="space-y-4">
-      <p className="rounded-xl border border-white/[.1] bg-white/[.03] px-3 py-2.5 text-[11px] leading-5 text-[#8b8499]"><span className="font-semibold text-[#e9e4f5]">Relayer fee: network gas + 20%, plus 0.2% of the amount.</span> Signed inside your order. It pays whoever submits the order and covers their gas. {note ?? 'The vault never takes more than 1% of an order.'}</p>
-      {delivery && <div><span className={fieldLabel}>Deliver through</span>
-        <div className={`grid gap-2 ${deliveries.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>{deliveries.map((d) => <button key={d} type="button" onClick={() => setVia(d)} aria-pressed={via === d} className={`rounded-xl border px-3 py-2.5 text-[12px] font-semibold transition ${via === d ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03] hover:bg-white/[.06]'}`}>{DELIVERY_LABEL[d]}</button>)}</div>
-        {via !== 'feed' && <p className={`${warnBox} mt-2`}>{via === 'ledger' ? 'Your Starknet wallet posts this order, so that wallet becomes visibly linked to your account.' : 'Your EVM wallet sends this transaction, so that wallet becomes visibly linked to your account.'} Use the relayer feed to keep them apart.</p>}
-        <p className="mt-2 text-[10px] leading-5 text-[#8b8499]">{via === 'feed' ? (ledger ? 'No wallet or gas. Nullpools posts it to the public Starknet ledger from its own wallet, and a relayer picks it up. Your wallet never appears.' : 'No wallet or gas. A relayer picks it up.') : via === 'ledger' ? 'Posted on Starknet with your own Starknet wallet, so it does not depend on Nullpools. Relayers read it from there.' : 'You send it yourself from an EVM wallet and pay the gas.'}</p>
-      </div>}
+      {delivery && picked && via === 'self' ? (
+        <p className="rounded-xl border border-white/[.1] bg-white/[.03] px-3 py-2.5 text-[11px] leading-5 text-[#8b8499]"><span className="font-semibold text-[#e9e4f5]">No relayer fee.</span> You send it yourself and pay the network gas from your wallet, so any amount works.</p>
+      ) : (
+        <>
+          <p className="rounded-xl border border-white/[.1] bg-white/[.03] px-3 py-2.5 text-[11px] leading-5 text-[#8b8499]"><span className="font-semibold text-[#e9e4f5]">Relayer fee: network gas + 20%, plus 0.2% of the amount.</span> Signed inside your order. It pays whoever submits the order and covers their gas. {note ?? 'The vault never takes more than 1% of an order.'}</p>
+          {gate?.minText && (
+            <p className={`text-[11px] leading-5 ${gate.tooSmall ? 'text-[#ff9b86]' : 'text-[#8b8499]'}`}>
+              Minimum through a relayer: <span className="font-semibold">{gate.minText} {gate.symbol}</span>.{' '}
+              {gate.tooSmall ? (delivery ? <>This amount is too small for it. Use a larger amount, or <button type="button" className="font-semibold underline underline-offset-4" onClick={() => { setVia('self'); setPicked?.(true); }}>execute it yourself</button> with no minimum.</> : 'This amount is too small for it. Use a larger amount.') : delivery ? 'For a smaller amount, execute it yourself.' : ''}
+            </p>
+          )}
+        </>
+      )}
+      {delivery && (picked ? (
+        <div>
+          <p className="flex items-center justify-between gap-3 text-[11px] text-[#8b8499]"><span>Deliver through: <span className="font-semibold text-[#e9e4f5]">{DELIVERY_LABEL[via]}</span></span>{setPicked && <button type="button" className="underline underline-offset-4 hover:text-[#e9e4f5]" onClick={() => setPicked(false)}>Change</button>}</p>
+          {via !== 'feed' && <p className={`${warnBox} mt-2`}>{via === 'ledger' ? 'Your Starknet wallet posts this order, so that wallet becomes visibly linked to your account.' : 'Your EVM wallet sends this transaction, so that wallet becomes visibly linked to your account.'} Use the relayer feed to keep them apart.</p>}
+          <p className="mt-2 text-[10px] leading-5 text-[#8b8499]">{deliveryHint(via, ledger)}</p>
+        </div>
+      ) : (
+        <div><span className={fieldLabel}>Deliver through</span>
+          <div className={`grid gap-2 ${deliveries.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>{deliveries.map((d) => <button key={d} type="button" onClick={() => { setVia(d); setPicked?.(true); }} className="rounded-xl border border-white/[.1] bg-white/[.03] px-3 py-2.5 text-[12px] font-semibold transition hover:border-white/[.28] hover:bg-white/[.06]">{DELIVERY_LABEL[d]}</button>)}</div>
+        </div>
+      ))}
     </div>
   );
 }

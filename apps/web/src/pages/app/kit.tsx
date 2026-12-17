@@ -1,10 +1,11 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { getAddress, isAddress } from 'viem';
+import { formatUnits, getAddress, isAddress } from 'viem';
 import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
 import { searchTokens, type TokenHit } from '../../lib/market/dexscreener';
 import { useTokenInfo } from '../../lib/market/useTokenInfo';
+import { formatAmount } from '../../lib/vault/format';
 import { knownTokenLogoKey } from '../../lib/vault/knownTokens';
 import { NATIVE_TOKEN } from '../../lib/vault/abi';
 import { readTokenMeta, type TokenMeta } from '../../lib/vault/chain';
@@ -20,6 +21,26 @@ export const subCard = 'rounded-2xl border border-white/[.09] bg-white/[.025]';
 export const primaryBtn = 'inline-flex items-center justify-center gap-2 rounded-xl bg-[#a78bfa] px-4 py-3 text-sm font-bold text-[#181129] transition hover:bg-[#b9a4ff] disabled:cursor-not-allowed disabled:opacity-50';
 export const secondaryBtn = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/[.12] bg-white/[.035] px-4 py-3 text-sm font-semibold text-[#e8e1ff] transition hover:bg-white/[.08] disabled:cursor-not-allowed disabled:opacity-50';
 export const warnBox = 'rounded-xl border border-[#ff8d70]/20 bg-[#ff8d70]/[.045] p-3 text-[10px] leading-[1.7] text-[#c3aaa5]';
+
+/** The ledger balance under an amount box, with quick-fill buttons. `onPick` gets the exact amount as a plain decimal string. */
+export function BalanceLine({ have, decimals, symbol, onPick, disabled }: { have: bigint; decimals: number; symbol: string; onPick?: (amount: string) => void; disabled?: boolean }) {
+  const pick = (pct: number) => onPick?.(formatUnits(pct === 100 ? have : (have * BigInt(pct)) / 100n, decimals));
+  return (
+    <div className="mt-2 flex items-center justify-between gap-3">
+      <p className="min-w-0 truncate text-[10px] text-[#8b8499]">In ledger: {formatAmount(have, decimals)} {symbol}</p>
+      {onPick && (
+        <div className="flex shrink-0 gap-1.5">
+          {[25, 50, 100].map((pct) => (
+            <button key={pct} type="button" disabled={disabled || have === 0n} onClick={() => pick(pct)}
+              className="rounded-lg border border-white/[.16] px-2 py-0.5 text-[10px] font-bold text-[#cfc8e4] transition hover:border-white/[.32] hover:bg-white/[.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff812c]/60 disabled:cursor-not-allowed disabled:opacity-40">
+              {pct === 100 ? 'MAX' : `${pct}%`}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /* ---------- Logos ---------- */
 
@@ -148,7 +169,8 @@ const shortAddress = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
  * Opens a panel with a search field. Typing filters the list; pasting a contract address looks the token up on the chain and
  * offers it as a row to import and pick in one click. `onImport` saves the token to the user's list (the vault view's addToken).
  */
-export function TokenPicker({ value, onChange, options, chain, label, onImport }: { value: string; onChange: (address: string) => void; options: readonly TokenOption[]; chain: EvmChainInfo; label?: string; onImport?: (address: string) => Promise<void> }) {
+/** `pill` is the compact picker inside an amount box. `field` is the full-width picker that stands alone, styled like the chain picker. */
+export function TokenPicker({ value, onChange, options, chain, label, onImport, variant = 'pill' }: { value: string; onChange: (address: string) => void; options: readonly TokenOption[]; chain: EvmChainInfo; label?: string; onImport?: (address: string) => Promise<void>; variant?: 'pill' | 'field' }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const [probe, setProbe] = useState<Probe>({ state: 'idle' });
@@ -220,8 +242,8 @@ export function TokenPicker({ value, onChange, options, chain, label, onImport }
   return (
     <div ref={box} className="relative">
       {label && <span className={fieldLabel}>{label}</span>}
-      <button type="button" aria-haspopup="listbox" aria-expanded={open} disabled={options.length === 0} onClick={() => (open ? close() : setOpen(true))} className="flex w-full items-center gap-2 rounded-xl bg-[#29233f] px-3 py-2 text-xs font-bold text-[#eee9ff] disabled:opacity-50">
-        {current ? <><TokenLogo symbol={current.symbol} chain={chain} address={current.address} size={20} /><span className="flex-1 truncate text-left">{current.symbol}</span></> : <span className="flex-1 text-left">No token</span>}<ChevronDown size={13} className={`text-[#8b8499] transition ${open ? 'rotate-180' : ''}`} />
+      <button type="button" aria-haspopup="listbox" aria-expanded={open} disabled={options.length === 0} onClick={() => (open ? close() : setOpen(true))} className={variant === 'field' ? `${inputClass} flex items-center gap-3 text-left font-semibold hover:border-white/[.28] disabled:opacity-50` : 'flex w-full items-center gap-2 rounded-xl border border-white/[.16] bg-[#29233f] px-3 py-2 text-xs font-bold text-[#eee9ff] transition hover:border-white/[.32] hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff812c]/60 disabled:opacity-50'}>
+        {current ? <><TokenLogo symbol={current.symbol} chain={chain} address={current.address} size={variant === 'field' ? 22 : 20} /><span className="flex-1 truncate text-left">{current.symbol}</span></> : <span className="flex-1 text-left">No token</span>}<ChevronDown size={variant === 'field' ? 15 : 13} className={`shrink-0 text-[#b5aecb] transition ${open ? 'rotate-180' : ''}`} />
       </button>
       <AnimatePresence>
         {open && (

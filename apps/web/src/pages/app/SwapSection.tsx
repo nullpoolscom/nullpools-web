@@ -1,4 +1,4 @@
-import { feeNote, useFeeQuote } from './feeQuote';
+import { feeFor, feeNote, relayGate, useFeeQuote } from './feeQuote';
 import { ArrowDownUp } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { Address } from 'viem';
@@ -11,7 +11,7 @@ import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Options } from './Dialogs';
-import { ChainPicker, DetailRow, NotDeployed, PageTitle, Progress, SuccessMark, TokenPicker, fieldLabel, primaryBtn, subCard } from './kit';
+import { BalanceLine, ChainPicker, DetailRow, NotDeployed, PageTitle, Progress, SuccessMark, TokenPicker, fieldLabel, primaryBtn, subCard } from './kit';
 
 const QUOTE_SECONDS = 25;
 const SLIPPAGE = [50, 100, 300] as const;
@@ -25,6 +25,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
   const fee = RELAYER_FEE_BPS;
   const feeQ = useFeeQuote(chain, view);
   const [via, setVia] = useState<Delivery>('feed');
+  const [picked, setPicked] = useState(false);
   const [quote, setQuote] = useState<{ q: SwapQuote; at: number; key: string } | null>(null);
   const [left, setLeft] = useState(0);
   const [pool, setPool] = useState<Pool | null>(null);
@@ -38,6 +39,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
   const outMeta = view.tokens.find((t) => t.address.toLowerCase() === tout.toLowerCase()) ?? view.tokens.find((t) => t !== inMeta);
   const parsed = inMeta ? parseAmount(amount, inMeta.decimals) : null;
   const have = inMeta ? view.vault[inMeta.address.toLowerCase()] ?? 0n : 0n;
+  const gate = inMeta ? relayGate(feeQ, via, inMeta.address as Address, inMeta.decimals, inMeta.symbol, parsed) : undefined;
   const key = `${chain.chainId}:${inMeta?.address}:${outMeta?.address}:${amount}:${slip}`;
   const fresh = quote && quote.key === key && left > 0 ? quote.q : null;
 
@@ -90,14 +92,14 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
     const net = swapQuoteFor(live, inMeta.address as Address, parsed).net;
     if (net === 0n) throw new Error('The amount is too small for this pool.');
     step('Signing with your ML-DSA key');
-    const signed = signPoolSwap({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: feeQ.feeOf }, { tokenIn: inMeta.address as Address, tokenOut: outMeta.address as Address, amountIn: parsed, minOut: minWithSlippage(net, slip) });
+    const signed = signPoolSwap({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: feeFor(feeQ, via) }, { tokenIn: inMeta.address as Address, tokenOut: outMeta.address as Address, amountIn: parsed, minOut: minWithSlippage(net, slip) });
     return sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
   });
 
   const submit = () => send.run(async (step) => {
     if (!account || !chain.vault || !inMeta || !outMeta || parsed === null || !fresh) throw new Error('Get a fresh quote first.');
     step('Signing with your ML-DSA key');
-    const signed = signSwap({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: feeQ.feeOf }, { tokenIn: inMeta.address as Address, tokenOut: outMeta.address as Address, amountIn: parsed, minOut: fresh.minOut, route: { target: fresh.target, data: fresh.data } });
+    const signed = signSwap({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: feeFor(feeQ, via) }, { tokenIn: inMeta.address as Address, tokenOut: outMeta.address as Address, amountIn: parsed, minOut: fresh.minOut, route: { target: fresh.target, data: fresh.data } });
     const done = await sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
     setQuote(null);
     return done;
@@ -119,7 +121,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
               <input inputMode="decimal" className="min-w-0 flex-1 bg-transparent text-xl outline-none placeholder:text-[#746d89]" placeholder="0.0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount to pay" />
               <div className="w-[130px]"><TokenPicker chain={chain} value={inMeta?.address ?? ''} onChange={(t) => { setTin(t); setQuote(null); }} options={options.filter((o) => o.address.toLowerCase() !== outMeta?.address.toLowerCase())} onImport={view.addToken} /></div>
             </div>
-            {inMeta && <p className="mt-2 text-[10px] text-[#8b8499]">In vault: {formatAmount(have, inMeta.decimals)} {inMeta.symbol}{have > 0n && <button className="ml-2 underline" onClick={() => setAmount(formatAmount(have, inMeta.decimals, 18))}>Max</button>}</p>}
+            {inMeta && <BalanceLine have={have} decimals={inMeta.decimals} symbol={inMeta.symbol} onPick={setAmount} />}
           </div>
           <div className="flex justify-center"><button aria-label="Swap direction" onClick={() => { setTin(outMeta?.address ?? ''); setTout(inMeta?.address ?? ''); setQuote(null); }} className="grid size-10 place-items-center rounded-full border border-white/[.12] bg-white/[.04] text-[#cfc8e4] transition hover:rotate-180 hover:bg-white/[.09]"><ArrowDownUp size={16} /></button></div>
           <div>
@@ -141,7 +143,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
           )}
         </div>
         <div className={`${subCard} space-y-5 p-5 sm:p-6`}>
-          <Options via={via} setVia={setVia} ledger={stark.configured} note={inMeta ? feeNote(feeQ, inMeta.address as Address, inMeta.symbol, inMeta.decimals, parsed) : null} />
+          <Options via={via} setVia={setVia} gate={gate} picked={picked} setPicked={setPicked} ledger={stark.configured} note={inMeta ? feeNote(feeQ, inMeta.address as Address, inMeta.symbol, inMeta.decimals, parsed) : null} />
           <div className="space-y-2.5 border-t border-white/[.08] pt-4">
             {usePool ? (
               <>
@@ -160,10 +162,10 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
           {quoting.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{quoting.error}</p>}
           {send.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{send.error}</p>}
           {send.done && <div className="flex items-start gap-3 text-[#a3f0a3]"><SuccessMark /><p className="text-[12px] text-[#e9e4f5]">{send.done.message}</p></div>}
-          {usePool ? (send.busy ? <Progress step={send.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || parsed === null || parsed === 0n || parsed > have || !poolQuote || poolQuote.net === 0n} onClick={() => { send.reset(); void submitPool(); }}>{parsed !== null && parsed > have ? 'More than your vault balance' : 'Sign and send'}</button>) : quoting.busy ? <Progress step="Asking for a route" /> : send.busy ? <Progress step={send.step} /> : fresh ? (
-            <button className={primaryBtn + ' w-full'} disabled={parsed === null || parsed > have} onClick={() => { send.reset(); void submit(); }}>{parsed !== null && parsed > have ? 'More than your vault balance' : 'Sign and send'}</button>
+          {!picked ? null : usePool ? (send.busy ? <Progress step={send.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || parsed === null || parsed === 0n || parsed > have || !!gate?.tooSmall || !poolQuote || poolQuote.net === 0n} onClick={() => { send.reset(); void submitPool(); }}>{parsed !== null && parsed > have ? 'More than your ledger balance' : 'Sign and send'}</button>) : quoting.busy ? <Progress step="Asking for a route" /> : send.busy ? <Progress step={send.step} /> : fresh ? (
+            <button className={primaryBtn + ' w-full'} disabled={parsed === null || parsed > have || !!gate?.tooSmall} onClick={() => { send.reset(); void submit(); }}>{parsed !== null && parsed > have ? 'More than your ledger balance' : 'Sign and send'}</button>
           ) : (
-            <button className={primaryBtn + ' w-full'} disabled={!chain.vault || parsed === null || parsed === 0n} onClick={() => { send.reset(); void getQuote(); }}>{quote && quote.key === key ? 'Refresh quote' : 'Get quote'}</button>
+            <button className={primaryBtn + ' w-full'} disabled={!chain.vault || parsed === null || parsed === 0n || !!gate?.tooSmall} onClick={() => { send.reset(); void getQuote(); }}>{quote && quote.key === key ? 'Refresh quote' : 'Get quote'}</button>
           )}
           <p className="text-[10px] leading-5 text-[#7d768f]">You sign the exact route, minimum output and fee. A relayer cannot change any of them.</p>
         </div>
