@@ -131,14 +131,14 @@ export default function BecomeRelayerPage() {
 
       <section className="section" aria-labelledby="rp-earn">
         <SectionHead title={<span id="rp-earn">How you get paid.</span>}>
-          Every trader signs a relayer fee into their own order. You earn that fee, minus gas, paid in the same transaction. The vault never lets a fee go above 1%.
+          Every trader signs a relayer fee of 0.25% into their own order. You earn that fee, minus gas, paid in the same transaction. The vault never accepts a fee above 1%.
         </SectionHead>
         <div className="rp-earn">
           <Reveal className="rp-panel">
             <h3>Fee the trader signs</h3>
-            <p className="muted">As a share of the amount sold.</p>
+            <p className="muted">0.25% of the order amount, fixed in the app.</p>
             <div className="rp-bars">
-              {[['0.1%', 'Default', 14], ['0.3%', '', 40], ['1%', 'Vault cap', 100]].map(([v, tag, h]) => (
+              {[['0.25%', 'In the app', 25], ['1%', 'Vault cap', 100]].map(([v, tag, h]) => (
                 <div key={String(v)} className="rp-bar"><span style={{ height: `${h}%` }} /><b>{v}</b><small>{tag}</small></div>
               ))}
             </div>

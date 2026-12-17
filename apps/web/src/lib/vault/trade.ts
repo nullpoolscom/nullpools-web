@@ -5,8 +5,9 @@ import {
   type ShadowAccount,
 } from '../mldsa/orders';
 
-/** Default relayer reward, in basis points of the order amount (0.1%). The vault caps it at 1%. */
-export const DEFAULT_RELAYER_FEE_BPS = 10n;
+/** Relayer reward the app signs into every order, in basis points of the order amount (0.25%). The vault caps any signed fee at 1%. */
+export const DEFAULT_RELAYER_FEE_BPS = 25n;
+export const RELAYER_FEE_BPS = DEFAULT_RELAYER_FEE_BPS;
 export const MAX_RELAYER_FEE_BPS = 100n;
 const BPS = 10_000n;
 

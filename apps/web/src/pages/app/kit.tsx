@@ -2,6 +2,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, ChevronDown, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
+import { useTokenInfo } from '../../lib/market/useTokenInfo';
+import { NATIVE_TOKEN } from '../../lib/vault/abi';
 import { useActivationView } from './activation';
 import { WalkingCat } from './WalkingCat';
 import type { AppCtx } from './ctx';
@@ -31,10 +33,19 @@ export function tokenLogoFor(symbol: string, chain?: EvmChainInfo): string | und
   return TOKEN_LOGOS[key];
 }
 
-export function TokenLogo({ symbol, chain, size = 28 }: { symbol: string; chain?: EvmChainInfo; size?: number }) {
-  const src = tokenLogoFor(symbol, chain);
-  if (src) return <img src={src} alt="" width={size} height={size} className="shrink-0 rounded-full np-logo-ring" style={{ width: size, height: size }} />;
-  return <span aria-hidden="true" className="grid shrink-0 place-items-center rounded-full border border-white/15 bg-white/[.06] font-bold text-[#d8e3d3]" style={{ width: size, height: size, fontSize: Math.max(9, size * 0.36) }}>{symbol.slice(0, 2).toUpperCase()}</span>;
+/**
+ * A token's logo. With an address, the logo comes from DexScreener for that exact contract (a token that only shares a
+ * symbol with a famous one never borrows its logo); the native coin uses its bundled logo. Without a logo it shows two letters.
+ */
+export function TokenLogo({ symbol, chain, address, size = 28 }: { symbol: string; chain?: EvmChainInfo; address?: string; size?: number }) {
+  const native = !address || address.toLowerCase() === NATIVE_TOKEN;
+  const info = useTokenInfo(chain?.id, native ? null : address);
+  const [broken, setBroken] = useState(false);
+  useEffect(() => setBroken(false), [info?.imageUrl]);
+  const src = native ? tokenLogoFor(symbol, chain) : info?.imageUrl ?? undefined;
+  const style = { width: size, height: size };
+  if (src && !broken) return <img src={src} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="shrink-0 rounded-full np-logo-ring" style={style} />;
+  return <span aria-hidden="true" className="grid shrink-0 place-items-center rounded-full border border-white/15 bg-white/[.06] font-bold text-[#d8e3d3]" style={{ ...style, fontSize: Math.max(9, size * 0.36) }}>{symbol.slice(0, 2).toUpperCase()}</span>;
 }
 
 export function ChainLogo({ chain, size = 22 }: { chain: Pick<EvmChainInfo, 'logo' | 'name'>; size?: number }) {
@@ -136,7 +147,7 @@ export function TokenPicker({ value, onChange, options, chain, label }: { value:
     <div ref={box} className="relative">
       {label && <span className={fieldLabel}>{label}</span>}
       <button type="button" aria-haspopup="listbox" aria-expanded={open} disabled={options.length === 0} onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-2 rounded-xl bg-[#29233f] px-3 py-2 text-xs font-bold text-[#eee9ff] disabled:opacity-50">
-        {current ? <><TokenLogo symbol={current.symbol} chain={chain} size={20} /><span className="flex-1 text-left">{current.symbol}</span></> : <span className="flex-1 text-left">No token</span>}<ChevronDown size={13} className="text-[#8b8499]" />
+        {current ? <><TokenLogo symbol={current.symbol} chain={chain} address={current.address} size={20} /><span className="flex-1 text-left">{current.symbol}</span></> : <span className="flex-1 text-left">No token</span>}<ChevronDown size={13} className="text-[#8b8499]" />
       </button>
       <AnimatePresence>
         {open && (

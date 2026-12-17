@@ -13,7 +13,7 @@ function ChainBalances({ chain, ctx }: { chain: EvmChainInfo; ctx: AppCtx }) {
     <div className={`${subCard} p-4`}>
       <div className="flex items-center gap-3"><ChainLogo chain={chain} size={26} /><p className="flex-1 text-sm font-semibold">{chain.name}</p>{view.loading && <span className="text-[10px] text-[#7d768f]">Loading…</span>}</div>
       {view.error ? <p className="mt-3 text-[11px] text-[#9d8f86]">{view.error}</p> : !chain.vault ? <p className="mt-3 text-[11px] text-[#8b8499]">Vault not deployed yet.</p> : rows.length === 0 ? <p className="mt-3 text-[11px] text-[#8b8499]">Nothing here yet.</p> : (
-        <ul className="mt-3 space-y-2">{rows.map((t) => <li key={t.address} className="flex items-center gap-2.5 text-[12px]"><TokenLogo symbol={t.symbol} chain={chain} size={22} /><span className="flex-1 font-semibold">{t.symbol}</span><span className="tabular-nums">{formatAmount(view.vault[t.address.toLowerCase()] ?? 0n, t.decimals)}</span></li>)}</ul>
+        <ul className="mt-3 space-y-2">{rows.map((t) => <li key={t.address} className="flex items-center gap-2.5 text-[12px]"><TokenLogo symbol={t.symbol} address={t.address} chain={chain} size={22} /><span className="flex-1 font-semibold">{t.symbol}</span><span className="tabular-nums">{formatAmount(view.vault[t.address.toLowerCase()] ?? 0n, t.decimals)}</span></li>)}</ul>
       )}
     </div>
   );

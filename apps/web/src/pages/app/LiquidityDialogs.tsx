@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
+import type { EvmChainInfo } from '../../lib/evmChains';
 import type { Address } from 'viem';
 import { formatAmount, parseAmount } from '../../lib/vault/format';
 import { minWithSlippage, quoteAddLiquidity, quoteRemoveLiquidity } from '../../lib/vault/pools';
-import { signAddLiquidity, signClaimFees, signRemoveLiquidity } from '../../lib/vault/trade';
+import { RELAYER_FEE_BPS, signAddLiquidity, signClaimFees, signRemoveLiquidity } from '../../lib/vault/trade';
 import { sendSigned, useAction, type Delivery } from './actions';
 import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
@@ -19,14 +20,14 @@ function useSend(ctx: AppCtx) {
   const { chain, account, view, link, stark } = ctx;
   const a = useAction();
   const getWallet = useWalletClient(link, chain);
-  const [fee, setFee] = useState<bigint>(10n);
+  const fee = RELAYER_FEE_BPS;
   const [via, setVia] = useState<Delivery>('feed');
   const finish = (market: Market | null) => { view.refresh(); ctx.markets.refresh(); if (market) ctx.markets.remember(market.pool.token0, market.pool.token1); };
-  return { a, getWallet, fee, setFee, via, setVia, finish, env: (step: (s: string) => void) => ({ chain, account: account!, view, link, stark, getWallet, step }) };
+  return { a, getWallet, fee, via, setVia, finish, env: (step: (s: string) => void) => ({ chain, account: account!, view, link, stark, getWallet, step }) };
 }
 
-function Head({ m }: { m: Market }) {
-  return <div className="flex items-center gap-3"><TokenLogo symbol={m.meta0.symbol} size={28} /><TokenLogo symbol={m.meta1.symbol} size={28} /><span className="np-display text-lg font-semibold">{pairName(m)}</span></div>;
+function Head({ m, chain }: { m: Market; chain: EvmChainInfo }) {
+  return <div className="flex items-center gap-3"><TokenLogo symbol={m.meta0.symbol} address={m.meta0.address} chain={chain} size={28} /><TokenLogo symbol={m.meta1.symbol} address={m.meta1.address} chain={chain} size={28} /><span className="np-display text-lg font-semibold">{pairName(m)}</span></div>;
 }
 
 export function AddLiquidityDialog({ ctx, market: m, onClose }: { ctx: AppCtx; market: Market; onClose: () => void }) {
@@ -54,7 +55,7 @@ export function AddLiquidityDialog({ ctx, market: m, onClose }: { ctx: AppCtx; m
     <Modal title="Add liquidity" subtitle="Deposit both tokens from your vault balance at the pool's current price." onClose={onClose} locked={s.a.busy}>
       {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : s.a.done ? <Done done={s.a.done} chain={chain} onClose={onClose} /> : (
         <div className="space-y-5">
-          <Head m={m} />
+          <Head m={m} chain={chain} />
           <div>
             <span className={fieldLabel}>{m.meta0.symbol} to add</span>
             <input inputMode="decimal" className={inputClass} placeholder="0.0" value={text} onChange={(e) => setText(e.target.value)} aria-label={`${m.meta0.symbol} amount`} />
@@ -66,7 +67,7 @@ export function AddLiquidityDialog({ ctx, market: m, onClose }: { ctx: AppCtx; m
             <DetailRow label="Fee share" value="30% of each swap fee, shared by all liquidity providers" />
           </div>
           <p className="text-[10px] leading-5 text-[#8b8499]">Liquidity earns fees but carries price risk. If the price moves, you can end up with more of the cheaper token than you put in.</p>
-          <Options fee={s.fee} setFee={s.setFee} via={s.via} setVia={s.setVia} ledger={stark.configured} />
+          <Options via={s.via} setVia={s.setVia} ledger={stark.configured} />
           {short && <p className="text-[12px] text-[#ff9b86]">More than your vault balance. Deposit first.</p>}
           {s.a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{s.a.error}</p>}
           {s.a.busy ? <Progress step={s.a.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || !q || q.shares === 0n || short || (s.via === 'self' && !link.address)} onClick={() => void submit()}>Sign and send</button>}
@@ -100,7 +101,7 @@ export function RemoveLiquidityDialog({ ctx, market: m, onClose }: { ctx: AppCtx
     <Modal title="Remove liquidity" subtitle="Burn pool shares and get both tokens back in your vault balance." onClose={onClose} locked={s.a.busy}>
       {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : s.a.done ? <Done done={s.a.done} chain={chain} onClose={onClose} /> : (
         <div className="space-y-5">
-          <Head m={m} />
+          <Head m={m} chain={chain} />
           <div>
             <span className={fieldLabel}>Amount to remove</span>
             <div className="grid grid-cols-4 gap-2">{[25, 50, 75, 100].map((p) => <button key={p} type="button" aria-pressed={pct === p} onClick={() => setPct(p)} className={`rounded-xl border px-3 py-2.5 text-sm font-semibold ${pct === p ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03]'}`}>{p}%</button>)}</div>
@@ -109,7 +110,7 @@ export function RemoveLiquidityDialog({ ctx, market: m, onClose }: { ctx: AppCtx
             <DetailRow label="You receive" value={`${formatAmount(out.out0, m.meta0.decimals)} ${m.meta0.symbol}`} />
             <DetailRow label="" value={`${formatAmount(out.out1, m.meta1.decimals)} ${m.meta1.symbol}`} />
           </div>
-          <Options fee={s.fee} setFee={s.setFee} via={s.via} setVia={s.setVia} ledger={stark.configured} />
+          <Options via={s.via} setVia={s.setVia} ledger={stark.configured} />
           <p className="text-[10px] leading-5 text-[#8b8499]">The relayer fee is taken out of what you receive, so you do not need a separate balance for it.</p>
           {s.a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{s.a.error}</p>}
           {s.a.busy ? <Progress step={s.a.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || shares === 0n || (s.via === 'self' && !link.address)} onClick={() => void submit()}>Sign and send</button>}
@@ -137,12 +138,12 @@ export function ClaimFeesDialog({ ctx, market: m, onClose }: { ctx: AppCtx; mark
     <Modal title="Claim creator fees" subtitle="You created this market, so you earn 50% of its swap fees." onClose={onClose} locked={s.a.busy}>
       {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : s.a.done ? <Done done={s.a.done} chain={chain} onClose={onClose} /> : (
         <div className="space-y-5">
-          <Head m={m} />
+          <Head m={m} chain={chain} />
           <div className="space-y-2.5 rounded-xl border border-white/[.08] bg-white/[.025] p-3.5">
             <DetailRow label="Unclaimed" value={`${formatAmount(m.pool.owed0, m.meta0.decimals)} ${m.meta0.symbol}`} />
             <DetailRow label="" value={`${formatAmount(m.pool.owed1, m.meta1.decimals)} ${m.meta1.symbol}`} />
           </div>
-          <Options fee={s.fee} setFee={s.setFee} via={s.via} setVia={s.setVia} ledger={stark.configured} />
+          <Options via={s.via} setVia={s.setVia} ledger={stark.configured} />
           {s.a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{s.a.error}</p>}
           {s.a.busy ? <Progress step={s.a.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || (m.pool.owed0 === 0n && m.pool.owed1 === 0n)} onClick={() => void submit()}>Sign and send</button>}
         </div>

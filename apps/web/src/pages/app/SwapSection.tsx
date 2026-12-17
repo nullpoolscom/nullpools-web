@@ -4,7 +4,7 @@ import { isAddress, type Address } from 'viem';
 import { requestSwapQuote, type SwapQuote } from '../../lib/vault/api';
 import { formatAmount, parseAmount } from '../../lib/vault/format';
 import { minWithSlippage, readPool, swapQuoteFor, type Pool } from '../../lib/vault/pools';
-import { signPoolSwap, signSwap } from '../../lib/vault/trade';
+import { RELAYER_FEE_BPS, signPoolSwap, signSwap } from '../../lib/vault/trade';
 import { sendSigned, useAction, type Delivery } from './actions';
 import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
@@ -21,7 +21,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
   const [tout, setTout] = useState('');
   const [amount, setAmount] = useState('');
   const [slip, setSlip] = useState<number>(100);
-  const [fee, setFee] = useState<bigint>(10n);
+  const fee = RELAYER_FEE_BPS;
   const [via, setVia] = useState<Delivery>('feed');
   const [quote, setQuote] = useState<{ q: SwapQuote; at: number; key: string } | null>(null);
   const [left, setLeft] = useState(0);
@@ -149,7 +149,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
           </details>
         </div>
         <div className={`${subCard} space-y-5 p-5 sm:p-6`}>
-          <Options fee={fee} setFee={setFee} via={via} setVia={setVia} ledger={stark.configured} />
+          <Options via={via} setVia={setVia} ledger={stark.configured} />
           <div className="space-y-2.5 border-t border-white/[.08] pt-4">
             {usePool ? (
               <>

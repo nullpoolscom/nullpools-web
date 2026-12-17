@@ -63,7 +63,7 @@ export function MarketsSection({ ctx }: { ctx: AppCtx }) {
           <ul className="space-y-3">
             {list.map((m) => (
               <li key={m.pool.id} className={`${subCard} flex flex-col gap-3 p-4 lg:flex-row lg:items-center`}>
-                <div className="flex flex-1 items-center gap-3"><TokenLogo symbol={m.meta0.symbol} chain={chain} size={28} /><TokenLogo symbol={m.meta1.symbol} chain={chain} size={28} />
+                <div className="flex flex-1 items-center gap-3"><TokenLogo symbol={m.meta0.symbol} address={m.meta0.address} chain={chain} size={28} /><TokenLogo symbol={m.meta1.symbol} address={m.meta1.address} chain={chain} size={28} />
                   <div className="min-w-0"><p className="text-sm font-semibold">{m.meta0.symbol} / {m.meta1.symbol}</p>
                     <p className="flex flex-wrap items-center gap-x-2 text-[10px] text-[#8b8499]"><ChainLogo chain={chain} size={13} />{chain.name} · 1 {m.meta0.symbol} = {fmtPrice(spotPrice(m.pool, m.meta0.decimals, m.meta1.decimals))} {m.meta1.symbol}</p></div></div>
                 <p className="text-[11px] text-[#9d96b2]">{formatAmount(m.pool.reserve0, m.meta0.decimals)} {m.meta0.symbol} + {formatAmount(m.pool.reserve1, m.meta1.decimals)} {m.meta1.symbol}</p>
@@ -102,7 +102,7 @@ export function LiquiditySection({ ctx }: { ctx: AppCtx }) {
             const v0 = (m.shares * m.pool.reserve0) / m.pool.totalShares, v1 = (m.shares * m.pool.reserve1) / m.pool.totalShares;
             return (
               <li key={m.pool.id} className={`${subCard} p-5 sm:p-6`}>
-                <div className="flex items-center gap-3"><TokenLogo symbol={m.meta0.symbol} chain={chain} size={30} /><TokenLogo symbol={m.meta1.symbol} chain={chain} size={30} /><span className="np-display text-lg font-semibold">{m.meta0.symbol} / {m.meta1.symbol}</span></div>
+                <div className="flex items-center gap-3"><TokenLogo symbol={m.meta0.symbol} address={m.meta0.address} chain={chain} size={30} /><TokenLogo symbol={m.meta1.symbol} address={m.meta1.address} chain={chain} size={30} /><span className="np-display text-lg font-semibold">{m.meta0.symbol} / {m.meta1.symbol}</span></div>
                 <div className="mt-4 space-y-2 text-[12px]">
                   <p className="flex justify-between"><span className="text-[#9d96b2]">Your share</span><span>{share.toFixed(share < 1 ? 3 : 2)}% of the pool</span></p>
                   <p className="flex justify-between"><span className="text-[#9d96b2]">Worth now</span><span>{formatAmount(v0, m.meta0.decimals)} {m.meta0.symbol} + {formatAmount(v1, m.meta1.decimals)} {m.meta1.symbol}</span></p>

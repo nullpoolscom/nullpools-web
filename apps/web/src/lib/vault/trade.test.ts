@@ -13,8 +13,8 @@ const ctx = { account, chainId: 8453, vault, now: () => 1_800_000_000_000, nonce
 const ZERO = '0x0000000000000000000000000000000000000000' as const;
 const TOKEN = '0x00000000000000000000000000000000000000bb' as const;
 
-test('relayer fee is 0.1% rounded up and capped at 1%', () => {
-  assert.equal(relayerFeeFor(1_000_000n), 1_000n);
+test('relayer fee is 0.25% rounded up and capped at 1%', () => {
+  assert.equal(relayerFeeFor(1_000_000n), 2_500n);
   assert.equal(relayerFeeFor(1n), 1n);
   assert.equal(relayerFeeFor(1_000_000n, 100n), 10_000n);
   assert.throws(() => relayerFeeFor(1_000_000n, 101n), /exceed 1%/);

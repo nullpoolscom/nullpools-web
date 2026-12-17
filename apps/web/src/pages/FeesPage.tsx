@@ -31,8 +31,8 @@ export default function FeesPage() {
           </div>
           <div className="ip-card">
             <Chip>relayer fee</Chip>
-            <b style={{ fontSize: 'clamp(40px, 5vw, 64px)', fontWeight: 500, letterSpacing: '-.04em' }}>0.1% <small style={{ fontSize: 18, color: '#8fa08f', fontWeight: 400 }}>default, 1% max</small></b>
-            <p className="ip-fine" style={{ fontSize: 14 }}>of the amount sold. You choose it and sign it into the order. The pool never lets it go above 1%.</p>
+            <b style={{ fontSize: 'clamp(40px, 5vw, 64px)', fontWeight: 500, letterSpacing: '-.04em' }}>0.25% <small style={{ fontSize: 18, color: '#8fa08f', fontWeight: 400 }}>fixed, 1% max in the contract</small></b>
+            <p className="ip-fine" style={{ fontSize: 14 }}>of the amount sold. The app signs it into your order, so a relayer cannot change it. The pool never accepts more than 1%.</p>
           </div>
         </Reveal>
       </PageHero>
@@ -62,10 +62,9 @@ export default function FeesPage() {
           </div>
 
           <div>
-            <p className="ip-fine" style={{ marginBottom: 10 }}>Relayer fee, your choice</p>
+            <p className="ip-fine" style={{ marginBottom: 10 }}>Relayer fee</p>
             <div className="ip-feeopts">
-              <div className="ip-feeopt is-default"><small>Default</small><b>0.1%</b><span>{usd(amount * 0.001)}</span></div>
-              <div className="ip-feeopt"><small>Faster pick-up</small><b>0.3%</b><span>{usd(amount * 0.003)}</span></div>
+              <div className="ip-feeopt is-default"><small>In the app</small><b>0.25%</b><span>{usd(amount * 0.0025)}</span></div>
               <div className="ip-feeopt is-cap"><small>Vault cap</small><b>1%</b><span>{usd(amount * 0.01)}</span></div>
             </div>
           </div>
@@ -111,13 +110,13 @@ export default function FeesPage() {
                 <div><dt>First action on a chain</dt><dd>about 5.8M gas</dd></div>
                 <div><dt>Every action after</dt><dd>about 1.3M gas</dd></div>
               </dl>
-              <p className="ip-fine">Checking an ML-DSA signature on chain is expensive. A flat 0.1% would not cover the gas on a small order, so you choose the fee and a relayer sends only when it is worth the gas.</p>
+              <p className="ip-fine">Checking an ML-DSA signature on chain is expensive. A percentage fee does not cover the gas on a very small order, so a relayer sends an order only when the fee is worth the gas.</p>
             </div>
           }
         >
-          <p>The fee is part of what you sign, so a relayer cannot raise it. You choose 0.1%, 0.3% or 1% of the amount sold. A higher fee gets picked up faster when gas is high.</p>
+          <p>The fee is part of what you sign, so a relayer cannot raise it. It is 0.25% of the amount sold.</p>
           <ul>
-            <li>The pool caps the fee at 1% and takes it from your own balance.</li>
+            <li>The pool never accepts a fee above 1% and takes it from your own balance.</li>
             <li>Relayers send an order only when the fee is at least 110% of the gas cost, so a fee that is too small simply waits.</li>
             <li>If nobody picks it up, you can raise the fee on a new order, or send it yourself.</li>
           </ul>

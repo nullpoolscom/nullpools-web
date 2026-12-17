@@ -175,7 +175,7 @@ const Fees = () => (
     <FeeFigure />
     <Table head={['Fee', 'Amount', 'Paid by', 'Goes to']} rows={[
       ['Pool fee', '1% of the gross output of a pool swap', 'The swapper', '50% creator, 30% liquidity providers, 20% treasury'],
-      ['Relayer fee', 'You choose, up to 1% of the order amount', "The order's account", 'The relayer that submits it'],
+      ['Relayer fee', '0.25% of the order amount (the contract accepts up to 1%)', "The order's account", 'The relayer that submits it'],
       ['Gas', 'Network price', 'The relayer, or your wallet if you submit', 'The chain'],
     ]} />
     <P>The treasury address is fixed in the contract at deployment and cannot be changed. The current treasury is <code>{TREASURY}</code>.</P>

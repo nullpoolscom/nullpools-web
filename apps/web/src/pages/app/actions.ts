@@ -15,12 +15,6 @@ import type { ActionDone } from './kit';
 export type Signed = SignedOrder;
 export type Delivery = 'feed' | 'ledger' | 'self';
 
-export const FEE_CHOICES = [
-  { bps: 10n, label: '0.1%', hint: 'Default' },
-  { bps: 30n, label: '0.3%', hint: 'Faster pickup' },
-  { bps: 100n, label: '1%', hint: 'Maximum' },
-] as const;
-
 export const DELIVERY_LABEL: Record<Delivery, string> = { feed: 'Relayer feed', ledger: 'My Starknet wallet', self: 'Execute myself' };
 
 /** Runs one async action and keeps its busy, error, step and done state. */

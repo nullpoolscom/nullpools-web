@@ -9,7 +9,7 @@ import { assetKey, type RouteRecord } from '../../lib/route/types';
 import { oneTimeWallet, scanWallets, sweepIntoVault } from '../../lib/route/wallet';
 import { NATIVE_TOKEN } from '../../lib/vault/abi';
 import { formatAmount, parseAmount, shortHex } from '../../lib/vault/format';
-import { relayerFeeFor, signWithdraw } from '../../lib/vault/trade';
+import { RELAYER_FEE_BPS, relayerFeeFor, signWithdraw } from '../../lib/vault/trade';
 import { DELIVERY_LABEL, sendSigned, useAction, type Delivery } from './actions';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
@@ -256,7 +256,7 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
   const [addr, setAddr] = useState('');
   // Every route goes through Starknet, so the exchange never swaps an asset to itself and the path is always the same.
   const extraHop = true;
-  const [fee, setFee] = useState<bigint>(10n);
+  const fee = RELAYER_FEE_BPS;
   const [via, setVia] = useState<Delivery>('feed');
   const a = useAction();
   const getWallet = useWalletClient(link, chain);
@@ -326,7 +326,7 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
               {!destOk && addr.trim() !== '' && <span className="mt-1 block text-[11px] text-[#ff9b86]">Not a valid address.</span>}
             </label>
           )}
-          {kind === 'withdraw' && <Options fee={fee} setFee={setFee} via={via} setVia={setVia} ledger={stark.configured} />}
+          {kind === 'withdraw' && <Options via={via} setVia={setVia} ledger={stark.configured} />}
           <Disclosure />
           {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
           {a.busy ? <Progress step={a.step} /> : kind === 'deposit' || link.address !== undefined || via === 'feed' ? (

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { isAddress, type Address } from 'viem';
+import { MIN_PRICE_LIQUIDITY_USD, matchingAmount, priceAddressFor, toInputString } from '../../lib/market/dexscreener';
+import { useTokenInfo } from '../../lib/market/useTokenInfo';
 import { formatAmount, parseAmount } from '../../lib/vault/format';
 import { initialShares, MINIMUM_LIQUIDITY, readPool, sortTokens } from '../../lib/vault/pools';
-import { signCreateMarket } from '../../lib/vault/trade';
+import { RELAYER_FEE_BPS, signCreateMarket } from '../../lib/vault/trade';
 import { sendSigned, useAction, type Delivery } from './actions';
 import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
@@ -16,7 +18,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
   const [b, setB] = useState<string>(view.tokens[1]?.address ?? '');
   const [amtA, setAmtA] = useState('');
   const [amtB, setAmtB] = useState('');
-  const [fee, setFee] = useState<bigint>(10n);
+  const fee = RELAYER_FEE_BPS;
   const [via, setVia] = useState<Delivery>('feed');
   const [exists, setExists] = useState<boolean | null>(null);
   const [newTok, setNewTok] = useState('');
@@ -33,6 +35,26 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
   const haveB = metaB ? view.vault[metaB.address.toLowerCase()] ?? 0n : 0n;
   const same = metaA && metaB && metaA.address.toLowerCase() === metaB.address.toLowerCase();
   const short = (parsedA !== null && parsedA > haveA) || (parsedB !== null && parsedB > haveB);
+
+  // Market prices (DexScreener) fill the other side with the same USD value. Either amount can still be edited by hand.
+  const infoA = useTokenInfo(chain.id, priceAddressFor(chain.chainId, chain.nativeSymbol, metaA, view.tokens));
+  const infoB = useTokenInfo(chain.id, priceAddressFor(chain.chainId, chain.nativeSymbol, metaB, view.tokens));
+  const pA = infoA?.priceUsd ?? null;
+  const pB = infoB?.priceUsd ?? null;
+  const [edited, setEdited] = useState<'A' | 'B' | null>(null);
+  const [auto, setAuto] = useState(false);
+  const fillB = (v: string) => { const m = metaB ? matchingAmount(Number(v), pA, pB) : null; if (m !== null && metaB) { setAmtB(toInputString(m, metaB.decimals)); setAuto(true); } else if (auto && v.trim() === '') { setAmtB(''); setAuto(false); } };
+  const fillA = (v: string) => { const m = metaA ? matchingAmount(Number(v), pB, pA) : null; if (m !== null && metaA) { setAmtA(toInputString(m, metaA.decimals)); setAuto(true); } else if (auto && v.trim() === '') { setAmtA(''); setAuto(false); } };
+  const typeA = (v: string) => { setAmtA(v); setEdited('A'); fillB(v); };
+  const typeB = (v: string) => { setAmtB(v); setEdited('B'); fillA(v); };
+  useEffect(() => { if (edited === 'A') fillB(amtA); else if (edited === 'B') fillA(amtB); }, [pA, pB]); // eslint-disable-line react-hooks/exhaustive-deps
+  const priceNote = (() => {
+    if (!metaA || !metaB || same) return null;
+    if (pA && pB) return edited ? `The other side is filled for equal USD value from DexScreener prices (pairs with at least $${MIN_PRICE_LIQUIDITY_USD.toLocaleString('en-US')} liquidity). Edit either amount to set your own price.` : 'Enter one amount and the other fills in for equal USD value. You can edit either one.';
+    if (infoA === undefined || infoB === undefined) return null;
+    const missing = [!pA ? metaA.symbol : null, !pB ? metaB.symbol : null].filter(Boolean).join(' and ');
+    return `No market price for ${missing} (needs a pair with at least $${MIN_PRICE_LIQUIDITY_USD.toLocaleString('en-US')} liquidity), so enter both amounts yourself.`;
+  })();
 
   // Does this pair already have a market? Then adding liquidity is the right action.
   useEffect(() => {
@@ -83,8 +105,9 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
         <div className="space-y-5">
           <ChainPicker value={chain} onChange={(c) => { setChain(c); setA(''); setB(''); }} />
           {(!chain.vault || ctx.activation.of(chain) === 'inactive') && <NotDeployed ctx={ctx} onClose={onClose} />}
-          {amountField('First token', metaA, amtA, setAmtA, metaA?.address ?? '', setA, haveA)}
-          {amountField('Second token', metaB, amtB, setAmtB, metaB?.address ?? '', setB, haveB)}
+          {amountField('First token', metaA, amtA, typeA, metaA?.address ?? '', setA, haveA)}
+          {amountField('Second token', metaB, amtB, typeB, metaB?.address ?? '', setB, haveB)}
+          {priceNote && <p className="text-[11px] leading-5 text-[#8b8499]">{priceNote}</p>}
           <details className="rounded-xl border border-white/[.08] bg-white/[.02] p-3 text-[11px]"><summary className="cursor-pointer text-[#b5aecb]">Token not in the list? Add it by contract address</summary>
             <div className="mt-3 flex gap-2"><input className={inputClass} placeholder="0x…" value={newTok} onChange={(e) => setNewTok(e.target.value)} spellCheck={false} /><button className={secondaryBtn} disabled={!isAddress(newTok.trim(), { strict: false })} onClick={() => void addToken()}>Add</button></div>
             {tokErr && <p className="mt-2 text-[#ff9b86]">{tokErr}</p>}
@@ -98,7 +121,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
           <p className={warnBox}>You set the price. If it is far from the real market, traders will buy the cheap side from you until it lines up, and you lose the difference. The first {MINIMUM_LIQUIDITY.toString()} shares are locked in the pool for good.</p>
           {exists && <p className="text-[12px] text-[#ffb49b]">A market for this pair already exists on {chain.name}. Open it under Shadow markets and add liquidity instead.</p>}
           {same && <p className="text-[12px] text-[#ff9b86]">Pick two different tokens.</p>}
-          <Options fee={fee} setFee={setFee} via={via} setVia={setVia} ledger={stark.configured} />
+          <Options via={via} setVia={setVia} ledger={stark.configured} />
           {short && <p className="text-[12px] text-[#ff9b86]">More than your vault balance. Deposit first.</p>}
           {run.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{run.error}</p>}
           {run.busy ? <Progress step={run.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || !!same || exists === true || parsedA === null || parsedB === null || short || shares <= MINIMUM_LIQUIDITY || (via === 'self' && !link.address)} onClick={() => void submit()}>Sign and create market</button>}

@@ -200,7 +200,7 @@ const principles = [
   { tag: 'Post-quantum auth', text: 'Funds move only with a valid ML-DSA signature from the account that owns them.' },
   { tag: 'Honest privacy', text: 'Accounts are pseudonymous inside a shared pool. Privacy grows with the number of people using it.' },
   { tag: 'Open relaying', text: 'Anyone can relay an order. Relayers hold no custody and cannot change what you signed.' },
-  { tag: 'Fees', text: 'The 1% swap fee splits 0.5 / 0.3 / 0.2. The relayer fee is signed into your order and capped at 1%.' },
+  { tag: 'Fees', text: 'The 1% swap fee splits 0.5 / 0.3 / 0.2. The relayer fee is 0.25%, signed into your order.' },
   { tag: 'Fail-closed', text: 'A chain counts as live only where the pool’s code exists at its fixed address. The app checks that on-chain.' },
 ];
 
@@ -215,7 +215,7 @@ const faqs = [
   { q: 'What is a shadow market?', a: 'A market where traders hold pseudonymous accounts inside a shared pool. Onchain, actions come from the vault and its relayers, not from your wallet. Privacy depends on how many people use the vault, and amounts and timing can still be correlated.' },
   { q: 'What does ML-DSA protect?', a: 'Account authorization. Moving funds needs an ML-DSA (FIPS 204) signature. The chains, token contracts and Uniswap still use classical cryptography, so this does not make funds quantum-proof on its own.' },
   { q: 'Can anyone control the vault?', a: 'No. It has no owner, no proxy and no pause. The trade-off is that bugs cannot be patched in place, so upgrades are new vaults you opt into. Issuers with blacklists, such as USDC and USDT, can still freeze the vault’s balance of their token.' },
-  { q: 'Who earns fees?', a: 'The 1% swap fee splits 0.5% to the creator, 0.3% to LPs and 0.2% to the treasury. Relayers earn a separate fee signed into your order, 0.1% by default and capped at 1%.' },
+  { q: 'Who earns fees?', a: 'The 1% swap fee splits 0.5% to the creator, 0.3% to LPs and 0.2% to the treasury. Relayers earn a separate 0.25% fee signed into your order.' },
   { q: 'Which chains, and can I trade today?', a: `Built for ${activeEvmChains.length} EVM chains, from Ethereum, Base and BNB Chain to Arbitrum, Optimism and Avalanche. Each chain has its own pool and pairs stay on one chain. Anyone can deploy the pool on a chain from their wallet by paying the one-time gas. Robinhood Chain is deployed today, and the Chains page shows every other chain as it opens.` },
   { q: 'How do I become a relayer?', a: 'Open the relayer page, create a relayer wallet, send gas to it and tick the chains you want to serve. A chain switches on only when the wallet holds enough gas for several actions.' },
 ];
@@ -543,7 +543,7 @@ export default function LandingPage() {
       <section className="section arc-section" id="fees" aria-labelledby="fees-title">
         <div className="arc" aria-hidden="true" />
         <SectionHead title={<span id="fees-title">One flat fee. Three clear shares.</span>}>
-          Every swap pays 1% of gross swap output, split by the protocol. Relayers earn a separate fee that you sign into each order, 0.1% by default and never more than 1%.
+          Every swap pays 1% of gross swap output, split by the protocol. Relayers earn a separate 0.25% fee that you sign into each order.
         </SectionHead>
         <Reveal className="toggle" delay={80}>
           <div className="toggle-inner" role="tablist" aria-label="Fee display">

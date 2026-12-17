@@ -163,7 +163,7 @@ export async function advance(id: string, account: Hex, d: DriveDeps): Promise<R
     }
     if (first.status === 'waiting') {
       rec = withLog(rec, 'Waiting for a relayer to run your withdrawal. This can take a minute.', 'info', at);
-      if (at - (rec.log.find((l) => l.text.startsWith('Signed'))?.at ?? rec.createdAt) > 5 * 60_000) rec = withLog(rec, 'Still no relayer. You can cancel and retry with a higher relayer fee, or execute the withdrawal yourself.', 'warn', at);
+      if (at - (rec.log.find((l) => l.text.startsWith('Signed'))?.at ?? rec.createdAt) > 5 * 60_000) rec = withLog(rec, 'Still no relayer. You can cancel and retry, or execute the withdrawal yourself.', 'warn', at);
       return saveRoute({ ...rec, stage: 'sending' });
     }
     return saveRoute({ ...rec, stage: 'swapping' });
