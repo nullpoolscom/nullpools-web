@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAddress, isAddress, type Address, type Hex } from 'viem';
 import type { EvmChainInfo } from '../../lib/evmChains';
 import { vaultAbi } from '../../lib/vault/abi';
+import { listIndexedMarkets } from '../../lib/vault/api';
 import { readTokenMeta, type TokenMeta } from '../../lib/vault/chain';
-import { listMarketPairs, readPool, readShares, sortTokens, type Pool } from '../../lib/vault/pools';
+import { scanMarketPairs, readPool, readShares, sortTokens, type Pool } from '../../lib/vault/pools';
 import { publicClientFor } from './data';
 
 const STORE = 'nullpools.markets.v1';
@@ -70,9 +71,17 @@ export function useMarkets(chain: EvmChainInfo, accountId: Hex | null): MarketsV
     (async () => {
       setLoading(true);
       try {
-        const latest = await pub.getBlockNumber();
-        const floor = chain.vaultFromBlock ?? (latest > SCAN_BLOCKS ? latest - SCAN_BLOCKS : 0n);
-        const found = await listMarketPairs(pub, vault, { fromBlock: floor }).catch(() => [] as [Address, Address][]);
+        // The API keeps every market in its database, so no log scan is needed. Only when it cannot be reached does the page read the chain itself.
+        const indexed = await listIndexedMarkets(chain.chainId).catch(() => null);
+        let found: [Address, Address][] = indexed ? indexed.map((m) => [m.token0, m.token1]) : [];
+        let scanProblem: string | null = null;
+        if (!indexed) {
+          const latest = await pub.getBlockNumber();
+          const floor = chain.vaultFromBlock ?? (latest > SCAN_BLOCKS ? latest - SCAN_BLOCKS : 0n);
+          const scan = await scanMarketPairs(pub, vault, { fromBlock: floor }).catch(() => null);
+          found = scan?.pairs ?? [];
+          scanProblem = scan === null ? 'Could not load the market list, so only markets this browser knows are shown. Try again in a moment.' : scan.failed > 0 ? 'Part of the chain could not be searched, so some markets may be missing. Try again in a moment.' : null;
+        }
         const pairs = new Map<string, [Address, Address]>();
         for (const [a, b] of [...found, ...loadPairs(chain.chainId)]) {
           const [t0, t1] = sortTokens(a, b);
@@ -106,7 +115,7 @@ export function useMarkets(chain: EvmChainInfo, accountId: Hex | null): MarketsV
         }));
         if (cancelled || run !== seq.current) return;
         setMarkets(rows.filter((m): m is Market => m !== null).sort((a, b) => Number(b.pool.reserve0 > a.pool.reserve0) - Number(b.pool.reserve0 < a.pool.reserve0)));
-        setError(null);
+        setError(scanProblem);
       } catch {
         if (!cancelled) setError(typeof navigator !== 'undefined' && !navigator.onLine ? 'You are offline.' : 'Could not read markets from the RPC. Try again in a moment.');
       } finally {
@@ -118,7 +127,9 @@ export function useMarkets(chain: EvmChainInfo, accountId: Hex | null): MarketsV
 
   useEffect(() => {
     const id = window.setInterval(() => setTick((t) => t + 1), 30_000);
-    return () => window.clearInterval(id);
+    const changed = () => setTick((t) => t + 1);
+    window.addEventListener('np-markets-changed', changed);
+    return () => { window.clearInterval(id); window.removeEventListener('np-markets-changed', changed); };
   }, []);
 
   const refresh = useCallback(() => setTick((t) => t + 1), []);

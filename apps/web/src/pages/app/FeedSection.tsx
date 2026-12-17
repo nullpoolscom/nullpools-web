@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Address } from 'viem';
-import { explorerTxUrl } from '../../lib/evmChains';
+import { explorerTxUrl, starknetLedger } from '../../lib/evmChains';
+import { LedgerReader } from '../../lib/starknet/ledgerFeed';
 import { fetchTokenLookup, priceAddressFor } from '../../lib/market/dexscreener';
 import { NATIVE_TOKEN, vaultAbi } from '../../lib/vault/abi';
-import { listAllOrders, reportOrderTx, type RelayableOrder } from '../../lib/vault/api';
+import { listAllOrders, reportMarketTx, reportOrderTx, type RelayableOrder } from '../../lib/vault/api';
 import { readTokenMeta, type TokenMeta } from '../../lib/vault/chain';
 import { DRY_RUN_FROM, executeInspected, inspectOrder, tokensOf, type Inspection } from '../../lib/vault/feedRelay';
 import { formatAmount, shortHex } from '../../lib/vault/format';
@@ -43,6 +44,14 @@ function describe(o: RelayableOrder, sym: (a: string | undefined) => string, amt
     default: return { title: `Claim fees ${sym(f.token0)} / ${sym(f.token1)}`, detail: 'creator fees' };
   }
 }
+
+/** One reader for the page's life: it remembers its place in the ledger, so a refresh only reads what is new. */
+let ledgerReader: LedgerReader | null = null;
+const ledger = () => {
+  if (!starknetLedger.address) return null;
+  ledgerReader ??= new LedgerReader((input, init) => fetch(input, init), { rpcUrl: '/api/starknet-rpc', ledger: starknetLedger.address, lookbackBlocks: 6000 });
+  return ledgerReader;
+};
 
 const mins = (sec: number) => (sec <= 0 ? 'expired' : sec < 90 ? `${sec}s` : `${Math.round(sec / 60)} min`);
 
@@ -87,7 +96,19 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
     const seen = new Map<string, Inspection>();
     const tick = async () => {
       try {
-        const list = (await listAllOrders(chain.chainId, chain.vault!)).filter((o) => o.deadline * 1000 > Date.now()).slice(0, 40);
+        // Two sources, either may be down: the relayer API, and the Starknet ledger, which keeps every order after an API restart.
+        const lr = ledger();
+        const [fromApi, fromLedger] = await Promise.all([
+          listAllOrders(chain.chainId, chain.vault!).catch(() => null),
+          lr ? lr.poll().then(() => lr.open(chain.chainId, chain.vault!)).catch(() => null) : Promise.resolve([] as RelayableOrder[]),
+        ]);
+        if (fromApi === null && fromLedger === null) throw new Error('Could not load the feed. Try again in a moment.');
+        const byNonce = new Map<string, RelayableOrder>();
+        for (const o of [...(fromApi ?? []), ...(fromLedger ?? [])]) {
+          const k = `${o.account}:${o.order.nonce}`.toLowerCase();
+          if (!byNonce.has(k)) byNonce.set(k, o);
+        }
+        const list = [...byNonce.values()].filter((o) => o.deadline * 1000 > Date.now()).sort((a, b) => Number(BigInt(b.relayerFee) - BigInt(a.relayerFee))).slice(0, 40);
         if (!live) return;
         setOrders(list); setError(null); setNow(Math.floor(Date.now() / 1000));
         want(list.flatMap((o) => tokensOf(o)));
@@ -145,6 +166,7 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
       const wallet = await getWallet();
       const hash = await executeInspected(pub, wallet, fresh);
       void reportOrderTx(o.id, hash);
+      if (o.kind === 'createMarket') void reportMarketTx(chain.chainId, hash);
       setInfo((m) => ({ ...m, [o.id]: { status: 'taken', reason: 'Executed by you' } }));
       return { message: 'Executed from your wallet. The fee is now in it.', hash };
     }).finally(() => setBusyId(null));

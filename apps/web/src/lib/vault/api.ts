@@ -43,6 +43,41 @@ export async function reportOrderTx(id: Hex, txHash: Hex, f: typeof fetch = fetc
   await f(`${API}/orders/${id}/tx`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txHash }) }).catch(() => undefined);
 }
 
+/** A market of the shared vault as the API's database holds it. Amounts are decimal strings. */
+export interface IndexedMarket {
+  chainId: number;
+  poolId: Hex;
+  vault: Address;
+  token0: Address;
+  token1: Address;
+  symbol0: string;
+  name0: string;
+  decimals0: number;
+  symbol1: string;
+  name1: string;
+  decimals1: number;
+  creator: Hex;
+  createdBlock: number;
+  createdTx: Hex;
+  reserve0: string;
+  reserve1: string;
+  totalShares: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Every market the API has indexed, on one chain or on all of them. No chain RPC is read for this. */
+export async function listIndexedMarkets(chainId?: number, f: typeof fetch = fetch): Promise<IndexedMarket[]> {
+  const res = await json<{ markets: IndexedMarket[] }>(await f(`${API}/markets${chainId === undefined ? '' : `?chainId=${chainId}`}`));
+  return res.markets;
+}
+
+/** Tells the API about a market creation transaction so the market is listed at once. The API checks the chain itself. */
+export async function reportMarketTx(chainId: number, txHash: Hex, f: typeof fetch = fetch): Promise<void> {
+  await f(`${API}/markets/report`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chainId, txHash }) }).catch(() => undefined);
+  try { window.dispatchEvent(new Event('np-markets-changed')); } catch { /* not in a browser */ }
+}
+
 export async function postOrder(body: Record<string, unknown>, f: typeof fetch = fetch): Promise<FeedOrder> {
   return json(await f(`${API}/orders`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }));
 }

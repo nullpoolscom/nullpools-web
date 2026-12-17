@@ -47,27 +47,62 @@ export async function readShares(pub: PublicClient, vault: Address, id: Hex, acc
   return pub.readContract({ address: vault, abi: vaultAbi, functionName: 'sharesOf', args: [id, account] });
 }
 
-/** Token pairs of markets created on this vault, found from MarketCreated logs. Scans backwards in chunks. */
-export async function listMarketPairs(
-  pub: PublicClient, vault: Address, opts: { fromBlock?: bigint; chunk?: bigint; maxChunks?: number } = {},
-): Promise<[Address, Address][]> {
+export interface MarketScan {
+  pairs: [Address, Address][];
+  /** Block ranges the RPC refused even in small pieces. Markets created in them are not in `pairs`. */
+  failed: number;
+}
+
+/**
+ * Token pairs of markets created on this vault, found from MarketCreated logs, newest blocks first. Public RPCs cap how many
+ * blocks one log request may cover, so a refused range is split in half and tried again, and a range that still fails is
+ * counted instead of losing everything that did load.
+ */
+export async function scanMarketPairs(
+  pub: PublicClient, vault: Address, opts: { fromBlock?: bigint; chunk?: bigint; maxChunks?: number; concurrency?: number; minChunk?: bigint } = {},
+): Promise<MarketScan> {
   const latest = await pub.getBlockNumber();
   const chunk = opts.chunk ?? 20_000n;
   const maxChunks = opts.maxChunks ?? 25;
   const floor = opts.fromBlock ?? 0n;
+  const minChunk = opts.minChunk ?? 1_000n;
   const out = new Map<string, [Address, Address]>();
-  let to = latest;
-  for (let i = 0; i < maxChunks && to >= floor; i++) {
+  let failed = 0;
+  let lastError: unknown;
+
+  const ranges: [bigint, bigint][] = [];
+  for (let to = latest, i = 0; i < maxChunks && to >= floor; i++) {
     const from = to - chunk + 1n > floor ? to - chunk + 1n : floor;
-    const logs = await pub.getContractEvents({ address: vault, abi: vaultAbi, eventName: 'MarketCreated', fromBlock: from, toBlock: to });
-    for (const l of logs) {
-      const { token0, token1 } = l.args;
-      if (token0 && token1) out.set(`${token0}:${token1}`.toLowerCase(), [getAddress(token0), getAddress(token1)]);
-    }
+    ranges.push([from, to]);
     if (from === floor) break;
     to = from - 1n;
   }
-  return [...out.values()];
+
+  const read = async (from: bigint, to: bigint): Promise<void> => {
+    try {
+      const logs = await pub.getContractEvents({ address: vault, abi: vaultAbi, eventName: 'MarketCreated', fromBlock: from, toBlock: to });
+      for (const l of logs) {
+        const { token0, token1 } = l.args;
+        if (token0 && token1) out.set(`${token0}:${token1}`.toLowerCase(), [getAddress(token0), getAddress(token1)]);
+      }
+    } catch (e) {
+      lastError = e;
+      if (to - from + 1n <= minChunk) { failed += 1; return; }
+      const mid = from + (to - from) / 2n;
+      await read(from, mid);
+      await read(mid + 1n, to);
+    }
+  };
+
+  let next = 0;
+  const worker = async () => { while (next < ranges.length) { const [f, t] = ranges[next++]!; await read(f, t); } };
+  await Promise.all(Array.from({ length: Math.min(opts.concurrency ?? 5, ranges.length) }, worker));
+  if (failed > 0 && out.size === 0 && failed >= ranges.length) throw lastError instanceof Error ? lastError : new Error('Could not read market logs.');
+  return { pairs: [...out.values()], failed };
+}
+
+export async function listMarketPairs(pub: PublicClient, vault: Address, opts: { fromBlock?: bigint; chunk?: bigint; maxChunks?: number } = {}): Promise<[Address, Address][]> {
+  return (await scanMarketPairs(pub, vault, opts)).pairs;
 }
 
 export interface SwapQuote {

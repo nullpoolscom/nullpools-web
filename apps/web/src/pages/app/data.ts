@@ -26,6 +26,13 @@ function saveTokens(chainId: number, tokens: Address[]) {
   }
 }
 
+/** Adds tokens to a chain's saved list without opening that chain, e.g. before sending the person to the swap page there. */
+export function rememberTokens(chainId: number, tokens: Address[]) {
+  const have = loadTokens(chainId);
+  const add = tokens.filter((a) => a.toLowerCase() !== NATIVE_TOKEN && !have.some((h) => h.toLowerCase() === a.toLowerCase()));
+  if (add.length) saveTokens(chainId, [...have, ...add]);
+}
+
 const clients = new Map<number, PublicClient>();
 export function publicClientFor(chain: EvmChainInfo): PublicClient | null {
   if (!chain.rpcUrl) return null;

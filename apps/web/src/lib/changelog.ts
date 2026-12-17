@@ -16,10 +16,22 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-17',
+    title: 'Markets are stored in a database and listed across all chains',
+    summary: 'The API now indexes every market of the vault, so the Shadow markets page shows the same list to everyone without reading chain logs.',
+    items: [
+      'The API reads the vault\'s market creation events on each chain and keeps the pair, token names and a reserve snapshot in its database. A new market is listed as soon as its transaction is reported.',
+      'The Shadow markets page lists markets from all chains, with a chain filter and a search by name, symbol, token contract or pool id. The pair lookup by token address is removed.',
+      'If the API cannot be reached the app falls back to scanning the chain itself and says when the scan was partial.',
+    ],
+    source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
+  },
+  {
+    date: '2026-12-17',
     title: 'Anyone can relay from the app, and there is no default relayer',
     summary: 'The new Feed page lists every open order and lets anyone execute one from their own wallet. The fallback mode and the team-run default relayer are gone.',
     items: [
       'The Feed page lists every open order on a chain. Before it asks your wallet it dry-runs the transaction and shows the fee you earn, the real gas and what is left. You pay the gas up front and the fee in the order is paid to your wallet when the transaction succeeds.',
+      'The Feed page reads open orders from the relayer API and from the Starknet ledger, so orders stay visible after the API restarts. Every ledger order is checked against its signature before it is listed.',
       'The relayer no longer has a fallback mode and the API no longer marks a default relayer. Orders in the relayer feed are executed by whoever runs a relayer or uses the Feed page.',
       'An order you execute yourself signs no relayer fee, so it has no minimum amount. An order sent through a relayer shows its minimum amount before you sign, and the app points to executing it yourself when the amount is too small.',
     ],

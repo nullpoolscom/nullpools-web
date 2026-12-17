@@ -1,6 +1,7 @@
 import { feeFor, feeNote, relayGate, useFeeQuote } from './feeQuote';
 import { useEffect, useMemo, useState } from 'react';
-import type { Address } from 'viem';
+import type { Address, Hex } from 'viem';
+import { reportMarketTx } from '../../lib/vault/api';
 import { MIN_PRICE_LIQUIDITY_USD, matchingAmount, priceAddressFor, toInputString } from '../../lib/market/dexscreener';
 import { useTokenLookup } from '../../lib/market/useTokenInfo';
 import { formatAmount, parseAmount } from '../../lib/vault/format';
@@ -88,6 +89,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
     });
     const done = await sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
     ctx.markets.remember(t0, t1);
+    if (done.hash) void reportMarketTx(chain.chainId, done.hash as Hex);
     return done;
   });
 
