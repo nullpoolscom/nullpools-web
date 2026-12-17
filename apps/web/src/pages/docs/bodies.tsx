@@ -38,7 +38,7 @@ const QuickStart = () => (
       { title: 'Trade or add liquidity', body: <P>Swap against a market, or create one and add liquidity. Each action is an order you sign.</P> },
       { title: 'Withdraw', body: <P>Sign a withdrawal to any address. A relayer sends it and keeps the fee you set.</P> },
     ]} />
-    <Callout kind="note">Start small. Make one test deposit and one test withdrawal before moving real amounts.</Callout>
+    <Callout kind="note">Nullpools is still an MVP and the contract is not audited yet. Start small: make one test deposit and one test withdrawal before moving real amounts.</Callout>
   </>
 );
 

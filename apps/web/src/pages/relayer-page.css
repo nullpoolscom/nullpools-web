@@ -75,7 +75,21 @@
 /* need */
 .rp-need { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .rp-chains { margin-top: 28px; }
-.rp-chains .chain-logos { margin: 0 auto; }
+/* the chain list breaks out of the page column and uses the full width, in five equal rows */
+.rp-chains { width: min(2900px, calc(100vw - 64px)); margin-left: calc(50% - min(1450px, 50vw - 32px)); }
+.rp-chains .chain-logos { display: grid; grid-template-columns: 100%; justify-content: stretch; gap: .75em; width: 100%; max-width: none; margin: 0 auto; font-size: calc((min(100vw, 2964px) - 64px) / 74); }
+.rp-chains .chain-logos > li.chain-set { display: block; padding: 0; border: 0; border-radius: 0; background: none; font-size: inherit; }
+.rp-chains .chain-set > ul { display: flex; justify-content: space-between; gap: .75em; margin: 0; padding: 0; list-style: none; }
+.rp-chains .chain-set li { gap: .6em; padding: .55em 1.1em .55em .7em; font-size: 1em; white-space: nowrap; }
+.rp-chains .chain-set img { width: 1.6em; height: 1.6em; }
+@media (max-width: 1100px) {
+  .rp-chains { width: 100%; margin-left: 0; }
+  .rp-chains .chain-logos { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-size: 14px; max-width: 760px; }
+  .rp-chains .chain-logos > li.chain-set { display: contents; }
+  .rp-chains .chain-set > ul { display: contents; }
+  .rp-chains .chain-set li { gap: 9px; padding: 8px 16px 8px 10px; }
+  .rp-chains .chain-set img { width: 22px; height: 22px; }
+}
 
 /* start */
 .rp-start > * { min-width: 0; }

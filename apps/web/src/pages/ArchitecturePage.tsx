@@ -53,7 +53,19 @@ export default function ArchitecturePage() {
             <span className="ip-layer-text">
               <b>Shared pool, one per chain</b>
               <small>Verifies the ML-DSA signature itself, then moves funds. No owner, no upgrade key.</small>
-              <span className="ip-layer-chains">{activeEvmChains.map((c) => <img key={c.id} src={c.logo} alt={c.name} title={c.name} />)}</span>
+              <span className="ip-layer-chains">
+                {[0, 1].map((row) => {
+                  // two rows of equal length: the "more to come" chip counts as the last item
+                  const half = Math.ceil((activeEvmChains.length + 1) / 2);
+                  const list = row === 0 ? activeEvmChains.slice(0, half) : activeEvmChains.slice(half);
+                  return (
+                    <span className="ip-chain-row" key={row}>
+                      {list.map((c) => <img key={c.id} src={c.logo} alt={c.name} title={c.name} />)}
+                      {row === 1 && <em className="ip-chain-more">+ more chains to come</em>}
+                    </span>
+                  );
+                })}
+              </span>
             </span>
             <Chip tone="orange">funds live here</Chip>
           </div>

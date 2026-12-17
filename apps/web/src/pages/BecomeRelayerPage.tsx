@@ -68,6 +68,22 @@ function Link() {
   return <span className="rp-link" aria-hidden="true"><i /></span>;
 }
 
+/** Splits the chains into `rows` rows with the same count and nearly the same total name length, so every row ends up the same width. */
+function balancedRows<T extends { id: number | string; name: string }>(list: readonly T[], rows: number): T[][] {
+  const per = Math.ceil(list.length / rows);
+  const out: T[][] = Array.from({ length: rows }, () => []);
+  const order = list.map((c, i) => ({ c, i })).sort((a, b) => b.c.name.length - a.c.name.length || a.i - b.i);
+  // snake order: 0..n-1, n-1..0, so the longest names are spread over all rows
+  order.forEach(({ c }, k) => {
+    const lap = Math.floor(k / rows);
+    let r = lap % 2 === 0 ? k % rows : rows - 1 - (k % rows);
+    while (out[r].length >= per) r = (r + 1) % rows;
+    out[r].push(c);
+  });
+  const rank = new Map(list.map((c, i) => [c.id, i]));
+  return out.map((row) => row.sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0)));
+}
+
 export default function BecomeRelayerPage() {
   useScrollEffects();
   const [copied, setCopied] = useState('');
@@ -197,7 +213,13 @@ export default function BecomeRelayerPage() {
         </div>
         <Reveal className="rp-chains">
           <ul className="chain-logos" aria-label="Chains you can serve">
-            {activeEvmChains.map((c) => <li key={c.id}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>)}
+            {balancedRows(activeEvmChains, 5).map((row, i) => (
+              <li className="chain-set" key={i}>
+                <ul>
+                  {row.map((c) => <li key={c.id}><img src={c.logo} alt="" width={22} height={22} />{c.name}</li>)}
+                </ul>
+              </li>
+            ))}
           </ul>
         </Reveal>
       </section>

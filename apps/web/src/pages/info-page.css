@@ -40,7 +40,9 @@
 .ip-layer-text small { color: #8fa08f; font-size: 13px; line-height: 1.45; }
 .ip-layer.is-hot { border: 1px solid rgba(255, 129, 44, .5); background: linear-gradient(180deg, rgba(255, 129, 44, .1), rgba(8, 16, 11, .62)); box-shadow: 0 0 44px rgba(255, 129, 44, .14); }
 .ip-layer.is-hot .rp-node-ico { color: #ff9c55; border-color: rgba(255, 129, 44, .5); }
-.ip-layer-chains { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ip-layer-chains { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ip-chain-row { display: flex; align-items: center; gap: 6px; }
+.ip-chain-more { flex: none; margin-left: 4px; padding: 3px 12px; border: 1px dashed rgba(184, 211, 184, .35); border-radius: 999px; color: #8fa08f; font-family: var(--mono, ui-monospace, monospace); font-size: 12px; font-style: normal; white-space: nowrap; }
 .ip-layer-chains img { width: 22px; height: 22px; border-radius: 50%; object-fit: contain; background: #0b120d; border: 1px solid var(--line); }
 .ip-drop { display: flex; align-items: center; justify-content: center; gap: 10px; height: 40px; color: #8fa08f; font: 12px var(--mono); }
 .ip-drop::before, .ip-drop::after { content: ''; width: 2px; height: 100%; background: repeating-linear-gradient(180deg, rgba(184, 211, 184, .4) 0 5px, transparent 5px 10px); }
@@ -100,3 +102,9 @@
 
 .rp .ip-why { color: #cdd9ca; font-size: 16px; line-height: 1.65; }
 .ip-card.ip-wide { margin-left: auto; margin-right: auto; }
+
+/* narrow screens: one wrapping strip instead of two fixed rows */
+@media (max-width: 1180px) {
+  .ip-layer-chains { flex-direction: row; flex-wrap: wrap; }
+  .ip-chain-row { display: contents; }
+}

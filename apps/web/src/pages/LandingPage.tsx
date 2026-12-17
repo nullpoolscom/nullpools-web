@@ -278,7 +278,10 @@ function CodeField() {
 export function HeroScene({ cards = true }: { cards?: boolean }) {
   return (
     <div className="hero-scene" aria-hidden="true">
-      <div className="hero-streaks"><b /><b /><b /><i /><i /><i /></div>
+      <div className="hero-streaks">
+        <b /><b /><b />
+        <div className="hero-waves"><div className="hero-wave-track">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ '--p': Math.floor(i / 3) - 1 } as CSSProperties} />)}</div></div>
+      </div>
       <div className="hero-dither" />
       {cards && <CodeField />}
     </div>

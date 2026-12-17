@@ -15,6 +15,17 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-17',
+    title: 'Smoother hero light and tidier chain lists',
+    summary: 'The hero light now drifts at a steady pace, and the chain lists are laid out in even rows.',
+    items: [
+      'The light on the right of the hero moves left at a constant speed and loops without a jump.',
+      'The chain list on the relayer page uses the full page width in five even rows, and the shared pool card on the architecture page shows two even rows with a note that more chains are coming.',
+      'The note in the getting started guide now says Nullpools is an MVP and the contract is not audited yet.',
+    ],
+    source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
+  },
+  {
+    date: '2026-12-17',
     title: 'New headline and page description',
     summary: 'The landing page now leads with "Reimagining AMMs for the post-quantum era." and a clearer description of what you can do.',
     items: [
