@@ -6,6 +6,14 @@
   <id>https://nullpools.com/changelog</id>
   <updated>2026-12-17T00:00:00Z</updated>
   <entry>
+    <title>Vault v2 on Robinhood Chain</title>
+    <link href="https://github.com/nullpoolscom/nullpools-evm"/>
+    <id>https://nullpools.com/changelog#2026-12-17-vault-v2-on-robinhood-chain</id>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <summary>A new vault replaces v1 with a fairer fee split for liquidity providers and a clear rule for taxed tokens.</summary>
+    <content type="html">&lt;ul&gt;&lt;li&gt;The 1% pool fee is now split 0.1% to the market creator, 0.7% to liquidity providers and 0.2% to the treasury (v1 split it 0.5%, 0.3% and 0.2%).&lt;/li&gt;&lt;li&gt;A deposit of a token that charges a transfer tax is credited with what actually arrives, and a deposit that loses more than 5% is refused. A withdrawal is refused when a token takes more from the vault than it sends.&lt;/li&gt;&lt;li&gt;The vault, its verifier and its helper are at new addresses, the same on every chain. The vault address ends in 00000. Vault v1 held no funds and saw no activity, so nothing has to move.&lt;/li&gt;&lt;li&gt;The contract is not audited yet. Try it with small amounts first.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
     <title>Default pairs, one token per pair and a clearer selected state</title>
     <link href="https://github.com/nullpoolscom/nullpools-web"/>
     <id>https://nullpools.com/changelog#2026-12-17-default-pairs-one-token-per-pair-and-a-clearer-selected-state</id>

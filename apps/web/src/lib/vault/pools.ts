@@ -5,9 +5,9 @@ import { vaultAbi } from './abi';
 const ZERO_ID: Hex = `0x${'00'.repeat(32)}`;
 
 export const POOL_FEE_BPS = 100n; // 1% of the gross output
-export const CREATOR_SHARE_PCT = 50n; // of the fee
+export const CREATOR_SHARE_PCT = 10n; // of the fee
 export const TREASURY_SHARE_PCT = 20n;
-export const LP_SHARE_PCT = 30n; // stays in the pool
+export const LP_SHARE_PCT = 70n; // stays in the pool
 export const MINIMUM_LIQUIDITY = 1000n;
 
 export interface Pool {

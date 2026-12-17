@@ -116,13 +116,13 @@ export function RouteFigure() {
 /** Fee split as three bars. */
 export function FeeFigure() {
   const bars = [
-    { label: 'Pool creator', pct: 50, color: GREEN },
-    { label: 'Liquidity providers', pct: 30, color: INK },
+    { label: 'Pool creator', pct: 10, color: GREEN },
+    { label: 'Liquidity providers', pct: 70, color: INK },
     { label: 'Treasury', pct: 20, color: ORANGE },
   ];
   let x = 20;
   return (
-    <Fig label="Bar: the 1% pool fee is split 50% creator, 30% liquidity providers, 20% treasury" caption="Each swap pays a 1% fee on the gross output. This is how that 1% is shared.">
+    <Fig label="Bar: the 1% pool fee is split 10% creator, 70% liquidity providers, 20% treasury" caption="Each swap pays a 1% fee on the gross output. This is how that 1% is shared.">
       <svg viewBox="0 0 720 120" style={FONT}>
         {bars.map((b) => {
           const w = (680 * b.pct) / 100; const cur = x; x += w;

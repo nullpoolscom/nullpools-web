@@ -110,7 +110,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
           <div className="space-y-2.5 rounded-xl border border-white/[.08] bg-white/[.025] p-3.5">
             <DetailRow label="Starting price" value={price !== null && metaA && metaB && Number.isFinite(price) ? `1 ${metaA.symbol} = ${price >= 1000 ? price.toLocaleString('en-US', { maximumFractionDigits: 2 }) : price.toPrecision(4)} ${metaB.symbol}` : '—'} />
             <DetailRow label="Your pool shares" value={shares > MINIMUM_LIQUIDITY ? formatAmount(shares - MINIMUM_LIQUIDITY, 18) : '—'} />
-            <DetailRow label="Your creator fee" value="50% of every swap fee, forever" />
+            <DetailRow label="Your creator fee" value="10% of every swap fee, forever" />
             {sorted && <DetailRow label="Pool pair" value={`${sorted[0].symbol} / ${sorted[1].symbol}`} />}
           </div>
           <p className={warnBox}>You set the price. If it is far from the real market, traders will buy the cheap side from you until it lines up, and you lose the difference. The first {MINIMUM_LIQUIDITY.toString()} shares are locked in the pool for good.</p>

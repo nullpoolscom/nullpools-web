@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 import { AccountFigure, ArchitectureFigure, DepositFigure, FeeFigure, OrderFigure, OverviewFigure, PrivacyFigure, RouteFigure } from './figures';
 import { A, Callout, Code, H2, H3, OL, P, Split, Steps, Table, UL } from './ui';
 
-const VAULT = '0x5Bb8dfbcEb4e883B9E9C11b515A10fFe122264c9';
+const VAULT = '0xC33f5be802489609fFeeB08A7d983303e3700000';
 const TREASURY = '0x5069d3E8141FAaBb2A942Bd369FE6d3a0846B938';
 
 const Unaudited = () => (
@@ -126,7 +126,7 @@ const Markets = () => (
     <H2>Adding and removing liquidity</H2>
     <P>Adding liquidity mints shares. Removing burns them and returns your part of the reserves. The first 1,000 shares of a market are locked forever.</P>
     <H2>Earning</H2>
-    <P>Liquidity providers share 30% of the pool fee, and the creator earns 50%. Claim from your account at any time.</P>
+    <P>Liquidity providers share 70% of the pool fee, and the creator earns 10%. Claim from your account at any time.</P>
     <Callout kind="warn" title="Risks">Liquidity providers face price risk. Token issuers can freeze or blacklist balances held by the vault, which would affect a market. Anyone can create a market for any token, including a fake one, so check the token address.</Callout>
   </>
 );
@@ -173,7 +173,7 @@ const Fees = () => (
   <>
     <FeeFigure />
     <Table head={['Fee', 'Amount', 'Paid by', 'Goes to']} rows={[
-      ['Pool fee', '1% of the gross output of a pool swap', 'The swapper', '50% creator, 30% liquidity providers, 20% treasury'],
+      ['Pool fee', '1% of the gross output of a pool swap', 'The swapper', '10% creator, 70% liquidity providers, 20% treasury'],
       ['Relayer fee', 'Network gas + 20%, plus 0.2% of the order amount (the contract accepts up to 1%)', "The order's account", 'The relayer that submits it'],
       ['Gas', 'Network price', 'The relayer, or your wallet if you submit', 'The chain'],
     ]} />

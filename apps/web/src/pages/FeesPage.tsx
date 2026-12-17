@@ -90,7 +90,7 @@ export default function FeesPage() {
         >
           <p>On Nullpools pools, every swap pays 1% of the gross output. It is taken from what the swap produces, then split by the protocol rather than by the pool, so no pool can change its own share.</p>
           <ul>
-            <li>The creator claims their 50% with a signed order. The treasury share is sent to a fixed address chosen at deployment. Liquidity providers do not claim anything: their 30% stays in the pool, so their shares are worth more over time.</li>
+            <li>The creator claims their 10% with a signed order. The treasury share is sent to a fixed address chosen at deployment. Liquidity providers do not claim anything: their 70% stays in the pool, so their shares are worth more over time.</li>
             <li>Anyone can read the split in the pool accounting.</li>
           </ul>
         </Split>

@@ -15,6 +15,18 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-17',
+    title: 'Vault v2 on Robinhood Chain',
+    summary: 'A new vault replaces v1 with a fairer fee split for liquidity providers and a clear rule for taxed tokens.',
+    items: [
+      'The 1% pool fee is now split 0.1% to the market creator, 0.7% to liquidity providers and 0.2% to the treasury (v1 split it 0.5%, 0.3% and 0.2%).',
+      'A deposit of a token that charges a transfer tax is credited with what actually arrives, and a deposit that loses more than 5% is refused. A withdrawal is refused when a token takes more from the vault than it sends.',
+      'The vault, its verifier and its helper are at new addresses, the same on every chain. The vault address ends in 00000. Vault v1 held no funds and saw no activity, so nothing has to move.',
+      'The contract is not audited yet. Try it with small amounts first.',
+    ],
+    source: { label: 'nullpools-evm', href: `${org}/nullpools-evm` },
+  },
+  {
+    date: '2026-12-17',
     title: 'Default pairs, one token per pair and a clearer selected state',
     summary: 'Swap and new markets now open on the chain\'s native coin and a stablecoin, a token can no longer be paired with itself, and the option you pick is easy to see.',
     items: [

@@ -13,7 +13,7 @@ test('swap quote splits the 1% fee 50/20/30 and never loses a unit', () => {
   assert.equal(q.creatorFee + q.treasuryFee + q.lpFee, q.fee);
   assert.equal(q.gross - q.fee, q.net);
   assert.ok(q.fee * 100n >= q.gross && q.fee * 100n < q.gross + 100n, 'fee is 1% rounded up');
-  assert.equal(q.creatorFee, (q.fee * 50n) / 100n);
+  assert.equal(q.creatorFee, (q.fee * 10n) / 100n);
   assert.equal(q.treasuryFee, (q.fee * 20n) / 100n);
 });
 
