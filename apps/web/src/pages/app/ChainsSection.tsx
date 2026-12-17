@@ -7,13 +7,27 @@ import { ChainLogo, PageTitle, Spinner, inputClass, secondaryBtn, subCard } from
 
 const LABEL: Record<ChainStatus, string> = { checking: 'Checking', active: 'Deployed', inactive: 'Not deployed', unknown: "Can't reach RPC" };
 
+/** Display order for the Chains page, biggest first. Chains missing here go last in registry order. */
+const RANK = [
+  'ethereum', 'bnb', 'base', 'arbitrum', 'hyperevm', 'polygon', 'optimism', 'avalanche', 'linea', 'mantle',
+  'sonic', 'unichain', 'gnosis', 'celo', 'berachain', 'scroll', 'ink', 'monad', 'worldchain', 'cronos',
+  'sei', 'katana', 'mode', 'zora', 'taiko', 'manta', 'fraxtal', 'soneium', 'lisk', 'opbnb',
+  'moonbeam', 'moonriver', 'aurora', 'flare', 'core', 'megaeth', 'plasma', 'apechain', 'elysium', 'robinhood',
+];
+
 export default function ChainsSection({ ctx }: { ctx: AppCtx }) {
   const [q, setQ] = useState('');
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const rows = activeEvmChains.filter((c) => !needle || c.name.toLowerCase().includes(needle) || String(c.chainId) === needle);
-    // Active chains first, then the rest in list order.
-    return [...rows].sort((a, b) => Number(ctx.activation.of(b) === 'active') - Number(ctx.activation.of(a) === 'active'));
+    // Big chains first (Ethereum on top). Deployed chains move up right behind the two biggest chains, so the first rows
+    // always hold the deployed chains plus the biggest ones. The sort is stable, so ties keep rank order.
+    const key = (c: (typeof rows)[number]) => {
+      const i = RANK.indexOf(c.id);
+      const rank = i === -1 ? RANK.length : i;
+      return ctx.activation.of(c) === 'active' ? Math.min(rank, 1.5) : rank;
+    };
+    return [...rows].sort((a, b) => key(a) - key(b));
   }, [q, ctx.activation]);
   const activeCount = ctx.activation.active.length;
 
