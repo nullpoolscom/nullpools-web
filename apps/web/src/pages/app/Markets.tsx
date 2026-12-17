@@ -1,5 +1,5 @@
-import { Search } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Check, ChevronDown, Layers, Search } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatAmount } from '../../lib/vault/format';
 import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
 import { listIndexedMarkets, type IndexedMarket } from '../../lib/vault/api';
@@ -48,6 +48,46 @@ function useIndexedMarkets() {
   return { rows, error };
 }
 
+/** One button that opens a scrollable list of every chain. Chains with markets come first, then the rest in the registry's order (largest first). */
+function ChainFilter({ value, onChange, counts, total }: { value: number | null; onChange: (id: number | null) => void; counts: Map<number, number>; total: number }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const ordered = useMemo(() => [...activeEvmChains].map((c, i) => ({ c, i, n: counts.get(c.chainId) ?? 0 })).sort((x, y) => Number(y.n > 0) - Number(x.n > 0) || x.i - y.i), [counts]);
+  const current = value === null ? null : activeEvmChains.find((c) => c.chainId === value) ?? null;
+  const pick = (id: number | null) => { onChange(id); setOpen(false); };
+  const row = 'flex w-full items-center gap-3 px-3.5 py-2.5 text-left text-[13px] font-semibold transition hover:bg-white/[.08]';
+  return (
+    <div ref={box} className="relative mb-4 inline-block w-full sm:w-[300px]">
+      <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-3 rounded-xl border border-white/[.16] bg-[#0b140f] px-3.5 py-3 text-left text-sm font-semibold text-[#e9e4f5] transition hover:border-white/[.32]">
+        {current ? <ChainLogo chain={current} size={20} /> : <Layers size={18} className="shrink-0 text-[#9d96b2]" />}
+        <span className="min-w-0 flex-1 truncate">{current ? current.name : 'All chains'}</span>
+        <ChevronDown size={16} className={`shrink-0 text-[#9d96b2] transition ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div role="listbox" aria-label="Filter by chain" className="absolute left-0 right-0 top-full z-30 mt-2 max-h-[320px] overflow-y-auto rounded-xl border border-white/[.2] bg-[#0b140f] py-1.5 shadow-2xl">
+          <button type="button" role="option" aria-selected={value === null} onClick={() => pick(null)} className={`${row} ${value === null ? 'text-[#ffad62]' : 'text-[#e9e4f5]'}`}>
+            <Layers size={18} className="shrink-0" /><span className="flex-1">All chains</span><span className="text-[11px] font-normal text-[#8b8499]">{total}</span>{value === null && <Check size={15} />}
+          </button>
+          <div className="my-1 border-t border-white/[.1]" />
+          {ordered.map(({ c, n }) => (
+            <button key={c.chainId} type="button" role="option" aria-selected={value === c.chainId} onClick={() => pick(c.chainId)} className={`${row} ${value === c.chainId ? 'text-[#ffad62]' : n > 0 ? 'text-[#e9e4f5]' : 'text-[#8b8499]'}`}>
+              <ChainLogo chain={c} size={20} /><span className="min-w-0 flex-1 truncate">{c.name}</span><span className="text-[11px] font-normal text-[#8b8499]">{n}</span>{value === c.chainId && <Check size={15} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function MarketsSection({ ctx }: { ctx: AppCtx }) {
   const { chain, setChain, markets: mk } = ctx;
   const { rows, error } = useIndexedMarkets();
@@ -87,14 +127,7 @@ export function MarketsSection({ ctx }: { ctx: AppCtx }) {
     <div>
       <PageTitle title="Shadow markets" subtitle="Token pairs anyone can create and trade from a shadow account, on every chain." action={<button className={primaryBtn} onClick={() => ctx.open('create-market')}>Create market</button>} />
       <div className="relative mb-4"><Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8b8499]" /><input className={`${inputClass} pl-10`} placeholder="Search by name, symbol or contract" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search markets" spellCheck={false} /></div>
-      {counts.size > 0 && (
-        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by chain">
-          <button type="button" aria-pressed={only === null} onClick={() => setOnly(null)} className={`rounded-xl border px-3 py-1.5 text-[12px] font-semibold transition ${only === null ? 'border-[#ff812c]/50 bg-[#ff812c]/[.12] text-[#ffad62]' : 'border-white/[.16] text-[#cfc8e4] hover:border-white/[.32]'}`}>All chains {all.length}</button>
-          {[...counts.entries()].map(([id, n]) => { const c = chainOf(id)!; return (
-            <button key={id} type="button" aria-pressed={only === id} onClick={() => setOnly(only === id ? null : id)} className={`flex items-center gap-2 rounded-xl border px-3 py-1.5 text-[12px] font-semibold transition ${only === id ? 'border-[#ff812c]/50 bg-[#ff812c]/[.12] text-[#ffad62]' : 'border-white/[.16] text-[#cfc8e4] hover:border-white/[.32]'}`}><ChainLogo chain={c} size={14} />{c.name} {n}</button>
-          ); })}
-        </div>
-      )}
+      <ChainFilter value={only} onChange={setOnly} counts={counts} total={all.length} />
       {error && rows === null && <p className={noticeError}>Could not load the market list. Trying again.</p>}
       <ul className="space-y-3">
         {list.map(({ m, c }) => {
