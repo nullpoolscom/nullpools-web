@@ -205,24 +205,26 @@
 .np-paper .np-paper-btn.np-paper-ghost { background: #ffffff; color: #111111; margin-left: 8px; }
 .np-paper .np-paper-error { margin-top: 14px; border: 2px solid #111111; background: #ffffff; padding: 11px 14px; font-size: 13px; font-weight: 700; color: #111111; }
 
-/* Recovery word grid (restore) and word picker (backup check). Solid fills, square corners, same family as the notices. */
-.np-wgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* Recovery word grid (restore) and word picker (backup check). Same compact size as the written-down word list. */
+.np-wgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 640px) { .np-wgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.np-wcell { border: 1px solid #3a3a2c; background: #0b0f0c; border-radius: 10px; }
-.np-wcell label { display: flex; align-items: center; gap: 8px; padding: 0 10px; }
-.np-wcell .np-wnum { width: 18px; text-align: right; font-size: 10px; color: #8b8f80; flex: none; }
-.np-wcell input { width: 100%; min-width: 0; background: transparent; border: 0; outline: none; padding: 11px 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #f3efff; }
+.np-wcell { border: 1px solid rgba(255,255,255,.09); background: #0b0f0c; border-radius: 8px; }
+.np-wcell label { display: flex; align-items: center; gap: 6px; padding: 0 8px; }
+.np-wcell .np-wnum { width: 16px; text-align: right; font-size: 10px; color: #7d768f; flex: none; }
+.np-wcell input { width: 100%; min-width: 0; background: transparent; border: 0; outline: none; padding: 7px 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; color: #f3efff; }
 .np-wcell[data-focus="true"] { border-color: #ff812c; }
 .np-wcell[data-ok="true"] { border-color: #2f6b45; }
 .np-wcell[data-bad="true"] { border-color: #ff5a3c; background: #321009; }
 .np-wcell[data-bad="true"] input { color: #ffe6df; }
-.np-wsuggest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 34px; margin-top: 10px; font-size: 11px; color: #8b8f80; }
-.np-wsuggest button { border: 1px solid #5f5a3a; background: #1c1608; color: #ffb272; padding: 5px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; border-radius: 8px; }
+.np-wsuggest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 28px; margin-top: 8px; font-size: 11px; color: #8b8f80; }
+.np-wsuggest button { border: 1px solid #5f5a3a; background: #1c1608; color: #ffb272; padding: 3px 9px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; border-radius: 6px; }
 .np-wsuggest button:hover { background: #2e1a08; border-color: #ff812c; }
 
-.np-wpick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.np-wpick button { border: 1px solid #3a3a2c; background: #0b0f0c; color: #f3efff; padding: 11px 6px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; transition: border-color .12s, background .12s; }
+.np-wpicks { display: grid; gap: 14px; }
+@media (min-width: 640px) { .np-wpicks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
+.np-wpick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.np-wpick button { border: 1px solid rgba(255,255,255,.09); background: #0b0f0c; color: #f3efff; padding: 7px 4px; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; transition: border-color .12s, background .12s; }
 .np-wpick button:hover:not(:disabled) { border-color: #ff812c; background: #1c1608; }
 .np-wpick button[data-state="wrong"] { border-color: #ff5a3c; background: #321009; color: #ffa690; text-decoration: line-through; }
-.np-wpick button[data-state="right"] { border-color: #3fbf6a; background: #0d2a18; color: #9ef0b4; font-weight: 700; }
+.np-wpick button[data-state="right"] { border-color: #3fbf6a; background: #0d2a18; color: #9ef0b4; }
 .np-wpick button:disabled { cursor: default; }

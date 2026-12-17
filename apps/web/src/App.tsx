@@ -42,7 +42,7 @@ function App() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
-      <Route path="/relayer"><Redirect to="/app#network" replace /></Route>
+      <Route path="/relayer"><Redirect to="/app#feed" replace /></Route>
       <Route path="/exchange"><Redirect to="/app" replace /></Route>
       <Route path="/changelog">
         <Suspense fallback={<main className="route-loading">Loading changelog…</main>}>

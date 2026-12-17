@@ -74,6 +74,8 @@
 
 /* need */
 .rp-need { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.rp-ways { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.rp-ways .rp-panel .btn { justify-self: start; margin-top: 8px; }
 .rp-chains { margin-top: 28px; }
 /* the chain list breaks out of the page column and uses the full width, in five equal rows */
 .rp-chains { width: min(2900px, calc(100vw - 64px)); margin-left: calc(50% - min(1450px, 50vw - 32px)); }
@@ -123,7 +125,7 @@
   .rp-link { flex: 0 0 34px; width: 2px; height: 34px; background: repeating-linear-gradient(180deg, rgba(184, 211, 184, .35) 0 5px, transparent 5px 10px); }
   .rp-link i { left: -3px; top: 0; animation-name: rp-packet-v; }
   @keyframes rp-packet-v { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
-  .rp-steps, .rp-earn, .rp-trust, .rp-can, .rp-need, .rp-start { grid-template-columns: 1fr; }
+  .rp-steps, .rp-earn, .rp-trust, .rp-can, .rp-need, .rp-ways, .rp-start { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .rp-link i { animation: none; opacity: 1; } }
 

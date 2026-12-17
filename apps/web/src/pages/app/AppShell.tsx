@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'framer-motion';
-import { Activity, ArrowLeftRight, Droplets, Globe, KeyRound, LayoutDashboard, Lock, Menu, Network, Radio, Store, UserRound, X } from 'lucide-react';
+import { Activity, ArrowLeftRight, Droplets, Globe, KeyRound, LayoutDashboard, Lock, Menu, Radio, Store, UserRound, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
@@ -17,7 +17,6 @@ import { DepositDialog, WithdrawDialog } from './Dialogs';
 import PrivateRouteDialog from './PrivateRouteDialog';
 import TransferDepositDialog from './TransferDepositDialog';
 import { useMarkets } from './markets';
-import NetworkSection from './NetworkSection';
 import FeedSection from './FeedSection';
 import OrdersSection from './OrdersSection';
 import Overview from './Overview';
@@ -34,12 +33,12 @@ const NAV: { id: Section; label: string; icon: ReactNode }[] = [
   { id: 'orders', label: 'Orders', icon: <Activity size={17} /> },
   { id: 'feed', label: 'Feed', icon: <Radio size={17} /> },
   { id: 'chains', label: 'Chains', icon: <Globe size={17} /> },
-  { id: 'network', label: 'Network', icon: <Network size={17} /> },
   { id: 'account', label: 'Account', icon: <KeyRound size={17} /> },
 ];
 
 function initialSection(): Section {
-  const h = window.location.hash.replace('#', '') as Section;
+  const raw = window.location.hash.replace('#', '');
+  const h = (raw === 'network' ? 'feed' : raw) as Section; // the old Network page lives on as the Feed
   return NAV.some((n) => n.id === h) ? h : 'overview';
 }
 
@@ -108,7 +107,7 @@ export default function AppShell({ link }: { link: WalletLink }) {
 
   const body = {
     overview: <Overview ctx={ctx} />, swap: <SwapSection ctx={ctx} />, liquidity: <LiquiditySection ctx={ctx} />, markets: <MarketsSection ctx={ctx} />,
-    orders: <OrdersSection ctx={ctx} />, feed: <FeedSection ctx={ctx} />, chains: <ChainsSection ctx={ctx} />, network: <NetworkSection />, account: <AccountSection ctx={ctx} />,
+    orders: <OrdersSection ctx={ctx} />, feed: <FeedSection ctx={ctx} />, chains: <ChainsSection ctx={ctx} />, account: <AccountSection ctx={ctx} />,
   }[section];
 
   const nav = (

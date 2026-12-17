@@ -30,10 +30,10 @@ const settings: [string, string][] = [
 ];
 
 const steps: { Icon: typeof Eye; title: string; text: string; skip: string }[] = [
-  { Icon: Eye, title: 'Read', text: 'Watch the signed-order feed. You can also read the Starknet ledger over a public RPC.', skip: 'Expired, cancelled or already executed orders are dropped.' },
-  { Icon: ShieldCheck, title: 'Check', text: 'Verify the ML-DSA signature yourself when an order comes from the ledger.', skip: 'Orders reserved for another relayer are skipped.' },
-  { Icon: Play, title: 'Simulate', text: 'Dry-run the transaction against the vault before spending any gas.', skip: 'If the simulation fails, nothing is sent.' },
-  { Icon: Send, title: 'Send', text: 'Submit it from your own wallet when the signed fee beats the gas cost.', skip: 'Fee below the gas cost? Skipped, no transaction.' },
+  { Icon: Eye, title: 'Read', text: 'Open the signed-order Feed. The bot can also read the Starknet ledger over a public RPC.', skip: 'Expired, cancelled or already executed orders are dropped.' },
+  { Icon: ShieldCheck, title: 'Check', text: 'The vault verifies the ML-DSA signature. The bot also checks it itself when an order comes from the ledger.', skip: 'Orders reserved for another relayer are skipped.' },
+  { Icon: Play, title: 'Simulate', text: 'The Feed dry-runs the transaction against the vault and shows its real gas before your wallet is asked.', skip: 'If the simulation fails, nothing is sent.' },
+  { Icon: Send, title: 'Send', text: 'Execute it from your own wallet when the signed fee beats the gas cost. The fee reaches your wallet in the same transaction.', skip: 'Fee below the gas cost? Skipped, no transaction.' },
 ];
 
 const locked = ['Chain', 'Vault address', 'Token', 'Amount', 'Destination or swap route', 'Minimum output', 'Relayer fee', 'Nonce', 'Deadline'];
@@ -41,9 +41,10 @@ const locked = ['Chain', 'Vault address', 'Token', 'Amount', 'Destination or swa
 const risks = [
   'Other relayers can race you for the same order on chains with a public mempool.',
   'Your IP address is visible to the RPC and to the order feed.',
-  'If your gas runs out on a chain, the relayer stops serving it until you top it up.',
+  'In the Feed you pay gas up front. The page dry-runs first, but a transaction that loses a race can still cost gas.',
+  'Running the bot: if its gas runs out on a chain, it stops serving that chain until you top it up.',
   'An order that keeps being skipped usually has a fee that is too small for current gas.',
-  'Keep only a little gas in the relayer wallet. It is a hot key on your server. (contract not audited yet, try with small amounts first)',
+  'Running the bot: keep only a little gas in its wallet. It is a hot key on your server. (contract not audited yet, try with small amounts first)',
 ];
 
 function Window({ title, children }: { title: string; children: ReactNode }) {
@@ -114,7 +115,7 @@ function ReadyRelayers() {
 
   if (failed && !list) return <p className="rp-live-empty">The list could not be loaded right now.</p>;
   if (!list) return <p className="rp-live-empty">Loading…</p>;
-  if (!list.length) return <p className="rp-live-empty">No relayer is online right now.</p>;
+  if (!list.length) return <p className="rp-live-empty">No relayer bot is online right now. Orders wait in the Feed until someone executes them.</p>;
   return (
     <ul className="rp-live" aria-label="Ready relayers">
       {list.map((r) => {
@@ -160,19 +161,19 @@ export default function BecomeRelayerPage() {
       <section className="rp-hero" aria-labelledby="rp-title">
         <HeroScene cards={false} />
         <div className="rp-hero-copy">
-          <Reveal delay={100}><h1 id="rp-title">Run a relayer. <span className="hero-line2">Earn on every action.</span></h1></Reveal>
+          <Reveal delay={100}><h1 id="rp-title">Be a relayer. <span className="hero-line2">Earn on every action.</span></h1></Reveal>
           <Reveal delay={220}>
-            <p>A relayer carries signed orders to the vault and keeps the fee the user signed. Anyone can run one. Fund a wallet with gas, pick your chains and start serving. No permission needed.</p>
+            <p>A relayer carries signed orders to the vault and keeps the fee the user signed. There is no server to run and nobody to ask: open the Feed, pick an order and execute it from your own wallet. Want it on autopilot? Run the relayer bot.</p>
           </Reveal>
           <Reveal delay={340} className="hero-actions">
-            <a className="btn btn-glow" href="/app#network" data-testid="link-rp-setup">Set up in the app <Arrow /></a>
+            <a className="btn btn-glow" href="/app#feed" data-testid="link-rp-setup">Open the Feed <Arrow /></a>
             <a className="btn btn-ghost" href={repo} target="_blank" rel="noreferrer" data-testid="link-rp-repo">View the relayer code</a>
           </Reveal>
         </div>
         <Reveal delay={460} className="rp-flow" >
           <FlowNode label="Trader signs" sub="ML-DSA order, with a fee inside"><Lock size={20} /></FlowNode>
           <Link />
-          <FlowNode label="Feed or ledger" sub="Public, holds no funds"><Server size={20} /></FlowNode>
+          <FlowNode label="Feed" sub="Public, holds no funds"><Server size={20} /></FlowNode>
           <Link />
           <FlowNode label="You, the relayer" sub="Simulate, then send" hot><Send size={20} /></FlowNode>
           <Link />
@@ -180,9 +181,19 @@ export default function BecomeRelayerPage() {
         </Reveal>
       </section>
 
+      <section className="section" aria-labelledby="rp-ways">
+        <SectionHead title={<span id="rp-ways">Two ways to relay.</span>}>
+          Both earn the same fee. Pick the one that fits how much you want to run.
+        </SectionHead>
+        <div className="rp-ways">
+          <Reveal className="rp-panel"><Wallet size={22} /><h3>From the Feed</h3><p>No server and no setup file. Connect a wallet with gas on the chain, open the Feed and press Execute on an order that pays more than its gas. The page shows the real gas first, and if another relayer got there before you, nothing is sent.</p><a className="btn btn-glow" href="/app#feed">Open the Feed <Arrow /></a></Reveal>
+          <Reveal delay={90} className="rp-panel"><Server size={22} /><h3>With the relayer bot</h3><p>A program that stays on. It reads the Feed and the Starknet ledger, prices the fee, simulates and sends on its own, on every chain you give it. Setup is further down this page.</p><a className="btn btn-ghost" href="#start">Jump to setup</a></Reveal>
+        </div>
+      </section>
+
       <section className="section" aria-labelledby="rp-job">
         <SectionHead title={<span id="rp-job">What your relayer does with every order.</span>}>
-          It runs 24/7. For each order it reads, it decides on its own whether the order is worth sending. It never sends a transaction it expects to lose money on.
+          The steps are the same whether you press Execute in the Feed or let the bot run. A relayer never sends a transaction it expects to lose money on.
         </SectionHead>
         <div className="rp-steps">
           {steps.map(({ Icon, title, text, skip }, i) => (
@@ -236,10 +247,10 @@ export default function BecomeRelayerPage() {
             <div className="rp-can-col">
               <h3>You decide</h3>
               <ul>
-                <li>Which chains to serve</li>
                 <li>Which orders are worth the gas</li>
+                <li>Which chain to work on</li>
                 <li>Which fee tokens to accept</li>
-                <li>Your own RPC and polling speed</li>
+                <li>Whether to press Execute yourself or run a bot</li>
               </ul>
             </div>
             <div className="rp-can-col is-no">
@@ -256,11 +267,11 @@ export default function BecomeRelayerPage() {
       </section>
 
       <section className="section" aria-labelledby="rp-need">
-        <SectionHead title={<span id="rp-need">What you need.</span>} />
+        <SectionHead title={<span id="rp-need">What you need.</span>}>To execute from the Feed, a wallet with gas on that chain is enough. The bot below also needs a machine that stays on.</SectionHead>
         <div className="rp-need">
-          <Reveal className="rp-panel"><Server size={22} /><h3>A machine that stays on</h3><p>Runs 24/7 on Node 22 or in Docker.</p></Reveal>
-          <Reveal delay={90} className="rp-panel"><Wallet size={22} /><h3>A fresh wallet</h3><p>Used only for this, holding only gas money. The key stays on your server.</p></Reveal>
-          <Reveal delay={180} className="rp-panel"><Fuel size={22} /><h3>Gas on each chain</h3><p>Native gas on every chain you serve. Fees arrive in the same transactions.</p></Reveal>
+          <Reveal className="rp-panel"><Server size={22} /><h3>A machine that stays on</h3><p>Only for the bot. It runs 24/7 on Node 22 or in Docker.</p></Reveal>
+          <Reveal delay={90} className="rp-panel"><Wallet size={22} /><h3>A fresh wallet</h3><p>Used only for this, holding only gas money. The bot keeps its key on your server.</p></Reveal>
+          <Reveal delay={180} className="rp-panel"><Fuel size={22} /><h3>Gas on each chain</h3><p>Native gas on every chain you relay on. Fees arrive in the same transactions.</p></Reveal>
         </div>
         <Reveal className="rp-chains">
           <ul className="chain-logos" aria-label="Chains you can serve">
@@ -286,15 +297,15 @@ export default function BecomeRelayerPage() {
       </section>
 
       <section className="section" aria-labelledby="rp-live">
-        <SectionHead title={<span id="rp-live">Relayers online now.</span>}>
-          Each relayer signs a heartbeat every 20 seconds. This lists the ones that did in the last minute. It shows the process is up, not that its wallet has gas.
+        <SectionHead title={<span id="rp-live">Relayer bots online now.</span>}>
+          Each bot signs a heartbeat every 20 seconds. This lists the ones that did in the last minute. It shows the process is up, not that its wallet has gas. People who execute from the Feed by hand do not appear here.
         </SectionHead>
         <Reveal className="rp-panel"><ReadyRelayers /></Reveal>
       </section>
 
       <section className="section" id="start" aria-labelledby="rp-start">
-        <SectionHead title={<span id="rp-start">Start in five commands.</span>}>
-          Or let the app check your balances and write the .env file for you.
+        <SectionHead title={<span id="rp-start">Or run the bot in five commands.</span>}>
+          Optional. For a relayer that watches the Feed and the ledger on its own, around the clock.
         </SectionHead>
         <div className="rp-start">
           <Reveal>
@@ -322,10 +333,10 @@ export default function BecomeRelayerPage() {
 
       <section className="section cta" aria-labelledby="rp-cta">
         <SectionHead title={<span id="rp-cta">Ready to serve orders?</span>}>
-          The app checks your wallet's gas on every chain and writes your setup file.
+          Open the Feed and execute your first order, or run the bot around the clock.
         </SectionHead>
         <Reveal className="hero-actions">
-          <a className="btn btn-glow" href="/app#network" data-testid="link-rp-cta">Open the relayer setup <Arrow /></a>
+          <a className="btn btn-glow" href="/app#feed" data-testid="link-rp-cta">Open the Feed <Arrow /></a>
           <a className="btn btn-ghost" href={repo} target="_blank" rel="noreferrer">View the code</a>
         </Reveal>
       </section>

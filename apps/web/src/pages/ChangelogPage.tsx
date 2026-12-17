@@ -14,7 +14,7 @@ export default function ChangelogPage() {
         <nav aria-label="Primary">
           <Link href="/">Home</Link>
           <Link href="/app">App</Link>
-          <Link href="/app#network">Relayer</Link>
+          <Link href="/app#feed">Feed</Link>
           <span className="cl-current">Changelog</span>
         </nav>
       </header>

@@ -541,7 +541,7 @@ export default function LandingPage() {
 
       <section className="section" id="relayers" aria-labelledby="relayers-title">
         <SectionHead title={<span id="relayers-title">Run a relayer. Earn on every action.</span>}>
-          Relayers submit signed orders onchain and keep the fee the user signed. Fund a wallet with gas, pick your chains, and start serving. No permission needed.
+          Relayers submit signed orders onchain and keep the fee the user signed. Pick up an order from the Feed with your own wallet, or run the relayer around the clock. No permission needed.
         </SectionHead>
         <Reveal className="hero-actions relayers-actions">
           <a className="btn btn-glow" href="/become-relayer" data-testid="link-relayers-become">Become a relayer <Arrow /></a>
@@ -624,7 +624,7 @@ export default function LandingPage() {
           <p>Permissionless pools, post-quantum account authorization, and a vault with no owner. Chains open one by one.</p>
           <div className="hero-actions">
             <a className="btn btn-glow" href="/app" data-testid="link-cta-create">Launch a pool <Arrow /></a>
-            <a className="btn btn-ghost" href="/app#network" data-testid="link-cta-relayer">Become a relayer</a>
+            <a className="btn btn-ghost" href="/become-relayer" data-testid="link-cta-relayer">Become a relayer</a>
           </div>
         </Reveal>
       </section>

@@ -194,11 +194,12 @@ const Relayers = () => (
   <>
     <P>A relayer reads signed orders and submits the ones that pay enough. It earns the fee in the order and spends gas to submit.</P>
     <UL>
+      <li>Two ways to do it: open the Feed in the app and execute an order from your own wallet, or run the relayer bot that does it around the clock.</li>
       <li>Permissionless: no registration and no stake.</li>
       <li>It can only submit orders exactly as signed.</li>
       <li>Revenue depends on order flow and gas costs. Fees can be lower than gas on busy chains.</li>
     </UL>
-    <P>The relayer code is in the <A to="https://github.com/nullpoolscom/nullpools-relayer">relayer repository</A>. See <A to="/docs/operate">Run it yourself</A>.</P>
+    <P>The bot is in the <A to="https://github.com/nullpoolscom/nullpools-relayer">relayer repository</A>. See <A to="/docs/operate">Run it yourself</A>.</P>
   </>
 );
 
@@ -278,7 +279,7 @@ const Operate = () => (
     <Code>{`VITE_VAULT_ADDRESS=${VAULT}
 VITE_REOWN_PROJECT_ID=<your project id>`}</Code>
     <H2>Relayer</H2>
-    <P>Run the relayer with a funded key on each chain you serve. Keep that key separate from anything else you own.</P>
+    <P>To run the relayer bot, use a funded key on each chain you serve. Keep that key separate from anything else you own. To relay by hand, you only need a wallet with gas: open the Feed and execute an order.</P>
     <Callout kind="warn">Never commit private keys or API keys. Rotate any key that was ever pasted into a chat or an issue.</Callout>
   </>
 );

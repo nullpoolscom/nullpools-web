@@ -158,10 +158,10 @@ function WordPicker({ words, picks, onDone }: { words: string[]; picks: number[]
     setOrders((os) => os.map((o, i) => (i === qi ? shuffled(o) : o)));
   };
   return (
-    <div className="mt-4 space-y-5">
+    <div className="np-wpicks mt-4">
       {picks.map((p, qi) => (
         <div key={p}>
-          <span className={fieldLabel}>Word #{p + 1}</span>
+          <span className="mb-1.5 block text-[11px] font-semibold tracking-wide text-[#b5aecb]">Word #{p + 1}</span>
           <div className="np-wpick" role="group" aria-label={`Word ${p + 1}`}>
             {orders[qi].map((w) => {
               const state = chosen[qi] === w ? 'right' : wrong[qi].has(w) ? 'wrong' : 'idle';
@@ -177,19 +177,30 @@ function WordPicker({ words, picks, onDone }: { words: string[]; picks: number[]
 function RestoreForm({ ctx, onBack }: { ctx: AppCtx; onBack: () => void }) {
   const { acct } = ctx;
   const gate = useOfflineGate();
+  const [stage, setStage] = useState<'words' | 'pass'>('words');
   const [words, setWords] = useState<string[]>(emptyWords);
   const [pass, setPass] = useState('');
   const phrase = useMemo(() => joinWords(words), [words]);
   const preview = useMemo(() => { if (!phrase) return null; try { return accountFromSeed(wordsToSeed(phrase)).accountId; } catch { return null; } }, [phrase]);
   const full = words.every(Boolean);
+
+  if (stage === 'pass') {
+    return (
+      <div>
+        <p className={`${codeClass} text-[#a3f0a3]`}>{preview ? `Account ID ${shortHex(preview, 10, 8)}` : ''}</p>
+        <label className="mt-4 block"><span className={fieldLabel}>New passphrase (8+ characters)</span><PassInput autoFocus value={pass} onChange={setPass} label="New passphrase" /></label>
+        <p className="mt-2 text-[11px] leading-5 text-[#8b8499]">The passphrase only encrypts the key inside this browser. You type it each time you unlock. The 24 words stay the real backup.</p>
+        {acct.error && <p role="alert" className={`mt-3 ${noticeError}`}>{acct.error}</p>}
+        <div className="mt-5 flex flex-col gap-3">{acct.busy && <Progress step="Restoring your account" />}<div className="flex gap-3"><button className={primaryBtn} disabled={!preview || pass.length < 8 || acct.busy} onClick={() => void acct.restore(phrase, pass)}>{acct.busy ? 'Restoring' : 'Restore account'}</button><button className={secondaryBtn} disabled={acct.busy} onClick={() => setStage('words')}>Back</button></div></div>
+      </div>
+    );
+  }
   return (
     <div>
       <OfflineNotice online={gate.online} skip={gate.skip} onSkip={() => gate.setSkip(true)} onlineBody="You are about to type your recovery words. Disconnect Wi‑Fi and mobile data first, so nothing can see them while they are on screen. You can reconnect as soon as the account is restored." offlineBody="Type or paste your words now. Reconnect once the account is restored." />
-      <div className="mt-5"><WordGrid words={words} onChange={setWords} disabled={!gate.ready} /></div>
-      <p className={`mt-3 ${codeClass} ${preview ? 'text-[#a3f0a3]' : full ? 'text-[#ffa690]' : 'text-[#7d768f]'}`}>{preview ? `Account ID ${shortHex(preview, 10, 8)}` : full ? 'These 24 words are not a valid recovery phrase. Check each box marked in red, or the order.' : 'The account ID shows here once the words are valid.'}</p>
-      <label className="mt-4 block"><span className={fieldLabel}>New passphrase (8+ characters)</span><PassInput value={pass} onChange={setPass} label="New passphrase" /></label>
-      {acct.error && <p role="alert" className={`mt-3 ${noticeError}`}>{acct.error}</p>}
-      <div className="mt-5 flex flex-col gap-3">{acct.busy && <Progress step="Restoring your account" />}<div className="flex gap-3"><button className={primaryBtn} disabled={!preview || pass.length < 8 || acct.busy} onClick={() => void acct.restore(phrase, pass)}>{acct.busy ? 'Restoring' : 'Restore account'}</button><button className={secondaryBtn} onClick={onBack}>Back</button></div></div>
+      <div className="mt-4"><WordGrid words={words} onChange={setWords} disabled={!gate.ready} /></div>
+      <p className={`mt-2 ${codeClass} ${preview ? 'text-[#a3f0a3]' : full ? 'text-[#ffa690]' : 'text-[#7d768f]'}`}>{preview ? `Account ID ${shortHex(preview, 10, 8)}` : full ? 'These 24 words are not a valid recovery phrase. Check each box marked in red, or the order.' : 'The account ID shows here once the words are valid.'}</p>
+      <div className="mt-4 flex gap-3"><button className={primaryBtn} disabled={!preview} onClick={() => setStage('pass')}>Continue</button><button className={secondaryBtn} onClick={onBack}>Back</button></div>
     </div>
   );
 }
