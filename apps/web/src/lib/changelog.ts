@@ -19,7 +19,7 @@ export const changelog: readonly ChangelogEntry[] = [
     title: 'Markets are stored in a database and listed across all chains',
     summary: 'The API now indexes every market of the vault, so the Shadow markets page shows the same list to everyone without reading chain logs.',
     items: [
-      'The API reads the vault\'s market creation events on each chain and keeps the pair, token names and a reserve snapshot in its database. A new market is listed as soon as its transaction is reported.',
+      'The API reads the vault\'s market creation events on each chain and keeps the pair and token names in its database, and never publishes pool sizes. A new market is listed as soon as its transaction is reported.',
       'The Shadow markets page lists markets from all chains, with a chain filter and a search by name, symbol, token contract or pool id. The pair lookup by token address is removed.',
       'If the API cannot be reached the app falls back to scanning the chain itself and says when the scan was partial.',
     ],

@@ -182,3 +182,25 @@
 .np-notice-warn  { --np-notice-title: #ffb272; background: #2e1a08; border-color: #ff812c; color: #fbe9d6; }
 .np-notice-error { --np-notice-title: #ffa690; background: #321009; border-color: #ff5a3c; color: #ffe6df; }
 .np-notice-ok    { --np-notice-title: #9ef0b4; background: #0d2a18; border-color: #3fbf6a; color: #dcf6e3; }
+
+
+/* The last account step is a plain white sheet in black and white, so nothing about it looks like a routine form. */
+.np-paper { background: #ffffff; color: #111111; border: 2px solid #111111; padding: 22px; }
+.np-paper h3 { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: #111111; }
+.np-paper .np-paper-sub { margin: 0 0 18px; font-size: 13px; line-height: 1.55; color: #444444; }
+.np-paper .np-paper-label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 700; color: #111111; }
+.np-paper .np-paper-input { width: 100%; border: 2px solid #111111; background: #ffffff; padding: 11px 12px; font-size: 14px; color: #111111; outline: none; -webkit-text-security: disc; letter-spacing: 2px; }
+.np-paper .np-paper-input:focus { box-shadow: 0 0 0 3px #11111133; }
+.np-paper .np-paper-stop { margin: 18px 0 14px; border: 2px solid #111111; background: #111111; padding: 14px 16px; font-size: 13px; line-height: 1.6; color: #ffffff; }
+.np-paper .np-paper-stop b { text-transform: uppercase; letter-spacing: .02em; color: #ffffff; }
+.np-paper .np-paper-check { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; border: 2px solid #111111; background: #ffffff; padding: 13px 15px; font-size: 13px; line-height: 1.55; color: #111111; cursor: pointer; }
+.np-paper .np-paper-check[data-on="true"] { background: #f0f0f0; }
+.np-paper .np-paper-check input { position: absolute; opacity: 0; pointer-events: none; }
+.np-paper .np-paper-box { flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border: 2px solid #111111; background: #ffffff; color: #ffffff; font-size: 14px; font-weight: 800; }
+.np-paper .np-paper-check[data-on="true"] .np-paper-box { background: #111111; }
+.np-paper .np-paper-check:has(input:focus-visible) { outline: 3px solid #1111118c; outline-offset: 2px; }
+.np-paper .np-paper-small { margin: 8px 0 18px; font-size: 11px; color: #555555; }
+.np-paper .np-paper-btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 20px; border: 2px solid #111111; background: #111111; font-size: 14px; font-weight: 700; color: #ffffff; cursor: pointer; }
+.np-paper .np-paper-btn:disabled { border-color: #cfcfcf; background: #e4e4e4; color: #888888; cursor: not-allowed; }
+.np-paper .np-paper-btn.np-paper-ghost { background: #ffffff; color: #111111; margin-left: 8px; }
+.np-paper .np-paper-error { margin-top: 14px; border: 2px solid #111111; background: #ffffff; padding: 11px 14px; font-size: 13px; font-weight: 700; color: #111111; }

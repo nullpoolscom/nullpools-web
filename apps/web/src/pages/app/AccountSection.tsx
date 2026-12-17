@@ -48,11 +48,17 @@ function StartStep({ ctx }: { ctx: AppCtx }) {
   );
 }
 
+/** A passphrase box that no password manager picks up. It is a masked text box rather than type="password", because Chrome offers to suggest and save anything typed as a password. */
+function PassInput({ value, onChange, className = inputClass, autoFocus, label }: { value: string; onChange: (v: string) => void; className?: string; autoFocus?: boolean; label?: string }) {
+  return <input type="text" name="np-passphrase-field" aria-label={label} autoFocus={autoFocus} className={className} style={{ WebkitTextSecurity: 'disc' } as React.CSSProperties} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} inputMode="text" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" value={value} onChange={(e) => onChange(e.target.value)} />;
+}
+
 function BackupStep({ ctx }: { ctx: AppCtx }) {
   const { acct } = ctx;
   const words = useMemo(() => (acct.words ?? '').split(/\s+/).filter(Boolean), [acct.words]);
   const picks = useMemo(() => { const set = new Set<number>(); while (set.size < 3 && words.length >= 3) set.add(Math.floor(Math.random() * words.length)); return [...set].sort((a, b) => a - b); }, [words]);
-  const [stage, setStage] = useState<'write' | 'check'>('write');
+  const [stage, setStage] = useState<'write' | 'check' | 'final'>('write');
+  const [ticks, setTicks] = useState<[boolean, boolean, boolean]>([false, false, false]);
   const [answers, setAnswers] = useState<string[]>(['', '', '']);
   const [pass, setPass] = useState('');
   const [again, setAgain] = useState('');
@@ -73,6 +79,38 @@ function BackupStep({ ctx }: { ctx: AppCtx }) {
       </div>
     );
   }
+  if (stage === 'final') {
+    const all = ticks.every(Boolean);
+    const items: [string, React.ReactNode][] = [
+      ['pass', <>I will remember my <b>passphrase</b>. I need it every time I unlock my account, log in or sign a transaction.</>],
+      ['words', <>I wrote all <b>{words.length} recovery words</b> on paper, in order, and stored the paper somewhere safe. They are not in a screenshot, a note app or a cloud drive.</>],
+      ['none', <>I understand there is <b>no recovery</b>. If I lose the passphrase and the {words.length} words, nobody can restore my account or my balances.</>],
+    ];
+    return (
+      <div className="np-paper">
+        <h3>Last step. Read this before you finish.</h3>
+        <p className="np-paper-sub">Your account lives only in this browser. There is no server and no recovery. Nobody at Nullpools can reset it for you.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label><span className="np-paper-label">Passphrase (8+ characters)</span><PassInput className="np-paper-input" value={pass} onChange={setPass} label="Passphrase" /></label>
+          <label><span className="np-paper-label">Repeat passphrase</span><PassInput className="np-paper-input" value={again} onChange={setAgain} label="Repeat passphrase" /></label>
+        </div>
+        <div className="np-paper-stop"><b>If you lose either one, your funds are gone for good.</b><br />You type the passphrase every time you unlock, log in or sign a transaction. Your browser will not remember it for you, and no password manager is offered here on purpose.</div>
+        {items.map(([id, text], i) => (
+          <label key={id} className="np-paper-check" data-on={ticks[i]}>
+            <input type="checkbox" checked={ticks[i]} onChange={(e) => setTicks((t) => t.map((v, j) => (j === i ? e.target.checked : v)) as [boolean, boolean, boolean])} />
+            <span className="np-paper-box" aria-hidden="true">{ticks[i] ? '✓' : ''}</span>
+            <span>{text}</span>
+          </label>
+        ))}
+        <p className="np-paper-small">The passphrase only encrypts the key inside this browser. The {words.length} words are the real backup.</p>
+        {acct.error && <p role="alert" className="np-paper-error">{acct.error}</p>}
+        {acct.busy && <div className="mb-4"><Progress step="Securing your account" /></div>}
+        <button className="np-paper-btn" disabled={!all || !passOk || acct.busy} onClick={() => void acct.confirmBackup(pass)}>{acct.busy ? 'Securing' : 'Create account'}</button>
+        <button className="np-paper-btn np-paper-ghost" onClick={() => setStage('check')}>Back</button>
+        <p className="np-paper-small" style={{ marginTop: 10 }}>{!passOk ? 'Enter the same passphrase twice, 8 characters or more.' : !all ? 'Create account unlocks when all three boxes are ticked.' : 'Ready.'}</p>
+      </div>
+    );
+  }
   return (
     <div>
       <p className="text-[12px] text-[#b5aecb]">Quick check. Type the words you wrote down.</p>
@@ -81,15 +119,8 @@ function BackupStep({ ctx }: { ctx: AppCtx }) {
           <label key={p}><span className={fieldLabel}>Word #{p + 1}</span><input className={inputClass} autoComplete="off" autoCapitalize="none" spellCheck={false} value={answers[i]} onChange={(e) => setAnswers((a) => a.map((x, j) => (j === i ? e.target.value : x)))} /></label>
         ))}
       </div>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <label><span className={fieldLabel}>Passphrase (8+ characters)</span><input type="password" className={inputClass} autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
-        <label><span className={fieldLabel}>Repeat passphrase</span><input type="password" className={inputClass} autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} /></label>
-      </div>
-      <p className="mt-2 text-[10px] text-[#8b8499]">The passphrase only encrypts the key inside this browser so you can unlock it later. The words are still the real backup.</p>
-      {acct.error && <p role="alert" className={`mt-3 ${noticeError}`}>{acct.error}</p>}
-      {acct.busy && <div className="mt-4"><Progress step="Securing your account" /></div>}
       <div className="mt-5 flex flex-wrap gap-3">
-        <button className={primaryBtn} disabled={!correct || !passOk || acct.busy} onClick={() => void acct.confirmBackup(pass)}>{acct.busy ? 'Securing' : 'Create account'}</button>
+        <button className={primaryBtn} disabled={!correct} onClick={() => setStage('final')}>Continue</button>
         <button className={secondaryBtn} onClick={() => setStage('write')}>Back to words</button>
       </div>
     </div>
@@ -105,7 +136,7 @@ function RestoreForm({ ctx, onBack }: { ctx: AppCtx; onBack: () => void }) {
     <div>
       <label><span className={fieldLabel}>Recovery words</span><textarea rows={3} className={`${inputClass} resize-none`} autoCapitalize="none" spellCheck={false} value={phrase} onChange={(e) => setPhrase(e.target.value)} /></label>
       <p className={`mt-2 ${codeClass} ${preview ? 'text-[#a3f0a3]' : 'text-[#7d768f]'}`}>{preview ? `Account ID ${shortHex(preview, 10, 8)}` : 'The account ID shows here once the words are valid.'}</p>
-      <label className="mt-4 block"><span className={fieldLabel}>New passphrase (8+ characters)</span><input type="password" className={inputClass} autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
+      <label className="mt-4 block"><span className={fieldLabel}>New passphrase (8+ characters)</span><PassInput value={pass} onChange={setPass} label="New passphrase" /></label>
       {acct.error && <p role="alert" className={`mt-3 ${noticeError}`}>{acct.error}</p>}
       <div className="mt-5 flex flex-col gap-3">{acct.busy && <Progress step="Restoring your account" />}<div className="flex gap-3"><button className={primaryBtn} disabled={!preview || pass.length < 8 || acct.busy} onClick={() => void acct.restore(phrase.trim().toLowerCase(), pass)}>{acct.busy ? 'Restoring' : 'Restore account'}</button><button className={secondaryBtn} onClick={onBack}>Back</button></div></div>
     </div>
@@ -117,7 +148,7 @@ function UnlockForm({ ctx }: { ctx: AppCtx }) {
   const [pass, setPass] = useState('');
   return (
     <form onSubmit={(e) => { e.preventDefault(); void acct.unlock(pass); }}>
-      <label><span className={fieldLabel}>Passphrase</span><input type="password" autoFocus className={inputClass} autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
+      <label><span className={fieldLabel}>Passphrase</span><PassInput autoFocus value={pass} onChange={setPass} label="Passphrase" /></label>
       {acct.error && <p role="alert" className={`np-shake mt-3 ${noticeError}`}>{acct.error}</p>}
       {acct.busy && <div className="mt-4"><Progress step="Unlocking your account" /></div>}
       <button className={`${primaryBtn} mt-5`} disabled={!pass || acct.busy}>{acct.busy ? 'Unlocking' : <><Lock size={15} />Unlock</>}</button>

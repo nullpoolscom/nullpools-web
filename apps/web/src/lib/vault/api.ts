@@ -43,7 +43,7 @@ export async function reportOrderTx(id: Hex, txHash: Hex, f: typeof fetch = fetc
   await f(`${API}/orders/${id}/tx`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txHash }) }).catch(() => undefined);
 }
 
-/** A market of the shared vault as the API's database holds it. Amounts are decimal strings. */
+/** A market of the shared vault as the API lists it. Pool sizes are not part of it. */
 export interface IndexedMarket {
   chainId: number;
   poolId: Hex;
@@ -59,9 +59,6 @@ export interface IndexedMarket {
   creator: Hex;
   createdBlock: number;
   createdTx: Hex;
-  reserve0: string;
-  reserve1: string;
-  totalShares: string;
   createdAt: number;
   updatedAt: number;
 }

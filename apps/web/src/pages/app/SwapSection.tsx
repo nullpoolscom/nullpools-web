@@ -11,7 +11,7 @@ import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Options } from './Dialogs';
-import { BalanceLine, ChainPicker, DetailRow, NotDeployed, PageTitle, Progress, SuccessMark, TokenPicker, fieldLabel, primaryBtn, subCard, noticeError } from './kit';
+import { BalanceLine, ChainPicker, DetailRow, NotDeployed, PageTitle, Progress, SuccessMark, TokenPicker, fieldLabel, primaryBtn, subCard, noticeError, noticeWarn } from './kit';
 
 const QUOTE_SECONDS = 25;
 const SLIPPAGE = [50, 100, 300] as const;
@@ -138,7 +138,12 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
                 <button type="button" aria-pressed={route === 'pool'} onClick={() => setRoute('pool')} className={`rounded-xl border px-3 py-2.5 text-left ${route === 'pool' ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03]'}`}><span className="block text-[12px] font-semibold">Nullpools market</span><span className="block text-[10px] text-[#8b8499]">{poolQuote && outMeta ? `${formatAmount(poolQuote.net, outMeta.decimals)} ${outMeta.symbol} · 1% fee` : 'Enter an amount'}</span></button>
                 <button type="button" aria-pressed={route === 'agg'} onClick={() => setRoute('agg')} className={`rounded-xl border px-3 py-2.5 text-left ${route === 'agg' ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03]'}`}><span className="block text-[12px] font-semibold">Aggregator</span><span className="block text-[10px] text-[#8b8499]">Best price across other venues</span></button>
               </div>
-              {poolQuote && poolQuote.impactBps >= 100n && route === 'pool' && <p className="mt-2 text-[11px] text-[#ffb49b]">Price impact {(Number(poolQuote.impactBps) / 100).toFixed(1)}%. This market is thin for this size.</p>}
+              {poolQuote && poolQuote.impactBps >= 100n && route === 'pool' && (
+                <div className={`mt-3 ${poolQuote.impactBps >= 500n ? noticeError : noticeWarn}`}>
+                  <b>Poor price on this market.</b> This swap would move its price by {(Number(poolQuote.impactBps) / 100).toFixed(1)}%, so you would get noticeably less than the market rate. The aggregator searches other exchanges and usually gives a better price for this size.{' '}
+                  <button type="button" className="mt-2 block font-bold underline underline-offset-4" onClick={() => { setRoute('agg'); setQuote(null); }}>Use the aggregator</button>
+                </div>
+              )}
             </div>
           )}
         </div>

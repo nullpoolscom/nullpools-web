@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { formatAmount } from '../../lib/vault/format';
 import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
 import { listIndexedMarkets, type IndexedMarket } from '../../lib/vault/api';
-import { spotPrice } from '../../lib/vault/pools';
 import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { rememberTokens } from './data';
@@ -14,7 +13,6 @@ import { shortHex } from '../../lib/vault/format';
 
 type Pick = { kind: 'add' | 'remove' | 'claim'; market: Market } | null;
 
-const fmtPrice = (n: number) => (n === 0 ? '—' : n >= 1000 ? n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : n.toPrecision(4).replace(/\.?0+$/, ''));
 
 /** Opens the Swap page with this pair filled in. The tokens are added to the list so they can be picked. */
 async function openSwap(ctx: AppCtx, m: Market) {
@@ -67,7 +65,7 @@ export function MarketsSection({ ctx }: { ctx: AppCtx }) {
     return all
       .filter((r) => only === null || r.c.chainId === only)
       .filter((r) => !term || marketHay(r.m, r.c).includes(term) || (compact && marketHay(r.m, r.c).includes(compact)))
-      .sort((x, y) => Number(BigInt(y.m.reserve0) > BigInt(x.m.reserve0)) - Number(BigInt(y.m.reserve0) < BigInt(x.m.reserve0)) || y.m.createdAt - x.m.createdAt);
+      .sort((x, y) => y.m.createdAt - x.m.createdAt);
   }, [all, q, only]);
 
   // Liquidity actions work on the chain the market lives on: switch there, then open the dialog once that chain's markets have loaded.
@@ -100,20 +98,16 @@ export function MarketsSection({ ctx }: { ctx: AppCtx }) {
       {error && rows === null && <p className={noticeError}>Could not load the market list. Trying again.</p>}
       <ul className="space-y-3">
         {list.map(({ m, c }) => {
-          const d0 = m.decimals0, d1 = m.decimals1;
-          const r0 = BigInt(m.reserve0), r1 = BigInt(m.reserve1);
-          const price = r0 === 0n ? 0 : (Number(r1) / 10 ** d1) / (Number(r0) / 10 ** d0);
           return (
             <li key={`${m.chainId}:${m.poolId}`} className={`${subCard} flex flex-col gap-3 p-4 lg:flex-row lg:items-center`}>
               <div className="flex flex-1 items-center gap-3">
                 <TokenLogo symbol={m.symbol0} address={m.token0} chain={c} size={28} /><TokenLogo symbol={m.symbol1} address={m.token1} chain={c} size={28} />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold">{m.symbol0} / {m.symbol1}</p>
-                  <p className="flex flex-wrap items-center gap-x-2 text-[10px] text-[#8b8499]"><ChainLogo chain={c} size={13} />{c.name} · 1 {m.symbol0} = {fmtPrice(price)} {m.symbol1}</p>
+                  <p className="flex flex-wrap items-center gap-x-2 text-[10px] text-[#8b8499]"><ChainLogo chain={c} size={13} />{c.name}</p>
                   <p className="truncate text-[10px] text-[#7d768f]">{m.name0} / {m.name1}</p>
                 </div>
               </div>
-              <p className="text-[11px] text-[#9d96b2]">{formatAmount(r0, d0)} {m.symbol0} + {formatAmount(r1, d1)} {m.symbol1}</p>
               <div className="flex gap-2"><button className={primaryBtn + ' !py-2'} onClick={() => swap({ m, c })}>Swap</button><button className={secondaryBtn + ' !py-2'} onClick={() => liquidity({ m, c })}>Add liquidity</button></div>
             </li>
           );
@@ -121,7 +115,7 @@ export function MarketsSection({ ctx }: { ctx: AppCtx }) {
         {rows === null && !error && <li><Progress step="Loading markets" /></li>}
         {rows !== null && list.length === 0 && <li className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>{q || only !== null ? 'No market matches.' : 'No markets yet. Create the first one.'}</li>}
       </ul>
-      <p className="mt-5 text-[10px] leading-5 text-[#7d768f]">Market prices come from trades, not from an oracle. A new or thin market can sit far from the real price until traders move it. Check the price before you swap or add liquidity. Reserves are refreshed every couple of minutes.</p>
+      <p className="mt-5 text-[10px] leading-5 text-[#7d768f]">Market prices come from trades, not from an oracle. A new or thin market can sit far from the real price until traders move it. The swap page warns you when a market gives a poor price and offers the aggregator instead.</p>
       <MarketDialogs ctx={ctx} pick={pick} onClose={() => setPick(null)} />
     </div>
   );
