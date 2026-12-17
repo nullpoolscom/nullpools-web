@@ -26,7 +26,7 @@ writeFileSync(new URL('../public/changelog.atom', import.meta.url), atom);
 
 const md = `# Changelog
 
-What ships, with the date and the public code behind it. Also at ${site}/changelog. The contracts are unaudited and not deployed to mainnet yet.
+Changes to the contracts, the ledger, the relayer and the order flow, with the date and the public code behind each one. Also at ${site}/changelog. The contracts are not audited yet.
 
 ${changelog.map((e) => `## ${e.date} · ${e.title}\n\n${e.summary}\n\n${e.items.map((i) => `- ${i}`).join('\n')}\n\nCode: [${e.source.label}](${e.source.href})\n`).join('\n')}`;
 writeFileSync(new URL('../../../../CHANGELOG.md', import.meta.url), md);
