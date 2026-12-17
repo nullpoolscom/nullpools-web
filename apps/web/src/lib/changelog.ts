@@ -21,6 +21,7 @@ export const changelog: readonly ChangelogEntry[] = [
       'The light on the right of the hero moves left at a constant speed and loops without a jump.',
       'The chain list on the relayer page uses the full page width in five even rows, and the shared pool card on the architecture page shows two even rows with a note that more chains are coming.',
       'The note in the getting started guide now says Nullpools is an MVP and the contract is not audited yet.',
+      'On phones the chain list on the relayer page is four rows that keep scrolling, alternating direction, with no break between loops.',
     ],
     source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
   },

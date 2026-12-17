@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Eye, Fuel, Lock, Play, Send, Server, ShieldCheck, Wallet, X } from 'lucide-react';
 import { activeEvmChains } from '../lib/evmChains';
 import { useScrollEffects } from '@/hooks/use-scroll-effects';
@@ -221,6 +221,16 @@ export default function BecomeRelayerPage() {
               </li>
             ))}
           </ul>
+          {/* phones: four rows that scroll without a break; the list is repeated once so the loop has no gap */}
+          <div className="chain-marquee" aria-hidden="true">
+            {balancedRows(activeEvmChains, 4).map((row, i) => (
+              <div className={`chain-mrow${i % 2 ? ' rev' : ''}`} key={i} style={{ '--dur': `${[38, 46, 42, 50][i]}s` } as CSSProperties}>
+                <div className="chain-mtrack">
+                  {[0, 1].map((copy) => row.map((c) => <span className="chain-pill" key={`${copy}-${c.id}`}><img src={c.logo} alt="" width={22} height={22} />{c.name}</span>))}
+                </div>
+              </div>
+            ))}
+          </div>
         </Reveal>
       </section>
 
