@@ -1,4 +1,4 @@
-import { useFeeQuote } from './feeQuote';
+import { feeNote, useFeeQuote } from './feeQuote';
 import { useMemo, useState } from 'react';
 import type { EvmChainInfo } from '../../lib/evmChains';
 import type { Address } from 'viem';
@@ -69,7 +69,7 @@ export function AddLiquidityDialog({ ctx, market: m, onClose }: { ctx: AppCtx; m
             <DetailRow label="Fee share" value="30% of each swap fee, shared by all liquidity providers" />
           </div>
           <p className="text-[10px] leading-5 text-[#8b8499]">Liquidity earns fees but carries price risk. If the price moves, you can end up with more of the cheaper token than you put in.</p>
-          <Options via={s.via} setVia={s.setVia} ledger={stark.configured} />
+          <Options via={s.via} setVia={s.setVia} ledger={stark.configured} note={feeNote(s.quote, m.pool.token0 as Address, m.meta0.symbol, m.meta0.decimals, amount0)} />
           {short && <p className="text-[12px] text-[#ff9b86]">More than your vault balance. Deposit first.</p>}
           {s.a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{s.a.error}</p>}
           {s.a.busy ? <Progress step={s.a.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || !q || q.shares === 0n || short || (s.via === 'self' && !link.address)} onClick={() => void submit()}>Sign and send</button>}
@@ -112,7 +112,7 @@ export function RemoveLiquidityDialog({ ctx, market: m, onClose }: { ctx: AppCtx
             <DetailRow label="You receive" value={`${formatAmount(out.out0, m.meta0.decimals)} ${m.meta0.symbol}`} />
             <DetailRow label="" value={`${formatAmount(out.out1, m.meta1.decimals)} ${m.meta1.symbol}`} />
           </div>
-          <Options via={s.via} setVia={s.setVia} ledger={stark.configured} />
+          <Options via={s.via} setVia={s.setVia} ledger={stark.configured} note={out.out0 > 0n ? feeNote(s.quote, m.pool.token0 as Address, m.meta0.symbol, m.meta0.decimals, out.out0) : feeNote(s.quote, m.pool.token1 as Address, m.meta1.symbol, m.meta1.decimals, out.out1)} />
           <p className="text-[10px] leading-5 text-[#8b8499]">The relayer fee is taken out of what you receive, so you do not need a separate balance for it.</p>
           {s.a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{s.a.error}</p>}
           {s.a.busy ? <Progress step={s.a.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || shares === 0n || (s.via === 'self' && !link.address)} onClick={() => void submit()}>Sign and send</button>}
@@ -145,7 +145,7 @@ export function ClaimFeesDialog({ ctx, market: m, onClose }: { ctx: AppCtx; mark
             <DetailRow label="Unclaimed" value={`${formatAmount(m.pool.owed0, m.meta0.decimals)} ${m.meta0.symbol}`} />
             <DetailRow label="" value={`${formatAmount(m.pool.owed1, m.meta1.decimals)} ${m.meta1.symbol}`} />
           </div>
-          <Options via={s.via} setVia={s.setVia} ledger={stark.configured} />
+          <Options via={s.via} setVia={s.setVia} ledger={stark.configured} note={m.pool.owed0 >= m.pool.owed1 ? feeNote(s.quote, m.pool.token0 as Address, m.meta0.symbol, m.meta0.decimals, m.pool.owed0) : feeNote(s.quote, m.pool.token1 as Address, m.meta1.symbol, m.meta1.decimals, m.pool.owed1)} />
           {s.a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{s.a.error}</p>}
           {s.a.busy ? <Progress step={s.a.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || (m.pool.owed0 === 0n && m.pool.owed1 === 0n)} onClick={() => void submit()}>Sign and send</button>}
         </div>

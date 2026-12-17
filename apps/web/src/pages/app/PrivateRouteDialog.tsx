@@ -290,12 +290,14 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
       setRouteId(rec.id);
       return { message: 'Route ready.' };
     }
-    const gross = parsed; const net = gross - quote.feeOf(NATIVE_TOKEN, gross);
+    // The fee is read once: the amount sent to the exchange and the fee the order signs must come from the same number.
+    const gross = parsed; const fixedFee = quote.feeOf(NATIVE_TOKEN, gross); const net = gross - fixedFee;
+    if (net <= 0n) throw new Error('The amount is too small to cover the relayer fee.');
     const rec = await createRoute(routeApi, { ...common, kind, amount: formatUnits(net, 18), finalTo: dest, refundFirst: dest });
     setRouteId(rec.id);
     try {
       step('Signing with your ML-DSA key');
-      const signed = signWithdraw({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: quote.feeOf }, { token: NATIVE_TOKEN, amount: gross, to: rec.legs[0]!.depositAddress as Address });
+      const signed = signWithdraw({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: () => fixedFee }, { token: NATIVE_TOKEN, amount: gross, to: rec.legs[0]!.depositAddress as Address });
       await sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
       markSent(rec, null, `Signed withdrawal delivered through ${DELIVERY_LABEL[via]}.`);
     } catch (e) {

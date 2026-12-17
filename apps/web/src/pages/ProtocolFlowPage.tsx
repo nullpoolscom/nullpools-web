@@ -100,7 +100,6 @@ export default function ProtocolFlowPage() {
               <h4>Send it by</h4>
               <ul className="ip-list">
                 <li><Radio size={15} />Relayer feed<span>default</span></li>
-                <li><Radio size={15} />Starknet ledger<span>needs Starknet wallet</span></li>
                 <li><UserRound size={15} />Yourself<span>your EVM wallet, your gas</span></li>
               </ul>
             </div>
@@ -175,7 +174,6 @@ export default function ProtocolFlowPage() {
             <thead><tr><th>Path</th><th>What you need</th><th>Who sends it</th><th>Good for</th></tr></thead>
             <tbody>
               <tr><td>Relayer feed</td><td>Nothing extra</td><td>Any relayer</td><td>The simple default</td></tr>
-              <tr><td>Starknet ledger</td><td>A Starknet wallet and a little STRK</td><td>Any relayer, reading the ledger</td><td>A public mailbox that does not depend on one feed</td></tr>
               <tr><td>Yourself</td><td>An EVM wallet and gas</td><td>You</td><td>When no relayer picks it up</td></tr>
             </tbody>
           </table>

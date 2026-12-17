@@ -117,7 +117,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
             <span className={fieldLabel}>You pay</span>
             <div className="flex items-center gap-3 rounded-xl border border-white/[.11] bg-[#100d20]/70 p-2 pl-4">
               <input inputMode="decimal" className="min-w-0 flex-1 bg-transparent text-xl outline-none placeholder:text-[#746d89]" placeholder="0.0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount to pay" />
-              <div className="w-[130px]"><TokenPicker chain={chain} value={inMeta?.address ?? ''} onChange={setTin} options={options} onImport={view.addToken} /></div>
+              <div className="w-[130px]"><TokenPicker chain={chain} value={inMeta?.address ?? ''} onChange={(t) => { setTin(t); setQuote(null); }} options={options.filter((o) => o.address.toLowerCase() !== outMeta?.address.toLowerCase())} onImport={view.addToken} /></div>
             </div>
             {inMeta && <p className="mt-2 text-[10px] text-[#8b8499]">In vault: {formatAmount(have, inMeta.decimals)} {inMeta.symbol}{have > 0n && <button className="ml-2 underline" onClick={() => setAmount(formatAmount(have, inMeta.decimals, 18))}>Max</button>}</p>}
           </div>
@@ -126,7 +126,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
             <span className={fieldLabel}>You receive (at least)</span>
             <div className="flex items-center gap-3 rounded-xl border border-white/[.11] bg-[#100d20]/70 p-2 pl-4">
               <span className="min-w-0 flex-1 truncate text-xl text-[#e9e4f5]">{usePool && poolQuote && outMeta ? formatAmount(minWithSlippage(poolQuote.net, slip), outMeta.decimals) : !usePool && fresh && outMeta ? formatAmount(fresh.minOut, outMeta.decimals) : <span className="text-[#746d89]">—</span>}</span>
-              <div className="w-[130px]"><TokenPicker chain={chain} value={outMeta?.address ?? ''} onChange={setTout} options={options} onImport={view.addToken} /></div>
+              <div className="w-[130px]"><TokenPicker chain={chain} value={outMeta?.address ?? ''} onChange={(t) => { setTout(t); setQuote(null); }} options={options.filter((o) => o.address.toLowerCase() !== inMeta?.address.toLowerCase())} onImport={view.addToken} /></div>
             </div>
           </div>
           <div><span className={fieldLabel}>Slippage</span><div className="flex gap-2">{SLIPPAGE.map((s) => <button key={s} onClick={() => { setSlip(s); }} aria-pressed={slip === s} className={`rounded-lg border px-3.5 py-2 text-[12px] font-semibold ${slip === s ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03]'}`}>{s / 100}%</button>)}</div></div>

@@ -85,6 +85,7 @@ export function signSwap(
   ctx: OrderContext,
   p: { tokenIn: Address; tokenOut: Address; amountIn: bigint; minOut: bigint; route: { target: Address; data: Hex } },
 ): SignedSwap {
+  if (p.tokenIn.toLowerCase() === p.tokenOut.toLowerCase()) throw new Error('Pick two different tokens. A token cannot be swapped for itself.');
   if (p.minOut <= 0n) throw new Error('A minimum output is required to protect the swap.');
   const order = {
     account: ctx.account.accountId,
@@ -141,7 +142,8 @@ export function signCreateMarket(ctx: OrderContext, p: { token0: Address; token1
 }
 
 export function signAddLiquidity(ctx: OrderContext, p: { token0: Address; token1: Address; amount0Max: bigint; amount1Max: bigint; minShares: bigint; feeSide?: 0 | 1 }): SignedAddLiquidity {
-  if (p.amount0Max <= 0n || p.amount1Max <= 0n) throw new Error('Both amounts must be greater than zero.');
+   if (p.token0.toLowerCase() === p.token1.toLowerCase()) throw new Error('A market needs two different tokens.');
+ if (p.amount0Max <= 0n || p.amount1Max <= 0n) throw new Error('Both amounts must be greater than zero.');
   const feeSide = p.feeSide ?? 0;
   const order: AddLiquidityOrder = {
     account: ctx.account.accountId, token0: p.token0, token1: p.token1, amount0Max: p.amount0Max, amount1Max: p.amount1Max,
@@ -153,7 +155,8 @@ export function signAddLiquidity(ctx: OrderContext, p: { token0: Address; token1
 
 /** `expectedFeeSide` is the proceeds the relayer fee is taken from (estimated from the current reserves). */
 export function signRemoveLiquidity(ctx: OrderContext, p: { token0: Address; token1: Address; shares: bigint; min0: bigint; min1: bigint; feeSide?: 0 | 1; expectedFeeSide: bigint }): SignedRemoveLiquidity {
-  if (p.shares <= 0n) throw new Error('Choose how many shares to remove.');
+   if (p.token0.toLowerCase() === p.token1.toLowerCase()) throw new Error('A market needs two different tokens.');
+ if (p.shares <= 0n) throw new Error('Choose how many shares to remove.');
   const feeSide = p.feeSide ?? 0;
   const order: RemoveLiquidityOrder = {
     account: ctx.account.accountId, token0: p.token0, token1: p.token1, shares: p.shares, min0: p.min0, min1: p.min1, feeSide,
@@ -164,6 +167,7 @@ export function signRemoveLiquidity(ctx: OrderContext, p: { token0: Address; tok
 }
 
 export function signPoolSwap(ctx: OrderContext, p: { tokenIn: Address; tokenOut: Address; amountIn: bigint; minOut: bigint }): SignedPoolSwap {
+  if (p.tokenIn.toLowerCase() === p.tokenOut.toLowerCase()) throw new Error('Pick two different tokens. A token cannot be swapped for itself.');
   if (p.minOut <= 0n) throw new Error('A minimum output is required to protect the swap.');
   const order: PoolSwapOrder = {
     account: ctx.account.accountId, tokenIn: p.tokenIn, tokenOut: p.tokenOut, amountIn: p.amountIn, minOut: p.minOut,
@@ -174,7 +178,8 @@ export function signPoolSwap(ctx: OrderContext, p: { tokenIn: Address; tokenOut:
 }
 
 export function signClaimFees(ctx: OrderContext, p: { token0: Address; token1: Address; feeSide?: 0 | 1; expectedFeeSide: bigint }): SignedClaimFees {
-  const feeSide = p.feeSide ?? 0;
+   if (p.token0.toLowerCase() === p.token1.toLowerCase()) throw new Error('A market needs two different tokens.');
+ const feeSide = p.feeSide ?? 0;
   const order: ClaimFeesOrder = {
     account: ctx.account.accountId, token0: p.token0, token1: p.token1, feeSide, ...tail(ctx, feeOnEstimate(ctx, feeSide === 0 ? p.token0 : p.token1, p.expectedFeeSide)),
   };

@@ -149,7 +149,6 @@ const Orders = () => (
     <H2>Delivery</H2>
     <Table head={['Path', 'What it does', 'Link to your wallet']} rows={[
       ['Feed', 'You post the signed order to the relayer feed. No wallet needed.', 'None from delivery'],
-      ['Ledger', 'A Starknet wallet posts the order to the ledger.', 'Links that Starknet wallet'],
       ['Self', 'Your EVM wallet submits it to the vault.', 'Links that wallet'],
     ]} />
     <H2>Cancelling</H2>
@@ -208,7 +207,7 @@ const Ledger = () => (
     <P>The Starknet ledger is a small Cairo contract. It stores signed orders so relayers on any chain can read them from one public place. It never holds user funds.</P>
     <UL>
       <li>It is optional. The relayer feed works without it.</li>
-      <li>Posting needs a Starknet wallet, which links that wallet to the order.</li>
+      <li>Nullpools posts feed orders to it from its own wallet, so your wallet never appears.</li>
       <li>It is a mailbox: execution still happens only in the vault.</li>
     </UL>
   </>

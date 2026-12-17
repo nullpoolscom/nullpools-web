@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPublicClient, createWalletClient, custom, getAddress, http, isAddress, type Address, type EIP1193Provider, type Hex, type PublicClient, type WalletClient } from 'viem';
 import { viemChainFor, type EvmChainInfo } from '../../lib/evmChains';
 import { NATIVE_TOKEN } from '../../lib/vault/abi';
+import { defaultStableFor } from '../../lib/vault/defaultTokens';
 import { readExecutor, readTokenMeta, readVaultState, readWalletBalance, type TokenMeta } from '../../lib/vault/chain';
 
 const STORE = 'nullpools.tokens.v1';
@@ -68,7 +69,10 @@ export interface VaultView {
 }
 
 export function useVaultView(chain: EvmChainInfo, accountId: Hex | null, owner: Address | undefined): VaultView {
-  const [extra, setExtra] = useState<Address[]>(() => loadTokens(chain.chainId));
+  const [saved, setExtra] = useState<Address[]>(() => loadTokens(chain.chainId));
+  // The chain's stablecoin comes right after the native coin, then the tokens the person added.
+  const stable = defaultStableFor(chain.chainId)?.address;
+  const extra = useMemo<Address[]>(() => (stable ? [stable, ...saved.filter((a) => a.toLowerCase() !== stable.toLowerCase())] : saved), [stable, saved]);
   const [metas, setMetas] = useState<Record<string, TokenMeta>>({});
   const [vault, setVault] = useState<Record<string, bigint>>({});
   const [wallet, setWallet] = useState<Record<string, bigint>>({});
@@ -139,16 +143,16 @@ export function useVaultView(chain: EvmChainInfo, accountId: Hex | null, owner: 
     if (!pub) throw new Error('No public RPC is configured for this chain yet.');
     const meta = await readTokenMeta(pub, address, chain.nativeSymbol).catch(() => { throw new Error('This address is not an ERC-20 token on this chain.'); });
     setMetas((m) => ({ ...m, [address.toLowerCase()]: meta }));
-    const next = [...extra, address];
+    const next = [...saved, address];
     saveTokens(chain.chainId, next);
     setExtra(next);
-  }, [chain, extra]);
+  }, [chain, extra, saved]);
 
   const removeToken = useCallback((address: Address) => {
-    const next = extra.filter((e) => e !== address);
+    const next = saved.filter((e) => e !== address);
     saveTokens(chain.chainId, next);
     setExtra(next);
-  }, [chain.chainId, extra]);
+  }, [chain.chainId, saved]);
 
   return { tokens, vault, wallet, keyRegistered, executor, loading, error, refresh: () => setTick((t) => t + 1), addToken, removeToken };
 }

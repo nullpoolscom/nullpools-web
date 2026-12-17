@@ -81,6 +81,11 @@
 
 .np-shell [class~="bg-[#a78bfa]"] { background-color: var(--np-orange) !important; }
 .np-shell [class*="bg-[#a78bfa]/"] { background-color: rgba(255, 129, 44, 0.14) !important; }
+/* A chosen option reads as chosen at a glance: solid orange with dark text, never a faint tint. */
+.np-shell [aria-pressed="true"][class*="bg-[#a78bfa]/"],
+.np-shell [aria-checked="true"][class*="bg-[#a78bfa]/"] { background-color: var(--np-orange) !important; border-color: var(--np-orange) !important; color: #1a0d03 !important; }
+.np-shell [aria-pressed="true"][class*="bg-[#a78bfa]/"] *,
+.np-shell [aria-checked="true"][class*="bg-[#a78bfa]/"] * { color: #1a0d03 !important; }
 .np-shell [class*="bg-[#6ce8ef]"] { background-color: rgba(67, 171, 79, 0.12) !important; }
 .np-shell [class*="bg-[#ff8d70]"] { background-color: rgba(255, 129, 44, 0.14) !important; }
 .np-shell [class*="bg-[#7f65d0]"] { background-color: rgba(42, 110, 53, 0.12) !important; }

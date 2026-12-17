@@ -15,6 +15,20 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-17',
+    title: 'Default pairs, one token per pair and a clearer selected state',
+    summary: 'Swap and new markets now open on the chain\'s native coin and a stablecoin, a token can no longer be paired with itself, and the option you pick is easy to see.',
+    items: [
+      'Each chain now starts with its native coin and its main stablecoin (USDG on Robinhood Chain, USDC or USDT on the others), taken from the issuer\'s or the chain\'s own documentation. A chain without a verified address starts with the native coin alone.',
+      'Swap, create market and add liquidity can no longer use the same token on both sides, and the signing code refuses it too.',
+      'The fee shown before you sign now also appears when you create a market, add or remove liquidity and claim fees. The private route reads the fee once, so the amount sent and the amount signed always match.',
+      'The selected option in every choice (delivery, slippage, route, share of liquidity) is solid orange.',
+      'The Starknet wallet delivery option is removed from the app. You can still send an order to the relayer feed or execute it yourself.',
+      'More chains now find a price for their wrapped native coin, and Sonic is added to the GeckoTerminal price source.',
+    ],
+    source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
+  },
+  {
+    date: '2026-12-17',
     title: 'Relayer fee from live gas, market prices and token logos',
     summary: 'A relayer fee that follows the network gas, a second amount that fills itself in when you create a market, and logos that come from each token\'s own contract.',
     items: [

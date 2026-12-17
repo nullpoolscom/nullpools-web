@@ -1,4 +1,4 @@
-import { useFeeQuote } from './feeQuote';
+import { feeNote, useFeeQuote } from './feeQuote';
 import { useEffect, useMemo, useState } from 'react';
 import type { Address } from 'viem';
 import { MIN_PRICE_LIQUIDITY_USD, matchingAmount, priceAddressFor, toInputString } from '../../lib/market/dexscreener';
@@ -116,7 +116,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
           <p className={warnBox}>You set the price. If it is far from the real market, traders will buy the cheap side from you until it lines up, and you lose the difference. The first {MINIMUM_LIQUIDITY.toString()} shares are locked in the pool for good.</p>
           {exists && <p className="text-[12px] text-[#ffb49b]">A market for this pair already exists on {chain.name}. Open it under Shadow markets and add liquidity instead.</p>}
           {same && <p className="text-[12px] text-[#ff9b86]">Pick two different tokens.</p>}
-          <Options via={via} setVia={setVia} ledger={stark.configured} />
+          <Options via={via} setVia={setVia} ledger={stark.configured} note={sorted && parsedA !== null && parsedB !== null ? (sorted[0].address === metaA?.address ? feeNote(quote, sorted[0].address as Address, sorted[0].symbol, sorted[0].decimals, parsedA) : feeNote(quote, sorted[0].address as Address, sorted[0].symbol, sorted[0].decimals, parsedB)) : null} />
           {short && <p className="text-[12px] text-[#ff9b86]">More than your vault balance. Deposit first.</p>}
           {run.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{run.error}</p>}
           {run.busy ? <Progress step={run.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || !!same || !priced || exists === true || parsedA === null || parsedB === null || short || shares <= MINIMUM_LIQUIDITY || (via === 'self' && !link.address)} onClick={() => void submit()}>Sign and create market</button>}

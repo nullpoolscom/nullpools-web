@@ -159,7 +159,7 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
 }
 
 export function Options({ via, setVia, ledger, delivery = true, note }: { via: Delivery; setVia: (d: Delivery) => void; ledger: boolean; delivery?: boolean; note?: string | null }) {
-  const deliveries: Delivery[] = ledger ? ['feed', 'ledger', 'self'] : ['feed', 'self'];
+  const deliveries: Delivery[] = ['feed', 'self'];
   return (
     <div className="space-y-4">
       <p className="rounded-xl border border-white/[.1] bg-white/[.03] px-3 py-2.5 text-[11px] leading-5 text-[#8b8499]"><span className="font-semibold text-[#e9e4f5]">Relayer fee: network gas + 20%, plus 0.2% of the amount.</span> Signed inside your order. It pays whoever submits the order and covers their gas. {note ?? 'The vault never takes more than 1% of an order.'}</p>
