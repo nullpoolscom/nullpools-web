@@ -15,6 +15,16 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-17',
+    title: 'New headline and page description',
+    summary: 'The landing page now leads with "Reimagining AMMs for the post-quantum era." and a clearer description of what you can do.',
+    items: [
+      'The hero explains that pools are permissionless, that anyone can add liquidity and earn fees, and that swaps can go through a pool or an aggregator.',
+      'The page title, description and social preview text use the same wording.',
+    ],
+    source: { label: 'nullpools-web', href: `${org}/nullpools-web` },
+  },
+  {
+    date: '2026-12-17',
     title: 'Vault v2 on Robinhood Chain',
     summary: 'A new vault replaces v1 with a fairer fee split for liquidity providers and a clear rule for taxed tokens.',
     items: [
