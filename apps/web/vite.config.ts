@@ -21,19 +21,17 @@ export default defineConfig({
     host: "0.0.0.0",
     port: Number(process.env.PORT) || 4173,
     strictPort: true,
-    // Hosts allowed to reach `vite preview`. Railway-generated domains are
-    // allowed by default; add custom domains with PREVIEW_ALLOWED_HOSTS
-    // (comma-separated, a leading dot allows subdomains).
-    allowedHosts: [
-      ".up.railway.app",
-      ".railway.app",
-      ...(process.env.PREVIEW_ALLOWED_HOSTS ?? "")
-        .split(",")
-        .map((host) => host.trim())
-        .filter(Boolean),
-    ],
+    // Hosts allowed to reach `vite preview`. Set PREVIEW_ALLOWED_HOSTS
+    // (comma-separated, a leading dot allows subdomains) to restrict it to your
+    // own domains. Without it any host name is accepted.
+    allowedHosts: (process.env.PREVIEW_ALLOWED_HOSTS ?? "").trim()
+      ? process.env.PREVIEW_ALLOWED_HOSTS!
+          .split(",")
+          .map((host) => host.trim())
+          .filter(Boolean)
+      : true,
     // The app calls same-origin `/api/*`. Forward it to the Nullpools API
-    // service when API_PROXY_TARGET is set (for example a Railway private URL).
+    // service when API_PROXY_TARGET is set (for example a private network URL).
     proxy: process.env.API_PROXY_TARGET
       ? {
           "/api": {

@@ -7,7 +7,8 @@
     "dev": "pnpm --filter @nullpools/web dev",
     "build": "pnpm --filter @nullpools/web build",
     "typecheck": "pnpm --filter @nullpools/web typecheck",
-    "test": "pnpm --filter @nullpools/web test"
+    "test": "pnpm --filter @nullpools/web test",
+    "start": "pnpm --filter @nullpools/web serve"
   },
   "devDependencies": {
     "typescript": "~5.9.3"
