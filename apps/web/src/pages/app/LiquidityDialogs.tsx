@@ -142,7 +142,7 @@ export function ClaimFeesDialog({ ctx, market: m, onClose }: { ctx: AppCtx; mark
     return done;
   });
   return (
-    <Modal title="Claim creator fees" subtitle="You created this market, so you earn 10% of its swap fees." onClose={onClose} locked={s.a.busy}>
+    <Modal title="Claim creator fees" subtitle="You created this pool, so you earn 10% of its swap fees." onClose={onClose} locked={s.a.busy}>
       {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : s.a.done ? <Done done={s.a.done} chain={chain} onClose={onClose} /> : (
         <div className="space-y-5">
           <Head m={m} chain={chain} />

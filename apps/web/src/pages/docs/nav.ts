@@ -13,7 +13,7 @@ export const DOC_GROUPS: DocGroup[] = [
     { slug: 'deposit', title: 'Deposit', summary: 'Three ways to put funds into your account.' },
     { slug: 'private-route', title: 'Private route', summary: 'Fund or empty your account without linking your wallet to it.' },
     { slug: 'swap', title: 'Swap', summary: 'Trade tokens from your account.' },
-    { slug: 'markets', title: 'Markets and liquidity', summary: 'Create a market, add liquidity, earn fees.' },
+    { slug: 'markets', title: 'Pools and liquidity', summary: 'Create a pool, add liquidity, earn fees.' },
     { slug: 'withdraw', title: 'Withdraw', summary: 'Sign a withdrawal and let a relayer send it.' },
     { slug: 'orders', title: 'Orders and cancelling', summary: 'Track, expire and cancel signed orders.' },
   ] },

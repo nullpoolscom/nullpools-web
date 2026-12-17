@@ -27,7 +27,7 @@ export default function ArchitecturePage() {
         line1="Decentralized, ownerless"
         line2="shared pools on every chain."
         text="Money moves in exactly one place: the shared pool contract on each EVM chain. Your key, the relayers and the Starknet ledger only carry signed messages."
-        actions={<><a className="btn btn-glow" href="/protocol-flow">See the protocol flow <Arrow /></a><a className="btn btn-ghost" href="/app">Launch a market</a></>}
+        actions={<><a className="btn btn-glow" href="/protocol-flow">See the protocol flow <Arrow /></a><a className="btn btn-ghost" href="/app">Launch a pool</a></>}
       >
         <Reveal delay={460} className="ip-stack">
           <div className="ip-layer">

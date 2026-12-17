@@ -58,9 +58,9 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
     if (!metaA || !metaB || same) return null;
     if (pA && pB) return edited ? `The other side is filled for equal USD value from DexScreener prices (pairs with at least $${MIN_PRICE_LIQUIDITY_USD.toLocaleString('en-US')} liquidity). Edit either amount to set your own price.` : 'Enter one amount and the other fills in for equal USD value. You can edit either one.';
     if (infoA === undefined || infoB === undefined) return 'Checking market prices…';
-    if (infoA?.status === 'error' || infoB?.status === 'error') return 'The price service did not answer, so this market cannot be checked yet. Try again in a moment.';
+    if (infoA?.status === 'error' || infoB?.status === 'error') return 'The price service did not answer, so this pool cannot be checked yet. Try again in a moment.';
     const missing = [!pA ? metaA.symbol : null, !pB ? metaB.symbol : null].filter(Boolean).join(' and ');
-    return `No market price for ${missing}. A market can only be created for tokens that have a pair with at least $${MIN_PRICE_LIQUIDITY_USD.toLocaleString('en-US')} liquidity.`;
+    return `No market price for ${missing}. A pool can only be created for tokens that have a pair with at least $${MIN_PRICE_LIQUIDITY_USD.toLocaleString('en-US')} liquidity.`;
   })();
 
   // Does this pair already have a market? Then adding liquidity is the right action.
@@ -79,7 +79,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
 
 
   const submit = () => run.run(async (step) => {
-    if (!priced) throw new Error('Both tokens need a market price before a market can be created.');
+    if (!priced) throw new Error('Both tokens need a market price before a pool can be created.');
     if (!account || !chain.vault || !metaA || !metaB || parsedA === null || parsedB === null || same) throw new Error('Pick two different tokens and enter both amounts.');
     const [t0, t1] = sortTokens(metaA.address as Address, metaB.address as Address);
     const aIsT0 = t0.toLowerCase() === metaA.address.toLowerCase();
@@ -105,7 +105,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
   );
 
   return (
-    <Modal title="Create market" subtitle="Open a market for any token pair. You set the starting price with the two amounts you deposit." onClose={onClose} locked={run.busy}>
+    <Modal title="Create pool" subtitle="Open a pool for any token pair. You set the starting price with the two amounts you deposit." onClose={onClose} locked={run.busy}>
       {!account ? <AccountGate ctx={ctx} title="Unlock first" /> : run.done ? <Done done={run.done} chain={chain} onClose={onClose} /> : (
         <div className="space-y-5">
           <ChainPicker value={chain} onChange={(c) => { setChain(c); setA(''); setB(''); }} />
@@ -119,7 +119,7 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
             <DetailRow label="Your creator fee" value="10% of every swap fee, forever" />
             {sorted && <DetailRow label="Pool pair" value={`${sorted[0].symbol} / ${sorted[1].symbol}`} />}
           </div>
-          {exists && <p className={noticeError}>A market for this pair already exists on {chain.name}. Open it under Shadow markets and add liquidity instead.</p>}
+          {exists && <p className={noticeError}>A pool for this pair already exists on {chain.name}. Open it under Shadow pools and add liquidity instead.</p>}
           {same && <p className={noticeError}>Pick two different tokens.</p>}
           <Options via={via} setVia={setVia} gate={gate} picked={picked} setPicked={setPicked} ledger={stark.configured} note={sorted && parsedA !== null && parsedB !== null ? (sorted[0].address === metaA?.address ? feeNote(quote, sorted[0].address as Address, sorted[0].symbol, sorted[0].decimals, parsedA) : feeNote(quote, sorted[0].address as Address, sorted[0].symbol, sorted[0].decimals, parsedB)) : null} />
           {short && <p className={noticeError}>More than your ledger balance. Deposit first.</p>}

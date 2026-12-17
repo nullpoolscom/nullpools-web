@@ -14,7 +14,7 @@ import { publicClientFor, useWalletClient } from './data';
 import { NotDeployed, PageTitle, Progress, ChainPicker, primaryBtn, subCard, noticeError } from './kit';
 
 const KIND: Record<RelayableOrder['kind'], string> = {
-  withdraw: 'Withdraw', swap: 'Swap', poolSwap: 'Swap', createMarket: 'Create market', addLiquidity: 'Add liquidity', removeLiquidity: 'Remove liquidity', claimFees: 'Claim fees',
+  withdraw: 'Withdraw', swap: 'Swap', poolSwap: 'Swap', createMarket: 'Create pool', addLiquidity: 'Add liquidity', removeLiquidity: 'Remove liquidity', claimFees: 'Claim fees',
 };
 
 /** Name, decimals and market price of every token the feed mentions on this chain. Cached for the life of the page. */
@@ -38,7 +38,7 @@ function describe(o: RelayableOrder, sym: (a: string | undefined) => string, amt
   switch (o.kind) {
     case 'withdraw': return { title: 'Withdraw', detail: `${amt(f.token, f.amount)} ${sym(f.token)}` };
     case 'swap': case 'poolSwap': return { title: `Swap ${sym(f.tokenIn)} to ${sym(f.tokenOut)}`, detail: `${amt(f.tokenIn, f.amountIn)} ${sym(f.tokenIn)}` };
-    case 'createMarket': return { title: `Create market ${sym(f.token0)} / ${sym(f.token1)}`, detail: `${amt(f.token0, f.amount0)} ${sym(f.token0)} + ${amt(f.token1, f.amount1)} ${sym(f.token1)}` };
+    case 'createMarket': return { title: `Create pool ${sym(f.token0)} / ${sym(f.token1)}`, detail: `${amt(f.token0, f.amount0)} ${sym(f.token0)} + ${amt(f.token1, f.amount1)} ${sym(f.token1)}` };
     case 'addLiquidity': return { title: `Add liquidity ${sym(f.token0)} / ${sym(f.token1)}`, detail: `up to ${amt(f.token0, f.amount0Max)} ${sym(f.token0)} + ${amt(f.token1, f.amount1Max)} ${sym(f.token1)}` };
     case 'removeLiquidity': return { title: `Remove liquidity ${sym(f.token0)} / ${sym(f.token1)}`, detail: 'burn pool shares' };
     default: return { title: `Claim fees ${sym(f.token0)} / ${sym(f.token1)}`, detail: 'creator fees' };

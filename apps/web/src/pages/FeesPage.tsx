@@ -21,7 +21,7 @@ export default function FeesPage() {
         line1="Know the cost"
         line2="before you sign."
         text="There is a swap fee that pays the people behind a pool, and a relayer fee that pays whoever sends your order. You see both, and the relayer fee is locked into your signature."
-        actions={<><a className="btn btn-glow" href="/app">Launch a market <Arrow /></a><a className="btn btn-ghost" href="/become-relayer">Earn as a relayer</a></>}
+        actions={<><a className="btn btn-glow" href="/app">Launch a pool <Arrow /></a><a className="btn btn-ghost" href="/become-relayer">Earn as a relayer</a></>}
       >
         <Reveal delay={460} className="ip-two ip-wide">
           <div className="ip-card is-hot">

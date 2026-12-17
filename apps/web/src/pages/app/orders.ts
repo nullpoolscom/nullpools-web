@@ -60,7 +60,7 @@ export function useOrders(chain: EvmChainInfo, account: ShadowAccount | null, vi
     const pair = `${sym(o.order.token0)} / ${sym(o.order.token1)}`;
     switch (o.kind) {
       case 'poolSwap': return { title: `Pool swap · ${sym(o.order.tokenIn)} → ${sym(o.order.tokenOut)}`, detail: amt(o.order.tokenIn, o.order.amountIn) };
-      case 'createMarket': return { title: `Create market · ${pair}`, detail: `${amt(o.order.token0, o.order.amount0)} + ${amt(o.order.token1, o.order.amount1)}` };
+      case 'createMarket': return { title: `Create pool · ${pair}`, detail: `${amt(o.order.token0, o.order.amount0)} + ${amt(o.order.token1, o.order.amount1)}` };
       case 'addLiquidity': return { title: `Add liquidity · ${pair}`, detail: `up to ${amt(o.order.token0, o.order.amount0Max)} + ${amt(o.order.token1, o.order.amount1Max)}` };
       case 'removeLiquidity': return { title: `Remove liquidity · ${pair}`, detail: `${o.order.shares} shares` };
       case 'claimFees': return { title: `Claim creator fees · ${pair}`, detail: 'Creator fees to your balance' };

@@ -38,7 +38,7 @@ export default function Overview({ ctx }: { ctx: AppCtx }) {
         ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{ctx.activation.active.map((c) => <ChainBalances key={c.id} chain={c} ctx={ctx} refreshKey={refreshKey} />)}</div>
         : <div className={`${subCard} p-5 text-[12px] leading-6 text-[#9d96b2]`}>{Object.values(ctx.activation.status).some((s) => s === 'checking') ? <Progress step="Looking for the pool on every chain" /> : <>The pool is not deployed on any chain yet. <button className="font-semibold text-[#cdbdff] underline underline-offset-4" onClick={() => ctx.go('chains')}>Deploy a chain</button> to start.</>}</div>}
       {ctx.activation.active.length > 0 && <p className="mt-3 text-[11px] text-[#7d768f]">Showing chains where the pool is deployed. <button className="underline underline-offset-4 hover:text-white" onClick={() => ctx.go('chains')}>See all chains</button></p>}
-      <button onClick={() => ctx.go('markets')} className={`${subCard} mt-5 flex w-full items-center gap-4 p-5 text-left transition hover:bg-white/[.05]`}><Layers size={20} className="text-[#a78bfa]" /><span><span className="block text-sm font-semibold">Explore shadow markets</span><span className="block text-[11px] text-[#8b8499]">Preview of how markets will look once liquidity goes live.</span></span></button>
+      <button onClick={() => ctx.go('markets')} className={`${subCard} mt-5 flex w-full items-center gap-4 p-5 text-left transition hover:bg-white/[.05]`}><Layers size={20} className="text-[#a78bfa]" /><span><span className="block text-sm font-semibold">Explore shadow pools</span><span className="block text-[11px] text-[#8b8499]">Preview of how pools will look once liquidity goes live.</span></span></button>
     </div>
   );
 }

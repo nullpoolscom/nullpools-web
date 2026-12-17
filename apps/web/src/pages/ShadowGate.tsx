@@ -45,7 +45,7 @@ function Decode({ text, start, duration, className }: { text: string; start: num
   return <span className={className} aria-label={text}>{out}</span>;
 }
 
-/** Full-screen "entering the shadow market" intro. Calls onDone once it has faded out. */
+/** Full-screen "entering the shadow pool" intro. Calls onDone once it has faded out. */
 export default function ShadowGate({ onDone }: { onDone: () => void }) {
   const reduce = useRef(typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [leaving, setLeaving] = useState(false);
@@ -66,7 +66,7 @@ export default function ShadowGate({ onDone }: { onDone: () => void }) {
       <div className="gate-glow gate-glow-o" aria-hidden="true" />
       <div className="gate-dots" aria-hidden="true" />
       <div className="gate-copy">
-        <h1 className="gate-title"><Decode text="Entering the shadow market" start={150} duration={1100} /></h1>
+        <h1 className="gate-title"><Decode text="Entering the shadow pools" start={150} duration={1100} /></h1>
         <ul className="gate-lines">
           {LINES.map((l, i) => (
             <li key={l} style={{ animationDelay: `${0.9 + i * 0.35}s` }}><Decode text={l} start={900 + i * 350} duration={700} /></li>

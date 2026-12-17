@@ -6,6 +6,14 @@
   <id>https://nullpools.com/changelog</id>
   <updated>2026-12-17T00:00:00Z</updated>
   <entry>
+    <title>Markets are now called shadow pools</title>
+    <link href="https://github.com/nullpoolscom/nullpools-web"/>
+    <id>https://nullpools.com/changelog#2026-12-17-markets-are-now-called-shadow-pools</id>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <summary>The app, the site and the docs call a token pair with liquidity a shadow pool, because swaps can also go through the aggregator for any token.</summary>
+    <content type="html">&lt;ul&gt;&lt;li&gt;The Shadow markets page is now Shadow pools, and Create market is now Create pool. Nothing changes on-chain: the vault still emits MarketCreated and the API still serves /markets.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
     <title>Markets are stored in a database and listed across all chains</title>
     <link href="https://github.com/nullpoolscom/nullpools-web"/>
     <id>https://nullpools.com/changelog#2026-12-17-markets-are-stored-in-a-database-and-listed-across-all-chains</id>

@@ -42,7 +42,7 @@ export default function AppRoute() {
       adapters={adapters}
       networks={networks as never}
       defaultNetwork={networks[0] as never}
-      metadata={{ name: 'Nullpools', description: 'Shadow markets with post-quantum accounts', url: window.location.origin, icons: [] }}
+      metadata={{ name: 'Nullpools', description: 'Shadow pools with post-quantum accounts', url: window.location.origin, icons: [] }}
       features={{ analytics: false, email: false, socials: false, onramp: false, swaps: false }}
       allWallets="SHOW"
       themeMode="dark"

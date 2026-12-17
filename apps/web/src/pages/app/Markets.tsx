@@ -125,10 +125,10 @@ export function MarketsSection({ ctx }: { ctx: AppCtx }) {
 
   return (
     <div>
-      <PageTitle title="Shadow markets" subtitle="Token pairs anyone can create and trade from a shadow account, on every chain." action={<button className={primaryBtn} onClick={() => ctx.open('create-market')}>Create market</button>} />
+      <PageTitle title="Shadow pools" subtitle="Token pairs anyone can create and trade from a shadow account, on every chain." action={<button className={primaryBtn} onClick={() => ctx.open('create-market')}>Create pool</button>} />
       <div className="relative mb-4"><Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8b8499]" /><input className={`${inputClass} pl-10`} placeholder="Search by name, symbol or contract" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search markets" spellCheck={false} /></div>
       <ChainFilter value={only} onChange={setOnly} counts={counts} total={all.length} />
-      {error && rows === null && <p className={noticeError}>Could not load the market list. Trying again.</p>}
+      {error && rows === null && <p className={noticeError}>Could not load the pool list. Trying again.</p>}
       <ul className="space-y-3">
         {list.map(({ m, c }) => {
           return (
@@ -145,10 +145,10 @@ export function MarketsSection({ ctx }: { ctx: AppCtx }) {
             </li>
           );
         })}
-        {rows === null && !error && <li><Progress step="Loading markets" /></li>}
-        {rows !== null && list.length === 0 && <li className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>{q || only !== null ? 'No market matches.' : 'No markets yet. Create the first one.'}</li>}
+        {rows === null && !error && <li><Progress step="Loading pools" /></li>}
+        {rows !== null && list.length === 0 && <li className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>{q || only !== null ? 'No pool matches.' : 'No pools yet. Create the first one.'}</li>}
       </ul>
-      <p className="mt-5 text-[10px] leading-5 text-[#7d768f]">Market prices come from trades, not from an oracle. A new or thin market can sit far from the real price until traders move it. The swap page warns you when a market gives a poor price and offers the aggregator instead.</p>
+      <p className="mt-5 text-[10px] leading-5 text-[#7d768f]">Market prices come from trades, not from an oracle. A new or thin pool can sit far from the real price until traders move it. The swap page warns you when a pool gives a poor price and offers the aggregator instead.</p>
       <MarketDialogs ctx={ctx} pick={pick} onClose={() => setPick(null)} />
     </div>
   );
@@ -161,7 +161,7 @@ export function LiquiditySection({ ctx }: { ctx: AppCtx }) {
   if (!account) return <div><PageTitle title="Liquidity" /><AccountGate ctx={ctx} /></div>;
   return (
     <div>
-      <PageTitle title="Liquidity" subtitle="Your positions in shadow markets, from your vault balance." action={<button className={secondaryBtn} onClick={() => ctx.go('markets')}>Browse markets</button>} />
+      <PageTitle title="Liquidity" subtitle="Your positions in shadow pools, from your vault balance." action={<button className={secondaryBtn} onClick={() => ctx.go('markets')}>Browse pools</button>} />
       <div className="mb-4 max-w-[260px]"><ChainPicker label="" value={chain} onChange={setChain} /></div>
       <div className="grid gap-5 lg:grid-cols-[1.2fr_.8fr]">
         <ul className="space-y-4">
@@ -183,9 +183,9 @@ export function LiquiditySection({ ctx }: { ctx: AppCtx }) {
             );
           })}
           {mk.loading && mine.length === 0 && <li><Progress step="Loading positions" /></li>}
-          {!mk.loading && mine.length === 0 && <li className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>No liquidity positions on {chain.name} yet. Pick a market to add liquidity.</li>}
+          {!mk.loading && mine.length === 0 && <li className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>No liquidity positions on {chain.name} yet. Pick a pool to add liquidity.</li>}
         </ul>
-        <div className={`${subCard} p-6 text-[11px] leading-6 text-[#9d96b2]`}><b className="text-[#e9e4f5]">How fees work.</b> Each pool swap pays a 1% fee from the output: 10% to the market creator, 70% to liquidity providers, 20% to the treasury. The 70% stays in the pool, so your shares are worth more over time.<p className="mt-3"><b className="text-[#e9e4f5]">Risk.</b> Liquidity carries price risk. The vault never sets a price.</p></div>
+        <div className={`${subCard} p-6 text-[11px] leading-6 text-[#9d96b2]`}><b className="text-[#e9e4f5]">How fees work.</b> Each pool swap pays a 1% fee from the output: 10% to the pool creator, 70% to liquidity providers, 20% to the treasury. The 70% stays in the pool, so your shares are worth more over time.<p className="mt-3"><b className="text-[#e9e4f5]">Risk.</b> Liquidity carries price risk. The vault never sets a price.</p></div>
       </div>
       <MarketDialogs ctx={ctx} pick={pick} onClose={() => setPick(null)} />
     </div>

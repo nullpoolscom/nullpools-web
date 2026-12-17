@@ -20,7 +20,7 @@ const Introduction = () => (
       <li><b>Accounts that are keys.</b> An account is an ML-DSA-44 key (FIPS 204). The account id is a hash of its public key.</li>
       <li><b>One vault per chain.</b> The same contract, at the same address on every chain. It has no owner, no proxy and no pause.</li>
       <li><b>Open relayers.</b> Anyone can submit a signed order and earn the fee you set, up to 1% of the amount.</li>
-      <li><b>Shadow markets.</b> Anyone can create a market for any token pair and earn a share of its fees.</li>
+      <li><b>Shadow pools.</b> Anyone can create a pool for any token pair and earn a share of its fees.</li>
     </UL>
     <H2>What it does not do</H2>
     <P>Deposits, withdrawals, vault balances and events are public on-chain. Nullpools breaks the on-chain link between your wallet and your account when you use the private route. It does not hide that an account exists, what it holds, or what it trades.</P>
@@ -35,7 +35,7 @@ const QuickStart = () => (
       { title: 'Create an account', body: <P>Open <A to="/app">the app</A>, choose Create account, write down the recovery words and set a passphrase. The passphrase locks the account in this browser only.</P> },
       { title: 'Check the chain is live', body: <P>Pick a chain. If it says the vault is not deployed, you can deploy it yourself from the app. See <A to="/docs/chains">Chains</A>.</P> },
       { title: 'Deposit', body: <P>Send funds into your account: directly from your wallet, by transfer to a deposit address, or through the <A to="/docs/private-route">private route</A>.</P> },
-      { title: 'Trade or add liquidity', body: <P>Swap against a market, or create one and add liquidity. Each action is an order you sign.</P> },
+      { title: 'Trade or add liquidity', body: <P>Swap against a pool, or create one and add liquidity. Each action is an order you sign.</P> },
       { title: 'Withdraw', body: <P>Sign a withdrawal to any address. A relayer sends it and keeps the fee you set.</P> },
     ]} />
     <Callout kind="note">Nullpools is still an MVP and the contract is not audited yet. Start small: make one test deposit and one test withdrawal before moving real amounts.</Callout>
@@ -50,7 +50,7 @@ const Concepts = () => (
       [<b key="c">Vault</b>, 'The contract that holds all funds on one chain and checks signatures.'],
       [<b key="d">Order</b>, 'A signed message: withdraw, swap, add liquidity, and so on. It has a nonce and a deadline.'],
       [<b key="e">Relayer</b>, "Anyone who submits an order and pays its gas, in return for the order's relayer fee."],
-      [<b key="f">Market</b>, 'A pool for one token pair inside the vault.'],
+      [<b key="f">Pool</b>, 'One token pair and its liquidity inside the vault.'],
       [<b key="g">Ledger</b>, 'An optional Starknet contract used as a public mailbox for signed orders.'],
     ]} />
     <P>A signed order is only valid for one nonce, so it cannot be replayed. After its deadline it is dead. The default deadline in the app is one hour.</P>
@@ -112,7 +112,7 @@ const Swap = () => (
   <>
     <P>A swap is a signed order. You pick the token you sell, the token you receive and a minimum you will accept. A relayer submits it and takes its fee from the amount you sell.</P>
     <UL>
-      <li>The price comes from the market's reserves. Larger swaps move the price more.</li>
+      <li>The price comes from the pool's reserves. Larger swaps move the price more.</li>
       <li>Each swap pays a 1% pool fee on the gross output. See <A to="/docs/fees">Fees</A>.</li>
       <li>If the price moves past your minimum before the order executes, it reverts and costs you nothing but the relayer's gas.</li>
     </UL>
@@ -122,12 +122,12 @@ const Swap = () => (
 
 const Markets = () => (
   <>
-    <P>Anyone can create a market for a token pair. The creator deposits both tokens, which sets the starting price from their ratio. Liquidity is full range: it works at every price.</P>
+    <P>Anyone can create a pool for a token pair. The creator deposits both tokens, which sets the starting price from their ratio. Liquidity is full range: it works at every price.</P>
     <H2>Adding and removing liquidity</H2>
-    <P>Adding liquidity mints shares. Removing burns them and returns your part of the reserves. The first 1,000 shares of a market are locked forever.</P>
+    <P>Adding liquidity mints shares. Removing burns them and returns your part of the reserves. The first 1,000 shares of a pool are locked forever.</P>
     <H2>Earning</H2>
     <P>Liquidity providers share 70% of the pool fee, and the creator earns 10%. Claim from your account at any time.</P>
-    <Callout kind="warn" title="Risks">Liquidity providers face price risk. Token issuers can freeze or blacklist balances held by the vault, which would affect a market. Anyone can create a market for any token, including a fake one, so check the token address.</Callout>
+    <Callout kind="warn" title="Risks">Liquidity providers face price risk. Token issuers can freeze or blacklist balances held by the vault, which would affect a pool. Anyone can create a pool for any token, including a fake one, so check the token address.</Callout>
   </>
 );
 

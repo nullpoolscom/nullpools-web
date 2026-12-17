@@ -43,7 +43,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
   const key = `${chain.chainId}:${inMeta?.address}:${outMeta?.address}:${amount}:${slip}`;
   const fresh = quote && quote.key === key && left > 0 ? quote.q : null;
 
-  // A pair opened from Shadow markets arrives through sessionStorage.
+  // A pair opened from Shadow pools arrives through sessionStorage.
   useEffect(() => {
     try {
       const v = window.sessionStorage.getItem('np-swap-pair');
@@ -54,7 +54,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
     } catch { /* optional */ }
   }, []);
 
-  // Is there a Nullpools market for this pair on this chain?
+  // Is there a Nullpools pool for this pair on this chain?
   useEffect(() => {
     setPool(null);
     const pub = publicClientFor(chain);
@@ -88,7 +88,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
     if (!account || !chain.vault || !inMeta || !outMeta || parsed === null || !pub) throw new Error('Enter an amount.');
     step('Reading the pool');
     const live = await readPool(pub, chain.vault, inMeta.address as Address, outMeta.address as Address);
-    if (!live) throw new Error('This market no longer exists.');
+    if (!live) throw new Error('This pool no longer exists.');
     const net = swapQuoteFor(live, inMeta.address as Address, parsed).net;
     if (net === 0n) throw new Error('The amount is too small for this pool.');
     step('Signing with your ML-DSA key');
@@ -135,12 +135,12 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
           {pool && (
             <div><span className={fieldLabel}>Route</span>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" aria-pressed={route === 'pool'} onClick={() => setRoute('pool')} className={`rounded-xl border px-3 py-2.5 text-left ${route === 'pool' ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03]'}`}><span className="block text-[12px] font-semibold">Nullpools market</span><span className="block text-[10px] text-[#8b8499]">{poolQuote && outMeta ? `${formatAmount(poolQuote.net, outMeta.decimals)} ${outMeta.symbol} · 1% fee` : 'Enter an amount'}</span></button>
+                <button type="button" aria-pressed={route === 'pool'} onClick={() => setRoute('pool')} className={`rounded-xl border px-3 py-2.5 text-left ${route === 'pool' ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03]'}`}><span className="block text-[12px] font-semibold">Nullpools pool</span><span className="block text-[10px] text-[#8b8499]">{poolQuote && outMeta ? `${formatAmount(poolQuote.net, outMeta.decimals)} ${outMeta.symbol} · 1% fee` : 'Enter an amount'}</span></button>
                 <button type="button" aria-pressed={route === 'agg'} onClick={() => setRoute('agg')} className={`rounded-xl border px-3 py-2.5 text-left ${route === 'agg' ? 'border-[#a78bfa] bg-[#a78bfa]/15' : 'border-white/[.1] bg-white/[.03]'}`}><span className="block text-[12px] font-semibold">Aggregator</span><span className="block text-[10px] text-[#8b8499]">Best price across other venues</span></button>
               </div>
               {poolQuote && poolQuote.impactBps >= 100n && route === 'pool' && (
                 <div className={`mt-3 ${poolQuote.impactBps >= 500n ? noticeError : noticeWarn}`}>
-                  <b>Poor price on this market.</b> This swap would move its price by {(Number(poolQuote.impactBps) / 100).toFixed(1)}%, so you would get noticeably less than the market rate. The aggregator searches other exchanges and usually gives a better price for this size.{' '}
+                  <b>Poor price on this pool.</b> This swap would move its price by {(Number(poolQuote.impactBps) / 100).toFixed(1)}%, so you would get noticeably less than the market rate. The aggregator searches other exchanges and usually gives a better price for this size.{' '}
                   <button type="button" className="mt-2 block font-bold underline underline-offset-4" onClick={() => { setRoute('agg'); setQuote(null); }}>Use the aggregator</button>
                 </div>
               )}
@@ -152,7 +152,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
           <div className="space-y-2.5 border-t border-white/[.08] pt-4">
             {usePool ? (
               <>
-                <DetailRow label="Route" value="Nullpools market" />
+                <DetailRow label="Route" value="Nullpools pool" />
                 <DetailRow label="Pool fee" value={poolQuote && outMeta ? `${formatAmount(poolQuote.fee, outMeta.decimals)} ${outMeta.symbol} (1% of output)` : '1% of output'} />
                 <DetailRow label="Minimum received" value={poolQuote && outMeta ? `${formatAmount(minWithSlippage(poolQuote.net, slip), outMeta.decimals)} ${outMeta.symbol}` : '—'} />
               </>

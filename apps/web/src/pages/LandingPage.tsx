@@ -157,14 +157,14 @@ const navItems = [
 const navHref = (home: string, href: string) => (href.startsWith('/') ? href : `${home}${href}`);
 
 const featureCards: { tone: string; title: string; text: string; iso: 'window' | 'shield' | 'bolt' | 'coin'; Icon: typeof Zap }[] = [
-  { tone: 'emerald', iso: 'window', Icon: Layers, title: 'Permissionless shadow markets', text: 'Create a market for any token pair on a supported EVM chain. No listing, no approval, creator-owned fee share.' },
+  { tone: 'emerald', iso: 'window', Icon: Layers, title: 'Permissionless shadow pools', text: 'Create a pool for any token pair on a supported EVM chain. No listing, no approval, creator-owned fee share.' },
   { tone: 'rose', iso: 'shield', Icon: ShieldCheck, title: 'Post-quantum authorization', text: 'Accounts are keyed by ML-DSA (FIPS 204) public keys. Every withdrawal, swap and liquidity action needs a valid ML-DSA signature.' },
   { tone: 'amber', iso: 'bolt', Icon: Zap, title: 'A vault with no owner', text: 'One shared pool per chain with no owner, no proxy, no pause and no admin. Only the account’s own signature moves funds.' },
   { tone: 'blue', iso: 'coin', Icon: Link2, title: 'Open relayer network', text: 'Anyone with gas can relay signed orders and earn a fee. You can always submit your own order if no relayer picks it up.' },
 ];
 
 const steps = [
-  { Icon: Copy, title: 'Create a market', text: 'Pick a token pair on one chain and publish the market, discoverable by pool or token address.' },
+  { Icon: Copy, title: 'Create a pool', text: 'Pick a token pair on one chain and publish the pool, discoverable by pool or token address.' },
   { Icon: Scan, title: 'Deposit to the vault', text: 'Move any token into the shared pool. Your balance belongs to your ML-DSA account.' },
   { Icon: CircleDashed, title: 'Sign and swap', text: 'Sign the order in your browser. The vault executes the route you chose, with your minimum output.' },
   { Icon: ShieldCheck, title: 'A relayer settles', text: 'Any relayer submits it onchain for a small fee. Every action gets its own transaction hash.' },
@@ -212,7 +212,7 @@ const stats = [
 ];
 
 const faqs = [
-  { q: 'What is a shadow market?', a: 'A market where traders hold pseudonymous accounts inside a shared pool. Onchain, actions come from the vault and its relayers, not from your wallet. Privacy depends on how many people use the vault, and amounts and timing can still be correlated.' },
+  { q: 'What is a shadow pool?', a: 'A pool where traders hold pseudonymous accounts inside a shared pool. Onchain, actions come from the vault and its relayers, not from your wallet. Privacy depends on how many people use the vault, and amounts and timing can still be correlated.' },
   { q: 'What does ML-DSA protect?', a: 'Account authorization. Moving funds needs an ML-DSA (FIPS 204) signature. The chains, token contracts and Uniswap still use classical cryptography, so this does not make funds quantum-proof on its own.' },
   { q: 'Can anyone control the vault?', a: 'No. It has no owner, no proxy and no pause. The trade-off is that bugs cannot be patched in place, so upgrades are new vaults you opt into. Issuers with blacklists, such as USDC and USDT, can still freeze the vault’s balance of their token.' },
   { q: 'Who earns fees?', a: 'The 1% swap fee splits 0.1% to the creator, 0.7% to LPs and 0.2% to the treasury. Relayers earn a separate fee signed into your order.' },
@@ -336,7 +336,7 @@ export function Footer({ home = '' }: { home?: string }) {
           </nav>
         </div>
         <div className="footer-bottom">
-          <p>Shadow markets. Post-quantum accounts.</p>
+          <p>Shadow pools. Post-quantum accounts.</p>
           <p className="footer-note"><em>contract not audited yet, try with small amounts first</em></p>
           <div className="footer-social" aria-label="Nullpools on the web">
             <a href="https://x.com/nullpoolsdotcom" target="_blank" rel="noreferrer" aria-label="Nullpools on X" title="X" data-testid="link-footer-x">
@@ -430,7 +430,7 @@ export default function LandingPage() {
             </h1>
           </Reveal>
           <Reveal delay={240}>
-            <p>Permissionless shadow pools on any EVM chain. Open a market, add liquidity and earn fees on every swap, or swap through an aggregator and pick the best route. Your post-quantum <span className="nowrap">ML-DSA (FIPS 204)</span> account handles every action, from swaps to liquidity, with no on-chain link to your wallet.</p>
+            <p>Permissionless shadow pools on any EVM chain. Open a pool, add liquidity and earn fees on every swap, or swap through an aggregator and pick the best route. Your post-quantum <span className="nowrap">ML-DSA (FIPS 204)</span> account handles every action, from swaps to liquidity, with no on-chain link to your wallet.</p>
           </Reveal>
           <Reveal delay={360} className="hero-actions">
             <a className="btn btn-glow" href="/docs/introduction" data-testid="link-hero-docs">Documentation <Arrow /></a>
@@ -484,7 +484,7 @@ export default function LandingPage() {
       </section>
 
       <section className="section" id="flow" aria-labelledby="flow-title">
-        <Reveal className="steps-head"><h3 id="flow-title">Launch a shadow market in just 4 steps.</h3></Reveal>
+        <Reveal className="steps-head"><h3 id="flow-title">Launch a shadow pool in just 4 steps.</h3></Reveal>
         <ol className="steps">
           {steps.map((step, index) => (
             <Reveal as="li" key={step.title} delay={index * 110} className="step">
@@ -569,7 +569,7 @@ export default function LandingPage() {
                 <div className="plan-price"><span key={unit}>{unit === 'percent' ? `${fee.pct.toFixed(1)}%` : `$${Math.round(fee.pct * 100)}`}</span><small>{unit === 'percent' ? 'of gross output' : 'per $10,000 swapped'}</small></div>
                 <p className="plan-label">What’s included:</p>
                 <ul>{fee.items.map((item) => <li key={item}><Check aria-hidden="true" />{item}</li>)}</ul>
-                <a className={`btn plan-btn ${fee.featured ? 'btn-glow' : 'btn-outline'}`} href="/app">Launch a market <Arrow /></a>
+                <a className={`btn plan-btn ${fee.featured ? 'btn-glow' : 'btn-outline'}`} href="/app">Launch a pool <Arrow /></a>
               </div>
             </Reveal>
           ))}
@@ -594,7 +594,7 @@ export default function LandingPage() {
 
       <section className="section stats-section" aria-labelledby="stats-title">
         <Reveal className="stats-statement">
-          <h3 id="stats-title">Open markets, an ownerless vault, post-quantum signatures.</h3>
+          <h3 id="stats-title">Open pools, an ownerless vault, post-quantum signatures.</h3>
           <span className="stat-chip"><i><ShieldCheck aria-hidden="true" /></i><b>No owner</b><small>no upgrade key</small></span>
         </Reveal>
         <div className="stats">
@@ -620,10 +620,10 @@ export default function LandingPage() {
       <section className="section cta" aria-labelledby="cta-title">
         <div className="bowl" aria-hidden="true" />
         <Reveal className="cta-panel">
-          <h2 id="cta-title">Launch your token’s shadow market.</h2>
-          <p>Permissionless markets, post-quantum account authorization, and a vault with no owner. Chains open one by one.</p>
+          <h2 id="cta-title">Launch your token’s shadow pool.</h2>
+          <p>Permissionless pools, post-quantum account authorization, and a vault with no owner. Chains open one by one.</p>
           <div className="hero-actions">
-            <a className="btn btn-glow" href="/app" data-testid="link-cta-create">Launch a market <Arrow /></a>
+            <a className="btn btn-glow" href="/app" data-testid="link-cta-create">Launch a pool <Arrow /></a>
             <a className="btn btn-ghost" href="/app#network" data-testid="link-cta-relayer">Become a relayer</a>
           </div>
         </Reveal>
