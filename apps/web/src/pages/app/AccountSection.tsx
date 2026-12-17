@@ -1,49 +1,71 @@
 import { motion } from 'framer-motion';
 import { Copy, KeyRound, Lock, ShieldCheck, Trash2, WifiOff } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { accountFromSeed } from '../../lib/mldsa/orders';
 import { wordsToSeed } from '../../lib/vault/seedVault';
+import { WordGrid } from './WordGrid';
+import { decoys, emptyWords, joinWords, shuffled } from './wordTools';
 import { shortHex } from '../../lib/vault/format';
 import { useOnline, type AppCtx } from './ctx';
 import { DetailRow, PageTitle, Progress, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, subCard, noticeOk, noticeWarn, warnBox, noticeError } from './kit';
 
-/** Account setup: offline gate, backup words, 3-word check, passphrase. Shown wherever an unlocked account is needed. */
-export function AccountGate({ ctx, title = 'Unlock your shadow account' }: { ctx: AppCtx; title?: string }) {
+/** Account setup: offline gate, backup words, word check, passphrase. Shown wherever an unlocked account is needed. The heading follows the step, so a new account never says "Unlock". */
+export function AccountGate({ ctx, title }: { ctx: AppCtx; title?: string }) {
   const { acct } = ctx;
+  const [restoring, setRestoring] = useState(false);
+  const fresh = acct.phase === 'none';
+  const heading = fresh ? (restoring ? 'Restore your shadow account' : 'Create your shadow account') : acct.phase === 'backup' ? 'Back up your recovery words' : (title ?? 'Unlock your shadow account');
+  const sub = fresh
+    ? (restoring ? 'Enter your 24 recovery words, one per box, then choose a new passphrase for this browser. The words never leave this device.' : 'You need a shadow account to hold balances and sign orders. It takes a minute, and the recovery words never leave this device.')
+    : acct.phase === 'backup' ? 'Write the words down first. They are the only backup of this account.' : 'Your account is stored encrypted in this browser. Enter your passphrase to use it.';
   return (
     <div className={`${subCard} p-6 sm:p-8`}>
-      <h2 className="np-display text-xl font-semibold tracking-[-.04em]">{title}</h2>
-      <p className="mt-2 text-sm text-[#9d96b2]">{acct.phase === 'none' ? 'You need a shadow account to hold balances and sign orders. It takes a minute, and the recovery words never leave this device.' : 'Your account is stored encrypted in this browser. Enter your passphrase to use it.'}</p>
-      <div className="mt-6"><AccountFlow ctx={ctx} /></div>
+      <h2 className="np-display text-xl font-semibold tracking-[-.04em]">{heading}</h2>
+      <p className="mt-2 text-sm text-[#9d96b2]">{sub}</p>
+      <div className="mt-6"><AccountFlow ctx={ctx} restoring={restoring} setRestoring={setRestoring} /></div>
     </div>
   );
 }
 
-function AccountFlow({ ctx }: { ctx: AppCtx }) {
+function AccountFlow({ ctx, restoring, setRestoring }: { ctx: AppCtx; restoring: boolean; setRestoring: (v: boolean) => void }) {
   const { acct } = ctx;
   if (acct.phase === 'backup') return <BackupStep ctx={ctx} />;
   if (acct.phase === 'locked') return <UnlockForm ctx={ctx} />;
-  return <StartStep ctx={ctx} />;
+  if (restoring) return <RestoreForm ctx={ctx} onBack={() => setRestoring(false)} />;
+  return <StartStep ctx={ctx} onRestore={() => setRestoring(true)} />;
 }
 
-function StartStep({ ctx }: { ctx: AppCtx }) {
-  const { acct } = ctx;
+/** Tracks whether the person is offline, or chose to go on anyway. Once that has been true it stays true, so reconnecting halfway through never locks the form again. */
+function useOfflineGate() {
   const online = useOnline();
-  const [restoring, setRestoring] = useState(false);
   const [skip, setSkip] = useState(false);
-  if (restoring) return <RestoreForm ctx={ctx} onBack={() => setRestoring(false)} />;
-  const ready = !online || skip;
+  const [seenOffline, setSeenOffline] = useState(!online);
+  useEffect(() => { if (!online) setSeenOffline(true); }, [online]);
+  return { online, skip, setSkip, ready: !online || skip || seenOffline };
+}
+
+function OfflineNotice({ online, skip, onSkip, onlineBody, offlineBody }: { online: boolean; skip: boolean; onSkip: () => void; onlineBody: string; offlineBody: string }) {
   return (
-    <div>
+    <>
       <motion.div layout className={`!p-4 ${online ? noticeWarn : noticeOk}`}>
         <div className="flex items-center gap-2 font-semibold"><WifiOff size={15} />{online ? 'First, turn off your internet' : 'You are offline. Good to go.'}</div>
-        <p className="mt-1.5">{online ? 'Your recovery words are created on this device. Disconnect Wi‑Fi and mobile data before you continue, so nothing can see them while they exist on screen. You can reconnect right after you have written them down.' : 'Create the account now. Reconnect once you have written the words down and finished the check.'}</p>
+        <p className="mt-1.5">{online ? onlineBody : offlineBody}</p>
       </motion.div>
+      {online && !skip && <button onClick={onSkip} className="mt-4 text-[11px] text-[#8b8499] underline underline-offset-4 hover:text-[#cfc8e4]">I cannot go offline, continue anyway</button>}
+    </>
+  );
+}
+
+function StartStep({ ctx, onRestore }: { ctx: AppCtx; onRestore: () => void }) {
+  const { acct } = ctx;
+  const gate = useOfflineGate();
+  return (
+    <div>
+      <OfflineNotice online={gate.online} skip={gate.skip} onSkip={() => gate.setSkip(true)} onlineBody="Your recovery words are created on this device. Disconnect Wi‑Fi and mobile data before you continue, so nothing can see them while they exist on screen. You can reconnect right after you have written them down." offlineBody="Create the account now. Reconnect once you have written the words down and finished the check." />
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button className={primaryBtn} disabled={!ready} onClick={acct.startCreate}><KeyRound size={16} />Create shadow account</button>
-        <button className={secondaryBtn} onClick={() => setRestoring(true)}>Restore from words</button>
+        <button className={primaryBtn} disabled={!gate.ready} onClick={acct.startCreate}><KeyRound size={16} />Create shadow account</button>
+        <button className={secondaryBtn} onClick={onRestore}>Restore from words</button>
       </div>
-      {online && !skip && <button onClick={() => setSkip(true)} className="mt-4 text-[11px] text-[#8b8499] underline underline-offset-4 hover:text-[#cfc8e4]">I cannot go offline, continue anyway</button>}
     </div>
   );
 }
@@ -58,11 +80,10 @@ function BackupStep({ ctx }: { ctx: AppCtx }) {
   const words = useMemo(() => (acct.words ?? '').split(/\s+/).filter(Boolean), [acct.words]);
   const picks = useMemo(() => { const set = new Set<number>(); while (set.size < 3 && words.length >= 3) set.add(Math.floor(Math.random() * words.length)); return [...set].sort((a, b) => a - b); }, [words]);
   const [stage, setStage] = useState<'write' | 'check' | 'final'>('write');
+  const [picked, setPicked] = useState(false);
   const [ticks, setTicks] = useState<[boolean, boolean, boolean]>([false, false, false]);
-  const [answers, setAnswers] = useState<string[]>(['', '', '']);
   const [pass, setPass] = useState('');
   const [again, setAgain] = useState('');
-  const correct = picks.every((p, i) => answers[i]?.trim().toLowerCase() === words[p]);
   const passOk = pass.length >= 8 && pass === again;
 
   if (stage === 'write') {
@@ -113,32 +134,62 @@ function BackupStep({ ctx }: { ctx: AppCtx }) {
   }
   return (
     <div>
-      <p className="text-[12px] text-[#b5aecb]">Quick check. Type the words you wrote down.</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        {picks.map((p, i) => (
-          <label key={p}><span className={fieldLabel}>Word #{p + 1}</span><input className={inputClass} autoComplete="off" autoCapitalize="none" spellCheck={false} value={answers[i]} onChange={(e) => setAnswers((a) => a.map((x, j) => (j === i ? e.target.value : x)))} /></label>
-        ))}
-      </div>
+      <p className="text-[12px] text-[#b5aecb]">Quick check. Tap the right word for each number, from the paper you just wrote.</p>
+      <WordPicker words={words} picks={picks} onDone={setPicked} />
       <div className="mt-5 flex flex-wrap gap-3">
-        <button className={primaryBtn} disabled={!correct} onClick={() => setStage('final')}>Continue</button>
+        <button className={primaryBtn} disabled={!picked} onClick={() => setStage('final')}>Continue</button>
         <button className={secondaryBtn} onClick={() => setStage('write')}>Back to words</button>
       </div>
     </div>
   );
 }
 
+/** For each asked position, 9 buttons: the right word and 8 decoys from the same word list. A wrong tap is struck out and the rest are reshuffled. */
+function WordPicker({ words, picks, onDone }: { words: string[]; picks: number[]; onDone: (ok: boolean) => void }) {
+  const base = useMemo(() => picks.map((p) => [words[p], ...decoys(8, new Set(words))]), [words, picks]);
+  const [orders, setOrders] = useState<string[][]>(() => base.map(shuffled));
+  const [wrong, setWrong] = useState<Set<string>[]>(() => picks.map(() => new Set<string>()));
+  const [chosen, setChosen] = useState<(string | null)[]>(() => picks.map(() => null));
+  useEffect(() => { onDone(chosen.every((c, i) => c === words[picks[i]])); }, [chosen, picks, words, onDone]);
+  const tap = (qi: number, w: string) => {
+    if (chosen[qi]) return;
+    if (w === words[picks[qi]]) { setChosen((c) => c.map((x, i) => (i === qi ? w : x))); return; }
+    setWrong((ws) => ws.map((x, i) => (i === qi ? new Set(x).add(w) : x)));
+    setOrders((os) => os.map((o, i) => (i === qi ? shuffled(o) : o)));
+  };
+  return (
+    <div className="mt-4 space-y-5">
+      {picks.map((p, qi) => (
+        <div key={p}>
+          <span className={fieldLabel}>Word #{p + 1}</span>
+          <div className="np-wpick" role="group" aria-label={`Word ${p + 1}`}>
+            {orders[qi].map((w) => {
+              const state = chosen[qi] === w ? 'right' : wrong[qi].has(w) ? 'wrong' : 'idle';
+              return <button key={w} type="button" data-state={state} disabled={state !== 'idle' || chosen[qi] != null} onClick={() => tap(qi, w)}>{w}</button>;
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function RestoreForm({ ctx, onBack }: { ctx: AppCtx; onBack: () => void }) {
   const { acct } = ctx;
-  const [phrase, setPhrase] = useState('');
+  const gate = useOfflineGate();
+  const [words, setWords] = useState<string[]>(emptyWords);
   const [pass, setPass] = useState('');
-  const preview = useMemo(() => { try { return accountFromSeed(wordsToSeed(phrase.trim().toLowerCase())).accountId; } catch { return null; } }, [phrase]);
+  const phrase = useMemo(() => joinWords(words), [words]);
+  const preview = useMemo(() => { if (!phrase) return null; try { return accountFromSeed(wordsToSeed(phrase)).accountId; } catch { return null; } }, [phrase]);
+  const full = words.every(Boolean);
   return (
     <div>
-      <label><span className={fieldLabel}>Recovery words</span><textarea rows={3} className={`${inputClass} resize-none`} autoCapitalize="none" spellCheck={false} value={phrase} onChange={(e) => setPhrase(e.target.value)} /></label>
-      <p className={`mt-2 ${codeClass} ${preview ? 'text-[#a3f0a3]' : 'text-[#7d768f]'}`}>{preview ? `Account ID ${shortHex(preview, 10, 8)}` : 'The account ID shows here once the words are valid.'}</p>
+      <OfflineNotice online={gate.online} skip={gate.skip} onSkip={() => gate.setSkip(true)} onlineBody="You are about to type your recovery words. Disconnect Wi‑Fi and mobile data first, so nothing can see them while they are on screen. You can reconnect as soon as the account is restored." offlineBody="Type or paste your words now. Reconnect once the account is restored." />
+      <div className="mt-5"><WordGrid words={words} onChange={setWords} disabled={!gate.ready} /></div>
+      <p className={`mt-3 ${codeClass} ${preview ? 'text-[#a3f0a3]' : full ? 'text-[#ffa690]' : 'text-[#7d768f]'}`}>{preview ? `Account ID ${shortHex(preview, 10, 8)}` : full ? 'These 24 words are not a valid recovery phrase. Check each box marked in red, or the order.' : 'The account ID shows here once the words are valid.'}</p>
       <label className="mt-4 block"><span className={fieldLabel}>New passphrase (8+ characters)</span><PassInput value={pass} onChange={setPass} label="New passphrase" /></label>
       {acct.error && <p role="alert" className={`mt-3 ${noticeError}`}>{acct.error}</p>}
-      <div className="mt-5 flex flex-col gap-3">{acct.busy && <Progress step="Restoring your account" />}<div className="flex gap-3"><button className={primaryBtn} disabled={!preview || pass.length < 8 || acct.busy} onClick={() => void acct.restore(phrase.trim().toLowerCase(), pass)}>{acct.busy ? 'Restoring' : 'Restore account'}</button><button className={secondaryBtn} onClick={onBack}>Back</button></div></div>
+      <div className="mt-5 flex flex-col gap-3">{acct.busy && <Progress step="Restoring your account" />}<div className="flex gap-3"><button className={primaryBtn} disabled={!preview || pass.length < 8 || acct.busy} onClick={() => void acct.restore(phrase, pass)}>{acct.busy ? 'Restoring' : 'Restore account'}</button><button className={secondaryBtn} onClick={onBack}>Back</button></div></div>
     </div>
   );
 }
@@ -163,7 +214,7 @@ export default function AccountSection({ ctx }: { ctx: AppCtx }) {
   return (
     <div>
       <PageTitle title="Account" subtitle="Your shadow account is a post-quantum ML-DSA key, derived from your recovery words. It lives in this browser, encrypted." />
-      {acct.phase !== 'unlocked' || !account ? <AccountGate ctx={ctx} title={acct.phase === 'none' ? 'Create your shadow account' : acct.phase === 'backup' ? 'Back up your recovery words' : 'Unlock your shadow account'} /> : (
+      {acct.phase !== 'unlocked' || !account ? <AccountGate ctx={ctx} /> : (
         <div className="grid gap-5 lg:grid-cols-[1.2fr_.8fr]">
           <div className={`${subCard} p-6`}>
             <div className="flex items-center gap-2 text-[11px] font-semibold text-[#a3f0a3]"><ShieldCheck size={15} />Unlocked</div>
