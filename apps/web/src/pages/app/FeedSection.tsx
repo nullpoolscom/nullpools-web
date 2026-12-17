@@ -11,7 +11,7 @@ import { formatAmount, shortHex } from '../../lib/vault/format';
 import { useAction } from './actions';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
-import { NotDeployed, PageTitle, Progress, ChainPicker, primaryBtn, subCard } from './kit';
+import { NotDeployed, PageTitle, Progress, ChainPicker, primaryBtn, subCard, noticeError } from './kit';
 
 const KIND: Record<RelayableOrder['kind'], string> = {
   withdraw: 'Withdraw', swap: 'Swap', poolSwap: 'Swap', createMarket: 'Create market', addLiquidity: 'Add liquidity', removeLiquidity: 'Remove liquidity', claimFees: 'Claim fees',
@@ -191,9 +191,9 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
               ? <span className="text-[12px] text-[#9d96b2]">Executing as {shortHex(link.address, 4, 4)}</span>
               : <button type="button" className="text-[12px] font-semibold text-[#ffad62] underline underline-offset-4" onClick={link.connect}>Connect a wallet to execute</button>}
           </div>
-          {error && <p className="mb-4 text-[12px] text-[#ff9b86]">{error}</p>}
+          {error && <p className={noticeError}>{error}</p>}
           {run.busy && <div className="mb-4"><Progress step={run.step} /></div>}
-          {run.error && <p role="alert" className="mb-4 text-[12px] text-[#ff9b86]">{run.error}</p>}
+          {run.error && <p role="alert" className={noticeError}>{run.error}</p>}
           {run.done && <p className="mb-4 text-[12px] text-[#a3f0a3]">{run.done.message}{run.done.hash && explorerTxUrl(chain, run.done.hash) ? <> <a className="underline" href={explorerTxUrl(chain, run.done.hash)!} target="_blank" rel="noreferrer">View transaction</a></> : null}</p>}
           {orders === null ? <div className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}><Progress step="Loading the feed" /></div> : rows.length === 0 ? (
             <div className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>{onlyGood ? 'No order pays more than its gas right now.' : 'The feed is empty. Orders sent through the relayer feed on this chain show up here.'}</div>

@@ -11,7 +11,7 @@ import type { AppCtx } from './ctx';
 import { useWalletClient } from './data';
 import { Done, Options } from './Dialogs';
 import type { Market } from './markets';
-import { DetailRow, Modal, Progress, TokenLogo, fieldLabel, inputClass, primaryBtn } from './kit';
+import { DetailRow, Modal, Progress, TokenLogo, fieldLabel, inputClass, primaryBtn, noticeError } from './kit';
 
 const SLIPPAGE_BPS = 100; // 1% room for the pool moving while the order waits for a relayer
 
@@ -72,8 +72,8 @@ export function AddLiquidityDialog({ ctx, market: m, onClose }: { ctx: AppCtx; m
           </div>
           <p className="text-[10px] leading-5 text-[#8b8499]">Liquidity earns fees but carries price risk. If the price moves, you can end up with more of the cheaper token than you put in.</p>
           <Options via={s.via} setVia={s.setVia} gate={gate} picked={s.picked} setPicked={s.setPicked} ledger={stark.configured} note={feeNote(s.quote, m.pool.token0 as Address, m.meta0.symbol, m.meta0.decimals, amount0)} />
-          {short && <p className="text-[12px] text-[#ff9b86]">More than your ledger balance. Deposit first.</p>}
-          {s.a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{s.a.error}</p>}
+          {short && <p className={noticeError}>More than your ledger balance. Deposit first.</p>}
+          {s.a.error && <p role="alert" className={noticeError}>{s.a.error}</p>}
           {s.a.busy ? <Progress step={s.a.step} /> : !s.picked ? null : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || !q || q.shares === 0n || short || gate.tooSmall || (s.via === 'self' && !link.address)} onClick={() => void submit()}>Sign and send</button>}
         </div>
       )}
@@ -118,7 +118,7 @@ export function RemoveLiquidityDialog({ ctx, market: m, onClose }: { ctx: AppCtx
           </div>
           <Options via={s.via} setVia={s.setVia} gate={gate} picked={s.picked} setPicked={s.setPicked} ledger={stark.configured} note={out.out0 > 0n ? feeNote(s.quote, m.pool.token0 as Address, m.meta0.symbol, m.meta0.decimals, out.out0) : feeNote(s.quote, m.pool.token1 as Address, m.meta1.symbol, m.meta1.decimals, out.out1)} />
           <p className="text-[10px] leading-5 text-[#8b8499]">The relayer fee is taken out of what you receive, so you do not need a separate balance for it.</p>
-          {s.a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{s.a.error}</p>}
+          {s.a.error && <p role="alert" className={noticeError}>{s.a.error}</p>}
           {s.a.busy ? <Progress step={s.a.step} /> : !s.picked ? null : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || shares === 0n || gate.tooSmall || (s.via === 'self' && !link.address)} onClick={() => void submit()}>Sign and send</button>}
         </div>
       )}
@@ -151,7 +151,7 @@ export function ClaimFeesDialog({ ctx, market: m, onClose }: { ctx: AppCtx; mark
             <DetailRow label="" value={`${formatAmount(m.pool.owed1, m.meta1.decimals)} ${m.meta1.symbol}`} />
           </div>
           <Options via={s.via} setVia={s.setVia} gate={gate} picked={s.picked} setPicked={s.setPicked} ledger={stark.configured} note={m.pool.owed0 >= m.pool.owed1 ? feeNote(s.quote, m.pool.token0 as Address, m.meta0.symbol, m.meta0.decimals, m.pool.owed0) : feeNote(s.quote, m.pool.token1 as Address, m.meta1.symbol, m.meta1.decimals, m.pool.owed1)} />
-          {s.a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{s.a.error}</p>}
+          {s.a.error && <p role="alert" className={noticeError}>{s.a.error}</p>}
           {s.a.busy ? <Progress step={s.a.step} /> : !s.picked ? null : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || gate.tooSmall || (m.pool.owed0 === 0n && m.pool.owed1 === 0n)} onClick={() => void submit()}>Sign and send</button>}
         </div>
       )}

@@ -172,3 +172,13 @@
   .cat-leg-a { transform: rotate(-12deg); } .cat-leg-b { transform: rotate(12deg); }
   .cat-arm-a { transform: rotate(12deg); } .cat-arm-b { transform: rotate(-12deg); }
 }
+
+
+/* Notices: solid fills so the text stays readable over the background art. `:where` keeps the base at zero specificity so size and padding utilities still win. */
+:where(.np-notice) { border-radius: 0; border-width: 2px; border-style: solid; padding: 12px 14px; font-size: 12px; line-height: 1.65; }
+.np-notice b, .np-notice strong, .np-notice .np-notice-title { font-weight: 700; color: var(--np-notice-title); }
+.np-notice button { color: var(--np-notice-title); }
+.np-notice-info  { --np-notice-title: #ffffff; background: #12201a; border-color: #5f8f73; color: #e6f0e4; }
+.np-notice-warn  { --np-notice-title: #ffb272; background: #2e1a08; border-color: #ff812c; color: #fbe9d6; }
+.np-notice-error { --np-notice-title: #ffa690; background: #321009; border-color: #ff5a3c; color: #ffe6df; }
+.np-notice-ok    { --np-notice-title: #9ef0b4; background: #0d2a18; border-color: #3fbf6a; color: #dcf6e3; }

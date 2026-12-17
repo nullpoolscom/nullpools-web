@@ -12,7 +12,7 @@ import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Done, Options } from './Dialogs';
-import { BalanceLine, ChainPicker, DetailRow, Modal, NotDeployed, Progress, TokenPicker, fieldLabel, primaryBtn } from './kit';
+import { BalanceLine, ChainPicker, DetailRow, Modal, NotDeployed, Progress, TokenPicker, fieldLabel, primaryBtn, noticeError } from './kit';
 
 export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => void }) {
   const { chain, setChain, account, view, link, stark } = ctx;
@@ -119,11 +119,11 @@ export default function CreateMarketDialog({ ctx, onClose }: { ctx: AppCtx; onCl
             <DetailRow label="Your creator fee" value="10% of every swap fee, forever" />
             {sorted && <DetailRow label="Pool pair" value={`${sorted[0].symbol} / ${sorted[1].symbol}`} />}
           </div>
-          {exists && <p className="text-[12px] text-[#ffb49b]">A market for this pair already exists on {chain.name}. Open it under Shadow markets and add liquidity instead.</p>}
-          {same && <p className="text-[12px] text-[#ff9b86]">Pick two different tokens.</p>}
+          {exists && <p className={noticeError}>A market for this pair already exists on {chain.name}. Open it under Shadow markets and add liquidity instead.</p>}
+          {same && <p className={noticeError}>Pick two different tokens.</p>}
           <Options via={via} setVia={setVia} gate={gate} picked={picked} setPicked={setPicked} ledger={stark.configured} note={sorted && parsedA !== null && parsedB !== null ? (sorted[0].address === metaA?.address ? feeNote(quote, sorted[0].address as Address, sorted[0].symbol, sorted[0].decimals, parsedA) : feeNote(quote, sorted[0].address as Address, sorted[0].symbol, sorted[0].decimals, parsedB)) : null} />
-          {short && <p className="text-[12px] text-[#ff9b86]">More than your ledger balance. Deposit first.</p>}
-          {run.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{run.error}</p>}
+          {short && <p className={noticeError}>More than your ledger balance. Deposit first.</p>}
+          {run.error && <p role="alert" className={noticeError}>{run.error}</p>}
           {run.busy ? <Progress step={run.step} /> : !picked ? null : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || !!same || !priced || exists === true || parsedA === null || parsedB === null || short || !!gate?.tooSmall || shares <= MINIMUM_LIQUIDITY || (via === 'self' && !link.address)} onClick={() => void submit()}>Sign and create market</button>}
         </div>
       )}

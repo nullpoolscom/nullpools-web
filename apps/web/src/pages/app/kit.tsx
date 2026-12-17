@@ -20,7 +20,11 @@ export const fieldLabel = 'mb-2 block text-[11px] font-semibold tracking-wide te
 export const subCard = 'rounded-2xl border border-white/[.09] bg-white/[.025]';
 export const primaryBtn = 'inline-flex items-center justify-center gap-2 rounded-xl bg-[#a78bfa] px-4 py-3 text-sm font-bold text-[#181129] transition hover:bg-[#b9a4ff] disabled:cursor-not-allowed disabled:opacity-50';
 export const secondaryBtn = 'inline-flex items-center justify-center gap-2 rounded-xl border border-white/[.12] bg-white/[.035] px-4 py-3 text-sm font-semibold text-[#e8e1ff] transition hover:bg-white/[.08] disabled:cursor-not-allowed disabled:opacity-50';
-export const warnBox = 'rounded-xl border border-[#ff8d70]/20 bg-[#ff8d70]/[.045] p-3 text-[10px] leading-[1.7] text-[#c3aaa5]';
+export const noticeInfo = 'np-notice np-notice-info';
+export const noticeWarn = 'np-notice np-notice-warn';
+export const noticeError = 'np-notice np-notice-error';
+export const noticeOk = 'np-notice np-notice-ok';
+export const warnBox = noticeWarn;
 
 /** The ledger balance under an amount box, with quick-fill buttons. `onPick` gets the exact amount as a plain decimal string. */
 export function BalanceLine({ have, decimals, symbol, onPick, disabled }: { have: bigint; decimals: number; symbol: string; onPick?: (amount: string) => void; disabled?: boolean }) {
@@ -109,7 +113,7 @@ export function PageTitle({ title, subtitle, action }: { title: string; subtitle
 
 /** A section that is designed but not live. Sample content must never read as real data. */
 export function PreviewBanner({ children }: { children: ReactNode }) {
-  return <div className="mb-5 rounded-xl border border-[#ff8d70]/25 bg-[#ff8d70]/[.06] px-4 py-3 text-[11px] leading-[1.6] text-[#d9bdb4]"><b className="font-semibold text-[#ffb49b]">Preview, not live.</b> {children}</div>;
+  return <div className={`mb-5 ${noticeWarn}`}><b>Preview, not live.</b> {children}</div>;
 }
 
 /* ---------- Chain picker with real logos ---------- */

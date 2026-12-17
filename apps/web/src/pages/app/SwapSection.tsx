@@ -11,7 +11,7 @@ import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Options } from './Dialogs';
-import { BalanceLine, ChainPicker, DetailRow, NotDeployed, PageTitle, Progress, SuccessMark, TokenPicker, fieldLabel, primaryBtn, subCard } from './kit';
+import { BalanceLine, ChainPicker, DetailRow, NotDeployed, PageTitle, Progress, SuccessMark, TokenPicker, fieldLabel, primaryBtn, subCard, noticeError } from './kit';
 
 const QUOTE_SECONDS = 25;
 const SLIPPAGE = [50, 100, 300] as const;
@@ -159,8 +159,8 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
             )}
             <DetailRow label="Orders expire" value="1 hour after signing" />
           </div>
-          {quoting.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{quoting.error}</p>}
-          {send.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{send.error}</p>}
+          {quoting.error && <p role="alert" className={noticeError}>{quoting.error}</p>}
+          {send.error && <p role="alert" className={noticeError}>{send.error}</p>}
           {send.done && <div className="flex items-start gap-3 text-[#a3f0a3]"><SuccessMark /><p className="text-[12px] text-[#e9e4f5]">{send.done.message}</p></div>}
           {!picked ? null : usePool ? (send.busy ? <Progress step={send.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || parsed === null || parsed === 0n || parsed > have || !!gate?.tooSmall || !poolQuote || poolQuote.net === 0n} onClick={() => { send.reset(); void submitPool(); }}>{parsed !== null && parsed > have ? 'More than your ledger balance' : 'Sign and send'}</button>) : quoting.busy ? <Progress step="Asking for a route" /> : send.busy ? <Progress step={send.step} /> : fresh ? (
             <button className={primaryBtn + ' w-full'} disabled={parsed === null || parsed > have || !!gate?.tooSmall} onClick={() => { send.reset(); void submit(); }}>{parsed !== null && parsed > have ? 'More than your ledger balance' : 'Sign and send'}</button>

@@ -10,7 +10,7 @@ import { DELIVERY_LABEL, sendSigned, useAction, type Delivery } from './actions'
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { AccountGate } from './AccountSection';
-import { BalanceLine, ChainPicker, Modal, NotDeployed, Progress, SuccessMark, TokenPicker, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
+import { BalanceLine, ChainPicker, Modal, NotDeployed, Progress, SuccessMark, TokenPicker, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, noticeError, noticeInfo, warnBox } from './kit';
 
 export function Done({ done, chain, onClose }: { done: { message: string; hash?: string }; chain: AppCtx['chain']; onClose: () => void }) {
   return (
@@ -92,7 +92,7 @@ export function DepositDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => vo
             {link.address && meta && <p className="mt-2 text-[10px] text-[#8b8499]">Wallet balance: {have === undefined ? '…' : formatAmount(have, meta.decimals)} {meta.symbol}{have ? <button className="ml-2 underline" onClick={() => setAmount(formatAmount(have, meta.decimals, 18))}>Max</button> : null}</p>}
           </div>
           <div className="space-y-1 rounded-xl border border-white/[.08] bg-white/[.025] p-3 text-[10px] text-[#9d96b2]"><p>Credited to account</p><p className={`${codeClass} break-all text-[#e9e4f5]`}>{account.accountId}</p><p className="pt-1">Your wallet has no rights over it afterwards. Only your recovery words do.</p></div>
-          {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
+          {a.error && <p role="alert" className={noticeError}>{a.error}</p>}
           {!a.busy && <button type="button" className="text-[12px] text-[#9d96b2] underline underline-offset-4" onClick={() => setStep('choose')}>Back to deposit options</button>}
           {a.busy ? <Progress step={a.step} /> : !link.address ? (
             <><button className={primaryBtn + ' w-full'} onClick={link.connect}>Connect wallet</button><ConnectHint /></>
@@ -149,9 +149,9 @@ export function WithdrawDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => v
           </div>
           <label className="block"><span className={fieldLabel}>Send to</span><input className={inputClass} placeholder={link.address ?? '0x… destination address'} value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} /></label>
           <Options via={via} setVia={setVia} gate={gate} ledger={stark.configured} delivery={false} note={meta ? feeNote(quote, meta.address as Address, meta.symbol, meta.decimals, parsed) : null} />
-          {parsed !== null && parsed > have && <p className="text-[12px] text-[#ff9b86]">More than your ledger balance.</p>}
+          {parsed !== null && parsed > have && <p className={noticeError}>More than your ledger balance.</p>}
           {!a.busy && <button type="button" className="text-[12px] text-[#9d96b2] underline underline-offset-4" onClick={() => setStep('choose')}>Back to withdraw options</button>}
-          {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
+          {a.error && <p role="alert" className={noticeError}>{a.error}</p>}
           {a.busy ? <Progress step={a.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || ctx.activation.of(chain) === 'inactive' || parsed === null || parsed === 0n || parsed > have || !destOk || !!gate?.tooSmall} onClick={() => void submit()}>Sign and send</button>}
         </div>
       )}
@@ -167,14 +167,14 @@ export function Options({ via, setVia, ledger, delivery = true, note, picked = t
   return (
     <div className="space-y-4">
       {delivery && picked && via === 'self' ? (
-        <p className="rounded-xl border border-white/[.1] bg-white/[.03] px-3 py-2.5 text-[11px] leading-5 text-[#8b8499]"><span className="font-semibold text-[#e9e4f5]">No relayer fee.</span> You send it yourself and pay the network gas from your wallet, so any amount works.</p>
+        <p className={noticeInfo}><b>No relayer fee.</b> You send it yourself and pay the network gas from your wallet, so any amount works.</p>
       ) : (
         <>
-          <p className="rounded-xl border border-white/[.1] bg-white/[.03] px-3 py-2.5 text-[11px] leading-5 text-[#8b8499]"><span className="font-semibold text-[#e9e4f5]">Relayer fee: network gas + 20%, plus 0.2% of the amount.</span> Signed inside your order. It pays whoever submits the order and covers their gas. {note ?? 'The vault never takes more than 1% of an order.'}</p>
+          <p className={noticeInfo}><b>Relayer fee: network gas + 20%, plus 0.2% of the amount.</b> Signed inside your order. It pays whoever submits the order and covers their gas. {note ?? 'The vault never takes more than 1% of an order.'}</p>
           {gate?.minText && (
-            <p className={`text-[11px] leading-5 ${gate.tooSmall ? 'text-[#ff9b86]' : 'text-[#8b8499]'}`}>
-              Minimum through a relayer: <span className="font-semibold">{gate.minText} {gate.symbol}</span>.{' '}
-              {gate.tooSmall ? (delivery ? <>This amount is too small for it. Use a larger amount, or <button type="button" className="font-semibold underline underline-offset-4" onClick={() => { setVia('self'); setPicked?.(true); }}>execute it yourself</button> with no minimum.</> : 'This amount is too small for it. Use a larger amount.') : delivery ? 'For a smaller amount, execute it yourself.' : ''}
+            <p className={gate.tooSmall ? noticeError : noticeInfo}>
+              <b>Minimum through a relayer: {gate.minText} {gate.symbol}.</b>{' '}
+              {gate.tooSmall ? (delivery ? <>This amount is too small for it. Use a larger amount, or <button type="button" className="font-bold underline underline-offset-4" onClick={() => { setVia('self'); setPicked?.(true); }}>execute it yourself</button> with no minimum.</> : 'This amount is too small for it. Use a larger amount.') : delivery ? 'For a smaller amount, execute it yourself.' : ''}
             </p>
           )}
         </>

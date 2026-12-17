@@ -24,6 +24,7 @@ import Overview from './Overview';
 import { LiquiditySection, MarketsSection } from './Markets';
 import SwapSection from './SwapSection';
 import { useShadowAccount } from './useShadowAccount';
+import { noticeWarn } from './kit';
 
 const NAV: { id: Section; label: string; icon: ReactNode }[] = [
   { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={17} /> },
@@ -139,7 +140,7 @@ export default function AppShell({ link }: { link: WalletLink }) {
       <main className="relative mx-auto w-full max-w-[1080px] px-4 py-8 sm:px-8 lg:ml-[240px] lg:w-[calc(100%-240px)] lg:max-w-none lg:px-12 lg:py-12">
         <div className="mx-auto max-w-[1000px]">
           {['swap', 'liquidity', 'markets', 'orders', 'feed'].includes(section) && activation.of(chain) === 'inactive' && (
-            <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-[#ff8d70]/25 bg-[#ff8d70]/[.06] px-4 py-3 text-[12px] text-[#d9bdb4]">
+            <div className={`mb-5 flex flex-wrap items-center gap-3 ${noticeWarn}`}>
               <span className="flex-1">The pool is not deployed on {chain.name} yet. Deploy it from your wallet (you pay the one-time gas), or pick a chain where it is deployed.</span>
               <button className="rounded-lg border border-white/[.14] px-3 py-1.5 font-semibold text-white hover:bg-white/[.08]" onClick={() => setActivating(chain)}>Deploy on {chain.name}</button>
             </div>

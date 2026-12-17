@@ -9,7 +9,7 @@ import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Done } from './Dialogs';
-import { ChainPicker, Modal, NotDeployed, Progress, TokenPicker, codeClass, fieldLabel, primaryBtn, secondaryBtn, warnBox } from './kit';
+import { ChainPicker, Modal, NotDeployed, Progress, TokenPicker, codeClass, fieldLabel, primaryBtn, secondaryBtn, warnBox, noticeError } from './kit';
 
 /** Deposit by transfer: a deposit address for this account and token, then a sweep into the vault. */
 export default function TransferDepositDialog({ ctx, onClose }: { ctx: AppCtx; onClose: () => void }) {
@@ -63,7 +63,7 @@ export default function TransferDepositDialog({ ctx, onClose }: { ctx: AppCtx; o
             </div>
           )}
           <p className={warnBox}>This is a convenience, not a privacy feature. The transfer to the address and the vault deposit are both public, and the address is derived from your account id.</p>
-          {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
+          {a.error && <p role="alert" className={noticeError}>{a.error}</p>}
           {a.busy ? <Progress step={a.step} /> : !link.address ? <><button className={primaryBtn + ' w-full'} onClick={link.connect}>Connect wallet to sweep</button><ConnectHint /></> : (
             <button className={primaryBtn + ' w-full'} disabled={!live || !seen || seen.waiting === 0n} onClick={() => void sweep()}>{seen && seen.waiting > 0n ? 'Sweep into vault' : 'Nothing to sweep yet'}</button>
           )}

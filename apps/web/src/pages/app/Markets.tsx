@@ -9,7 +9,7 @@ import type { AppCtx } from './ctx';
 import { rememberTokens } from './data';
 import { AddLiquidityDialog, ClaimFeesDialog, RemoveLiquidityDialog } from './LiquidityDialogs';
 import type { Market } from './markets';
-import { ChainLogo, ChainPicker, NotDeployed, PageTitle, Progress, TokenLogo, codeClass, inputClass, primaryBtn, secondaryBtn, subCard } from './kit';
+import { ChainLogo, ChainPicker, NotDeployed, PageTitle, Progress, TokenLogo, codeClass, inputClass, primaryBtn, secondaryBtn, subCard, noticeError } from './kit';
 import { shortHex } from '../../lib/vault/format';
 
 type Pick = { kind: 'add' | 'remove' | 'claim'; market: Market } | null;
@@ -97,7 +97,7 @@ export function MarketsSection({ ctx }: { ctx: AppCtx }) {
           ); })}
         </div>
       )}
-      {error && rows === null && <p className="mb-3 text-[12px] text-[#ff9b86]">Could not load the market list. Trying again.</p>}
+      {error && rows === null && <p className={noticeError}>Could not load the market list. Trying again.</p>}
       <ul className="space-y-3">
         {list.map(({ m, c }) => {
           const d0 = m.decimals0, d1 = m.decimals1;

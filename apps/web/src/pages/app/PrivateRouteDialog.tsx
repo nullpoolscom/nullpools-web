@@ -15,7 +15,7 @@ import { DELIVERY_LABEL, sendSigned, useAction, type Delivery } from './actions'
 import type { AppCtx } from './ctx';
 import { publicClientFor, useWalletClient } from './data';
 import { Options } from './Dialogs';
-import { BalanceLine, ChainPicker, Modal, NotDeployed, Progress, SuccessMark, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, warnBox } from './kit';
+import { BalanceLine, ChainPicker, Modal, NotDeployed, Progress, SuccessMark, codeClass, fieldLabel, inputClass, primaryBtn, noticeInfo, secondaryBtn, warnBox, noticeError } from './kit';
 
 const routeChains = activeEvmChains.filter((c) => NATIVE_ROUTE_ASSET[c.chainId]);
 const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour12: false });
@@ -125,7 +125,7 @@ function RouteRun({ ctx, id, onClose }: { ctx: AppCtx; id: string; onClose: () =
     <div className="space-y-5">
       <Timeline rec={rec} />
       {waiting && (
-        <div className="space-y-2 rounded-xl border border-[#a78bfa]/30 bg-[#a78bfa]/[.08] p-3 text-[11px] text-[#cfc8e4]">
+        <div className={`space-y-2 ${noticeInfo}`}>
           <p>Send exactly <b className="text-white">{first!.amountIn} {ticker}</b> on <b className="text-white">{first!.from.network}</b> to this address. Send nothing else and use no other network.</p>
           <p className={`${codeClass} break-all text-[#e9e4f5]`}>{first!.depositAddress}</p>
           <div className="flex flex-wrap gap-2">
@@ -135,7 +135,7 @@ function RouteRun({ ctx, id, onClose }: { ctx: AppCtx; id: string; onClose: () =
           <p className="text-[10px] text-[#9d96b2]">The funds go to the exchange, not to Nullpools. If a step fails, the exchange decides how to return the funds; keep your route id and use Recover funds or the exchange's support.</p>
         </div>
       )}
-      {send.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{send.error}</p>}
+      {send.error && <p role="alert" className={noticeError}>{send.error}</p>}
       {(active || send.busy) && <Progress step={send.busy ? send.step : rec.stage === 'awaiting_funds' ? 'Waiting for your transfer' : rec.stage === 'sending' ? 'Waiting for a relayer' : rec.stage === 'vault_deposit' ? 'Depositing into the vault' : 'The exchange is working'} />}
       {rec.stage === 'done' && (
         <div className="flex items-center gap-3 text-[#a3f0a3]"><SuccessMark /><p className="text-sm text-[#e9e4f5]">{rec.kind === 'deposit' ? 'Deposited into your shadow account.' : 'Delivered to your address.'}</p>
@@ -323,7 +323,7 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
             <span className={fieldLabel}>Amount ({(kind === 'deposit' ? other : chain).nativeSymbol})</span>
             <input inputMode="decimal" className={inputClass} placeholder="0.0" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount" />
             {kind === 'withdraw' && <BalanceLine have={have} decimals={18} symbol={chain.nativeSymbol} onPick={setAmount} />}
-            {tooMuch && <p className="mt-1 text-[12px] text-[#ff9b86]">More than your ledger balance.</p>}
+            {tooMuch && <p className={`mt-1 ${noticeError}`}>More than your ledger balance.</p>}
           </div>
           <QuoteLine s={q} toTicker={to?.ticker.toUpperCase() ?? ''} />
           {kind === 'withdraw' && (
@@ -334,7 +334,7 @@ export default function PrivateRouteDialog({ ctx, kind, onClose }: { ctx: AppCtx
           )}
           {kind === 'withdraw' && <Options via={via} setVia={setVia} gate={gate} picked={picked} setPicked={setPicked} ledger={stark.configured} />}
           <Disclosure />
-          {a.error && <p role="alert" className="text-[12px] text-[#ff9b86]">{a.error}</p>}
+          {a.error && <p role="alert" className={noticeError}>{a.error}</p>}
           {a.busy ? <Progress step={a.step} /> : kind === 'deposit' || (picked && (link.address !== undefined || via === 'feed')) ? (
             <button className={primaryBtn + ' w-full'} disabled={!ready} onClick={() => void create()}>{kind === 'deposit' ? 'Create route' : 'Sign and start route'}</button>
           ) : null}
