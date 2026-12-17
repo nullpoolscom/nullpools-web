@@ -18,6 +18,8 @@ export const changelog: readonly ChangelogEntry[] = [
     title: 'Default pairs, one token per pair and a clearer selected state',
     summary: 'Swap and new markets now open on the chain\'s native coin and a stablecoin, a token can no longer be paired with itself, and the option you pick is easy to see.',
     items: [
+      'The token list can now be searched by name or symbol. Matches on the current chain come from DexScreener and show the name, the address and the liquidity. Picking one fills in its address, the app reads the token from the chain, and you confirm with Add and pick.',
+      'Berachain, Manta, Katana and Soneium now start with a stablecoin too (USDC.e, USDC, vbUSDC and USDC.e), each checked against live DexScreener pairs priced near $1.',
       'Each chain now starts with its native coin and its main stablecoin (USDG on Robinhood Chain, USDC or USDT on the others), taken from the issuer\'s or the chain\'s own documentation. A chain without a verified address starts with the native coin alone.',
       'Swap, create market and add liquidity can no longer use the same token on both sides, and the signing code refuses it too.',
       'The fee shown before you sign now also appears when you create a market, add or remove liquidity and claim fees. The private route reads the fee once, so the amount sent and the amount signed always match.',

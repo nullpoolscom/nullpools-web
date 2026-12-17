@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fetchTokenLookup, geckoNetwork, lookupConfig, summarizeGeckoToken, matchingAmount, summarizeTokenPairs, toInputString } from './dexscreener';
+import { fetchTokenLookup, geckoNetwork, lookupConfig, summarizeGeckoToken, matchingAmount, summarizeTokenPairs, summarizeTokenSearch, toInputString } from './dexscreener';
 
 const T = '0x00000000000000000000000000000000000000aa';
 const W = '0x00000000000000000000000000000000000000bb';
@@ -107,4 +107,19 @@ test('GeckoTerminal fills in when DexScreener has no price, and a failed source 
     globalThis.fetch = (async () => new Response('[]', { status: 200 })) as typeof fetch;
     assert.equal((await fetchTokenLookup('unlisted-chain', tok(4))).status, 'notfound');
   } finally { globalThis.fetch = real; }
+});
+
+test('token search keeps one chain, matches name or symbol, merges duplicates by best liquidity and ranks by it', () => {
+  const A = '0x00000000000000000000000000000000000000a1';
+  const B = '0x00000000000000000000000000000000000000b2';
+  const hits = summarizeTokenSearch([
+    { chainId: 'base', baseToken: { address: A, symbol: 'PEPE', name: 'Pepe' }, quoteToken: { address: B, symbol: 'WETH', name: 'Wrapped Ether' }, liquidity: { usd: 50_000 } },
+    { chainId: 'base', baseToken: { address: A, symbol: 'PEPE', name: 'Pepe' }, quoteToken: { address: B, symbol: 'WETH', name: 'Wrapped Ether' }, liquidity: { usd: 900_000 } },
+    { chainId: 'ethereum', baseToken: { address: '0x00000000000000000000000000000000000000c3', symbol: 'PEPE', name: 'Pepe' }, quoteToken: { address: B, symbol: 'WETH' }, liquidity: { usd: 9_000_000 } },
+    { chainId: 'base', baseToken: { address: 'not-an-address', symbol: 'PEPE2' }, quoteToken: { address: B, symbol: 'WETH' }, liquidity: { usd: 1 } },
+  ], 'base', 'pep');
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0]!.address, A);
+  assert.equal(hits[0]!.liquidityUsd, 900_000);
+  assert.deepEqual(summarizeTokenSearch([], 'base', 'pep'), []);
 });

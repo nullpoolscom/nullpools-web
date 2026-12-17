@@ -10,6 +10,10 @@ export interface DefaultStable { symbol: string; address: Address }
 
 export const DEFAULT_STABLE: Record<number, DefaultStable> = {
   33139: { symbol: 'USDC.e', address: '0xF1815bd50389c46847f0Bda824eC8da914045D14' }, // Stargate bridged USDC; symbol and 6 decimals read on-chain
+  80094: { symbol: 'USDC.e', address: '0x549943e04f40284185054145c6E4e9568C1D3241' }, // Berachain, Stargate bridged USDC; about $1, $112k liquidity on DexScreener
+  169: { symbol: 'USDC', address: '0xb73603C5d87fA094B7314C74ACE2e64D165016fb' }, // Manta Pacific; about $1, $1.5M liquidity on DexScreener
+  747474: { symbol: 'vbUSDC', address: '0x203A662b0BD271A6ed5a60EdFbd04bFce608FD36' }, // Katana, Vault Bridge USDC; about $1, $1.9M liquidity on DexScreener
+  1868: { symbol: 'USDC.e', address: '0xbA9986D2381edf1DA03B0B9c1f8b00dc4AacC369' }, // Soneium, bridged USDC; about $1, $190k liquidity on DexScreener
   99901: { symbol: 'KNTQ', address: '0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0' }, // Elysium has no stablecoin we could confirm; KNTQ trades against WHYPE there
   4663: { symbol: 'USDG', address: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168' }, // Robinhood Chain docs
   1: { symbol: 'USDC', address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' }, // Circle USDC table

@@ -35,7 +35,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
 
   const options = useMemo(() => view.tokens.map((t) => ({ address: t.address, symbol: t.symbol })), [view.tokens]);
   const inMeta = view.tokens.find((t) => t.address.toLowerCase() === tin.toLowerCase()) ?? view.tokens[0];
-  const outMeta = view.tokens.find((t) => t.address.toLowerCase() === tout.toLowerCase()) ?? view.tokens.find((t) => t !== inMeta) ?? view.tokens[0];
+  const outMeta = view.tokens.find((t) => t.address.toLowerCase() === tout.toLowerCase()) ?? view.tokens.find((t) => t !== inMeta);
   const parsed = inMeta ? parseAmount(amount, inMeta.decimals) : null;
   const have = inMeta ? view.vault[inMeta.address.toLowerCase()] ?? 0n : 0n;
   const key = `${chain.chainId}:${inMeta?.address}:${outMeta?.address}:${amount}:${slip}`;

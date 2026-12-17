@@ -221,3 +221,42 @@ export function toInputString(x: number, decimals: number): string {
   const s = rounded.toFixed(places);
   return s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s;
 }
+
+export interface TokenHit { address: string; symbol: string; name: string; liquidityUsd: number }
+
+interface SearchPair {
+  chainId?: string;
+  baseToken?: { address?: string; name?: string; symbol?: string };
+  quoteToken?: { address?: string; name?: string; symbol?: string };
+  liquidity?: { usd?: number | null } | null;
+}
+
+/** Pure: tokens on one chain whose symbol or name contains the query, ranked by the best liquidity of any pair they trade in. */
+export function summarizeTokenSearch(pairs: readonly SearchPair[], slug: string, query: string, limit = 6): TokenHit[] {
+  const n = query.trim().toLowerCase();
+  const best = new Map<string, TokenHit>();
+  for (const p of pairs) {
+    if (p.chainId !== slug) continue;
+    const liq = num(p.liquidity?.usd);
+    for (const t of [p.baseToken, p.quoteToken]) {
+      const address = t?.address;
+      if (!address || !/^0x[0-9a-fA-F]{40}$/.test(address) || !t?.symbol) continue;
+      if (!t.symbol.toLowerCase().includes(n) && !(t.name ?? '').toLowerCase().includes(n)) continue;
+      const key = address.toLowerCase();
+      const liquidityUsd = Number.isFinite(liq) ? liq : 0;
+      const old = best.get(key);
+      if (!old || liquidityUsd > old.liquidityUsd) best.set(key, { address, symbol: t.symbol.slice(0, 20), name: (t.name ?? '').slice(0, 40), liquidityUsd });
+    }
+  }
+  return [...best.values()].sort((a, b) => b.liquidityUsd - a.liquidityUsd).slice(0, limit);
+}
+
+/** Searches DexScreener for tokens by name or symbol on one chain. Returns null when the search itself fails, so the caller can say so. */
+export async function searchTokens(chainKey: string, query: string, signal?: AbortSignal): Promise<TokenHit[] | null> {
+  try {
+    const res = await fetch(`${API}/latest/dex/search?q=${encodeURIComponent(query.trim())}`, { signal });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { pairs?: SearchPair[] | null };
+    return summarizeTokenSearch(body.pairs ?? [], dexChainSlug(chainKey), query);
+  } catch { return null; }
+}

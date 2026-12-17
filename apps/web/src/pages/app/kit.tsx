@@ -3,6 +3,7 @@ import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getAddress, isAddress } from 'viem';
 import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
+import { searchTokens, type TokenHit } from '../../lib/market/dexscreener';
 import { useTokenInfo } from '../../lib/market/useTokenInfo';
 import { NATIVE_TOKEN } from '../../lib/vault/abi';
 import { readTokenMeta, type TokenMeta } from '../../lib/vault/chain';
@@ -150,6 +151,7 @@ export function TokenPicker({ value, onChange, options, chain, label, onImport }
   const [probe, setProbe] = useState<Probe>({ state: 'idle' });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [found, setFound] = useState<{ hits: TokenHit[] | null; q: string } | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const close = () => { setOpen(false); setQ(''); setErr(null); setProbe({ state: 'idle' }); };
   useEffect(() => {
@@ -171,6 +173,16 @@ export function TokenPicker({ value, onChange, options, chain, label, onImport }
     if (!n) return options;
     return options.filter((o) => o.symbol.toLowerCase().includes(n) || (o.name ?? '').toLowerCase().includes(n) || o.address.toLowerCase().includes(n));
   }, [options, needle]);
+
+  // Name or symbol search: only when an add-token handler exists, the text is not an address, and it is at least 2 characters.
+  const searching = Boolean(onImport) && !pasted && needle.length >= 2;
+  useEffect(() => {
+    if (!searching) { setFound(null); return; }
+    const ctl = new AbortController();
+    const t = setTimeout(() => { void searchTokens(chain.id, needle, ctl.signal).then((hits) => { if (!ctl.signal.aborted) setFound({ hits, q: needle }); }); }, 350);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [searching, needle, chain.id]);
+  const hits = (found && found.q === needle && found.hits ? found.hits : []).filter((h) => !options.some((o) => o.address.toLowerCase() === h.address.toLowerCase()));
 
   useEffect(() => {
     setErr(null);
@@ -233,7 +245,19 @@ export function TokenPicker({ value, onChange, options, chain, label, onImport }
                   </li>
                 );
               })}
-              {shown.length === 0 && !importable && <li className="px-2.5 py-3 text-[11px] leading-5 text-[#7d768f]">{onImport ? 'No token matches. Paste its contract address to add it.' : 'No token matches.'}</li>}
+              {hits.length > 0 && (
+                <li aria-hidden className="px-2.5 pb-1 pt-2 text-[10px] font-semibold text-[#8b8499]">Found on DexScreener. Check the address before you add one.</li>
+              )}
+              {hits.map((h) => (
+                <li key={`hit-${h.address}`}>
+                  <button type="button" role="option" aria-selected={false} onClick={() => setQ(h.address)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12px] text-[#e9e4f5] hover:bg-white/[.07]">
+                    <TokenLogo symbol={h.symbol} chain={chain} address={h.address} size={22} />
+                    <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{h.symbol}</span><span className="block truncate text-[10px] text-[#8b8499]">{h.name ? `${h.name} · ` : ''}{shortAddress(h.address)}</span></span>
+                    <span className="shrink-0 text-[10px] text-[#8b8499]">{h.liquidityUsd >= 1000 ? `$${Math.round(h.liquidityUsd / 1000)}k` : `$${Math.round(h.liquidityUsd)}`}</span>
+                  </button>
+                </li>
+              ))}
+              {shown.length === 0 && hits.length === 0 && !importable && <li className="px-2.5 py-3 text-[11px] leading-5 text-[#7d768f]">{onImport ? 'No token matches. Paste its contract address to add it.' : 'No token matches.'}</li>}
             </ul>
           </motion.div>
         )}
