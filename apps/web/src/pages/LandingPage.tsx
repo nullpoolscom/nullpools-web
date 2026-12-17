@@ -234,13 +234,13 @@ export function Navbar({ home = '' }: { home?: string }) {
           <a key={item.href} href={navHref(home, item.href)} onClick={close} data-testid={`link-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}>{item.label}</a>
         ))}
       </nav>
-      <a className="btn btn-outline nav-cta" href="/app" data-testid="link-nav-explore">Launch a market</a>
+      <a className="btn btn-outline nav-cta" href="/app" data-testid="link-nav-explore">Enter Nullpools</a>
       <button className="nav-toggle" type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label="Toggle menu" onClick={() => setOpen(!open)} data-testid="button-menu-toggle">
         <span /><span />
       </button>
       <div className="nav-mobile" id="mobile-menu">
         {navItems.map((item) => <a key={item.href} href={navHref(home, item.href)} onClick={close}>{item.label}</a>)}
-        <a className="btn btn-primary" href="/app" onClick={close}>Launch a market</a>
+        <a className="btn btn-primary" href="/app" onClick={close}>Enter Nullpools</a>
       </div>
     </header>
   );
@@ -433,7 +433,7 @@ export default function LandingPage() {
             <p>Permissionless shadow pools on any EVM chain. Open a market, add liquidity and earn fees on every swap, or swap through an aggregator and pick the best route. Your post-quantum <span className="nowrap">ML-DSA (FIPS 204)</span> account handles every action, from swaps to liquidity, with no on-chain link to your wallet.</p>
           </Reveal>
           <Reveal delay={360} className="hero-actions">
-            <a className="btn btn-glow" href="/app" data-testid="link-hero-markets">Launch a market <Arrow /></a>
+            <a className="btn btn-glow" href="/docs/introduction" data-testid="link-hero-docs">Documentation <Arrow /></a>
             <a className="btn btn-ghost" href="/become-relayer" data-testid="link-hero-relayer">Become a relayer</a>
           </Reveal>
         </div>
