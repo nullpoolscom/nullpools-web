@@ -220,24 +220,21 @@ export function UnlockForm({ ctx }: { ctx: AppCtx }) {
       <div className="mt-6 border-t border-white/[.08] pt-4">
         {help === 'closed' ? (
           <button type="button" onClick={() => setHelp('open')} className="text-[11px] text-[#8b8499] underline underline-offset-4 hover:text-[#cfc8e4]">Forgot passphrase?</button>
+        ) : help === 'open' ? (
+          <div className="np-paper">
+            <h3>Forgot your passphrase?</h3>
+            <p className="np-paper-sub">The passphrase only protects the copy of your key in this browser. Nobody can reset it. Your account itself comes from your 24 recovery words.</p>
+            <p className="np-paper-sub"><b>With the 24 words:</b> remove the account from this browser, then choose Restore from words and set a new passphrase. You get the same account and the same balances.</p>
+            <p className="np-paper-sub"><b>Without the words:</b> the balances in this account cannot be recovered. Creating a new account makes a different account with a new ID.</p>
+            <button type="button" className="np-paper-btn" onClick={() => setHelp('confirm')}>Remove from this browser</button>
+            <button type="button" className="np-paper-btn np-paper-ghost" onClick={() => setHelp('closed')}>Close</button>
+          </div>
         ) : (
-          <div className={`!p-4 ${noticeWarn}`}>
-            <p className="font-semibold">Forgot your passphrase?</p>
-            <p className="mt-1.5">The passphrase only protects the copy of your key in this browser. Nobody can reset it. Your account itself comes from your 24 recovery words.</p>
-            <p className="mt-2"><b>If you have the 24 words:</b> remove the account from this browser, then choose Restore from words and set a new passphrase. You get the same account and the same balances.</p>
-            <p className="mt-2"><b>If you do not have the words:</b> the balances in this account cannot be recovered. Creating a new account makes a different account with a new ID.</p>
-            <p className="mt-2">Removing deletes only the encrypted copy in this browser. Your balances stay in the vault.</p>
-            {help === 'confirm' ? (
-              <div className="mt-3 flex gap-2">
-                <button type="button" className={`${secondaryBtn} border-[#ff8d70]/40 text-[#ffb49b]`} onClick={() => { acct.forget(); setHelp('closed'); }}><Trash2 size={15} />Yes, remove</button>
-                <button type="button" className={secondaryBtn} onClick={() => setHelp('open')}>Keep</button>
-              </div>
-            ) : (
-              <div className="mt-3 flex gap-2">
-                <button type="button" className={secondaryBtn} onClick={() => setHelp('confirm')}><Trash2 size={15} />Remove from this browser</button>
-                <button type="button" className={secondaryBtn} onClick={() => setHelp('closed')}>Close</button>
-              </div>
-            )}
+          <div className="np-paper">
+            <h3>Remove this account from this browser?</h3>
+            <p className="np-paper-sub">This deletes only the encrypted copy stored here. Your balances stay in the vault. You can bring the account back with your 24 recovery words. Without them it cannot be restored.</p>
+            <button type="button" className="np-paper-btn" onClick={() => { acct.forget(); setHelp('closed'); }}>Yes, remove</button>
+            <button type="button" className="np-paper-btn np-paper-ghost" onClick={() => setHelp('open')}>Keep</button>
           </div>
         )}
       </div>
