@@ -7,7 +7,7 @@ import { WordGrid } from './WordGrid';
 import { decoys, emptyWords, joinWords, shuffled } from './wordTools';
 import { shortHex } from '../../lib/vault/format';
 import { useOnline, type AppCtx } from './ctx';
-import { DetailRow, PageTitle, Progress, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, subCard, noticeOk, noticeWarn, warnBox, noticeError } from './kit';
+import { DetailRow, PageTitle, Progress, codeClass, fieldLabel, inputClass, primaryBtn, secondaryBtn, subCard, warnBox, noticeError } from './kit';
 
 /** Account setup: offline gate, backup words, word check, passphrase. Shown wherever an unlocked account is needed. The heading follows the step, so a new account never says "Unlock". */
 export function AccountGate({ ctx, title }: { ctx: AppCtx; title?: string }) {
@@ -47,9 +47,9 @@ function useOfflineGate() {
 function OfflineNotice({ online, skip, onSkip, onlineBody, offlineBody }: { online: boolean; skip: boolean; onSkip: () => void; onlineBody: string; offlineBody: string }) {
   return (
     <>
-      <motion.div layout className={`!p-4 ${online ? noticeWarn : noticeOk}`}>
-        <div className="flex items-center gap-2 font-semibold"><WifiOff size={15} />{online ? 'First, turn off your internet' : 'You are offline. Good to go.'}</div>
-        <p className="mt-1.5">{online ? onlineBody : offlineBody}</p>
+      <motion.div layout className="np-paper">
+        <h3 className="flex items-center gap-2" style={{ fontSize: 16 }}><WifiOff size={16} />{online ? 'First, turn off your internet' : 'You are offline. Good to go.'}</h3>
+        <p className="np-paper-sub" style={{ margin: 0 }}>{online ? onlineBody : offlineBody}</p>
       </motion.div>
       {online && !skip && <button onClick={onSkip} className="mt-4 text-[11px] text-[#8b8499] underline underline-offset-4 hover:text-[#cfc8e4]">I cannot go offline, continue anyway</button>}
     </>
