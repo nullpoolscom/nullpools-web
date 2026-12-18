@@ -7,22 +7,20 @@ app host.
 ## What you need before it is fully functional
 
 The app calls same-origin `/api/*` endpoints. They are served by
-[nullpools-api](../api); deploy it first
+[nullpools-api](https://github.com/nullpoolscom/nullpools-api); deploy it first
 (see its `DEPLOY.md`) and point this service at it with `API_PROXY_TARGET`.
-Without it the interface loads, but RPC reads, route quotes and
-privacy-account flows fail. The paths used by the web client are:
+Without it the interface loads, but RPC reads, quotes, the Feed and the private
+route fail. The paths used by the web client are:
 
 - `/api/robinhood-rpc`, `/api/starknet-rpc` — allowlisted read-only RPC proxies (public RPCs)
-- `/api/kyber/quote`, `/api/zero-x/quote` — external route quotes
-- `/api/pools/{poolId}/asset-registrations`
-- `/api/privacy-accounts/*` — challenge, authorize, session, settlements
+- `/api/kyber/quote`, `/api/zero-x/quote` — aggregator quotes
+- `/api/orders`, `/api/orders/{id}`, `/api/orders/{id}/tx` — the signed-order feed
+- `/api/markets`, `/api/markets/report` — pools indexed from the vault
+- `/api/relayers` — relayer bots that are online
+- `/api/swap-route/*` — the private route (third-party exchange proxy)
 
 The OpenAPI contract is in
-[nullpools-api-client](../api-client).
-
-Also, `generatedMainnetConfig.ts` ships with no contract addresses. Set the
-`VITE_NULLPOOLS_*` variables (or regenerate that file) once the contracts are
-deployed from `nullpools-evm` and `nullpools-starknet`.
+[nullpools-api-client](https://github.com/nullpoolscom/nullpools-api-client).
 
 ## Where to deploy
 

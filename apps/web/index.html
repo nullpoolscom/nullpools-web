@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>Reimagining AMMs for the post-quantum era.</title>
+    <title>Nullpools: reimagining AMMs for the post-quantum era.</title>
     <meta name="description" content="Permissionless shadow pools on any EVM chain. Open a pool, add liquidity and earn fees on every swap, or swap through an aggregator and pick the best route. Your post-quantum ML-DSA (FIPS 204) account handles every action, from swaps to liquidity, with no on-chain link to your wallet." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://nullpools.com/" />
-    <meta property="og:title" content="Reimagining AMMs for the post-quantum era." />
+    <meta property="og:title" content="Nullpools: reimagining AMMs for the post-quantum era." />
     <meta property="og:description" content="Permissionless shadow pools on any EVM chain. Open a pool, add liquidity and earn fees on every swap, or swap through an aggregator and pick the best route. Your post-quantum ML-DSA (FIPS 204) account handles every action, from swaps to liquidity, with no on-chain link to your wallet." />
     <meta property="og:site_name" content="Nullpools" />
     <meta property="og:image" content="https://nullpools.com/nullpools-og.png" />
@@ -17,10 +17,24 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://nullpools.com/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Reimagining AMMs for the post-quantum era." />
+    <meta name="twitter:title" content="Nullpools: reimagining AMMs for the post-quantum era." />
     <meta name="twitter:description" content="Permissionless shadow pools on any EVM chain. Open a pool, add liquidity and earn fees on every swap, or swap through an aggregator and pick the best route. Your post-quantum ML-DSA (FIPS 204) account handles every action, from swaps to liquidity, with no on-chain link to your wallet." />
     <meta name="twitter:image" content="https://nullpools.com/nullpools-og.png" />
     <meta name="twitter:image:alt" content="Nullpools circular wave logo" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Nullpools",
+        "url": "https://nullpools.com/",
+        "logo": "https://nullpools.com/nullpools-logo.png",
+        "description": "Permissionless shadow pools on EVM chains with post-quantum ML-DSA (FIPS 204) accounts.",
+        "sameAs": [
+          "https://github.com/nullpoolscom",
+          "https://x.com/nullpoolsdotcom"
+        ]
+      }
+    </script>
     <meta name="theme-color" content="#040d0a" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/nullpools-logo.png" />
@@ -30,7 +44,30 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main style="max-width:44rem;margin:0 auto;padding:4rem 1.5rem;font-family:'DM Sans',system-ui,sans-serif;line-height:1.6;color:#e6f2ee;background:#040d0a">
+        <h1>Nullpools</h1>
+        <p>Reimagining AMMs for the post-quantum era.</p>
+        <p>Permissionless shadow pools on EVM chains. Your account is an off-chain ML-DSA (FIPS 204) key derived from 24 recovery words and kept encrypted in your browser. It is a key, not a wallet.</p>
+        <h2>Two ways to fund an account</h2>
+        <ul>
+          <li>Direct deposit: your wallet calls the vault, and the Deposited event links wallet and account on-chain.</li>
+          <li>Private route: funds arrive from a one-time wallet through an exchange route, so nothing on-chain links account and wallet.</li>
+        </ul>
+        <h2>How it works</h2>
+        <ul>
+          <li>You sign orders off-chain with your ML-DSA key. Each signature locks the amount, minimum output, fee, nonce and deadline.</li>
+          <li>A public Starknet ledger carries the signed orders. It holds no funds and has no owner.</li>
+          <li>Anyone can relay an order from the Feed. The vault verifies the signature on-chain, so a relayer cannot redirect funds or raise the fee.</li>
+          <li>Swaps go through a Nullpools pool or an aggregator (KyberSwap or 0x).</li>
+        </ul>
+        <p>Nullpools needs JavaScript to run the app. The source is public:
+          <a href="https://github.com/nullpoolscom">GitHub</a>,
+          <a href="https://github.com/nullpoolscom/nullpools-docs">docs</a>,
+          <a href="https://github.com/nullpoolscom/nullpools-starknet">Starknet ledger</a>,
+          <a href="https://x.com/nullpoolsdotcom">X</a>.</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
