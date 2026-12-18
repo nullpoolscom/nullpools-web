@@ -205,16 +205,43 @@ function RestoreForm({ ctx, onBack }: { ctx: AppCtx; onBack: () => void }) {
   );
 }
 
-function UnlockForm({ ctx }: { ctx: AppCtx }) {
+export function UnlockForm({ ctx }: { ctx: AppCtx }) {
   const { acct } = ctx;
   const [pass, setPass] = useState('');
+  const [help, setHelp] = useState<'closed' | 'open' | 'confirm'>('closed');
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void acct.unlock(pass); }}>
-      <label><span className={fieldLabel}>Passphrase</span><PassInput autoFocus value={pass} onChange={setPass} label="Passphrase" /></label>
-      {acct.error && <p role="alert" className={`np-shake mt-3 ${noticeError}`}>{acct.error}</p>}
-      {acct.busy && <div className="mt-4"><Progress step="Unlocking your account" /></div>}
-      <button className={`${primaryBtn} mt-5`} disabled={!pass || acct.busy}>{acct.busy ? 'Unlocking' : <><Lock size={15} />Unlock</>}</button>
-    </form>
+    <>
+      <form onSubmit={(e) => { e.preventDefault(); void acct.unlock(pass); }}>
+        <label><span className={fieldLabel}>Passphrase</span><PassInput autoFocus value={pass} onChange={setPass} label="Passphrase" /></label>
+        {acct.error && <p role="alert" className={`np-shake mt-3 ${noticeError}`}>{acct.error}</p>}
+        {acct.busy && <div className="mt-4"><Progress step="Unlocking your account" /></div>}
+        <button className={`${primaryBtn} mt-5`} disabled={!pass || acct.busy}>{acct.busy ? 'Unlocking' : <><Lock size={15} />Unlock</>}</button>
+      </form>
+      <div className="mt-6 border-t border-white/[.08] pt-4">
+        {help === 'closed' ? (
+          <button type="button" onClick={() => setHelp('open')} className="text-[11px] text-[#8b8499] underline underline-offset-4 hover:text-[#cfc8e4]">Forgot passphrase?</button>
+        ) : (
+          <div className={`!p-4 ${noticeWarn}`}>
+            <p className="font-semibold">Forgot your passphrase?</p>
+            <p className="mt-1.5">The passphrase only protects the copy of your key in this browser. Nobody can reset it. Your account itself comes from your 24 recovery words.</p>
+            <p className="mt-2"><b>If you have the 24 words:</b> remove the account from this browser, then choose Restore from words and set a new passphrase. You get the same account and the same balances.</p>
+            <p className="mt-2"><b>If you do not have the words:</b> the balances in this account cannot be recovered. Creating a new account makes a different account with a new ID.</p>
+            <p className="mt-2">Removing deletes only the encrypted copy in this browser. Your balances stay in the vault.</p>
+            {help === 'confirm' ? (
+              <div className="mt-3 flex gap-2">
+                <button type="button" className={`${secondaryBtn} border-[#ff8d70]/40 text-[#ffb49b]`} onClick={() => { acct.forget(); setHelp('closed'); }}><Trash2 size={15} />Yes, remove</button>
+                <button type="button" className={secondaryBtn} onClick={() => setHelp('open')}>Keep</button>
+              </div>
+            ) : (
+              <div className="mt-3 flex gap-2">
+                <button type="button" className={secondaryBtn} onClick={() => setHelp('confirm')}><Trash2 size={15} />Remove from this browser</button>
+                <button type="button" className={secondaryBtn} onClick={() => setHelp('closed')}>Close</button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
