@@ -332,6 +332,7 @@ export function Footer({ home = '' }: { home?: string }) {
           <nav className="footer-links" aria-label="Footer navigation">
             {navItems.map((item) => <a key={item.href} href={navHref(home, item.href)}>{item.label}</a>)}
             <a href="/docs/introduction" data-testid="link-footer-docs">Docs</a>
+            <a href="/openapi.yaml" data-testid="link-footer-api">API</a>
             <a href="/changelog">Changelog</a>
           </nav>
         </div>
