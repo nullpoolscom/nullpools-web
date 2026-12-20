@@ -1,9 +1,8 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Public API of Nullpools, post-quantum swap pools on EVM chains. It serves the signed-order feed, the market index, the list of online relayers, read-only RPC proxies, swap quotes and the private route. Documentation is at https://nullpools.com/docs/introduction.
 servers:
   - url: /api
     description: Base API path
