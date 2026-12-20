@@ -12,6 +12,14 @@ tags:
     description: Health operations
   - name: quotes
     description: Swap route quotes
+  - name: orders
+    description: Signed order feed
+  - name: markets
+    description: Market index
+  - name: relayers
+    description: Online relayers
+  - name: swap-route
+    description: Private route to fund an account
 paths:
   /healthz:
     get:
@@ -202,6 +210,646 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List open signed orders on a chain
+      description: Orders are public, short-lived and carry no custody. They disappear once their deadline passes. The list is sorted by relayer fee, highest first, then by age.
+      parameters:
+        - name: chainId
+          in: query
+          required: true
+          description: Chain to list orders for
+          schema:
+            type: integer
+            minimum: 1
+        - name: vault
+          in: query
+          required: false
+          description: Only orders for this vault address
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of orders, 1 to 200 (default 100)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 100
+      responses:
+        "200":
+          description: Open orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderList"
+        "400":
+          description: chainId is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Request origin is not allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    post:
+      operationId: submitOrder
+      tags: [orders]
+      summary: Post a signed order to the feed
+      description: The server checks the amounts, the fee cap (1% of the order), the deadline, the public key and the ML-DSA signature before it accepts the order. Anyone can then execute the order from their own wallet. The vault verifies the signature again on-chain, so the order cannot be redirected or its fee raised.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitOrderRequest"
+      responses:
+        "201":
+          description: Order accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderRecord"
+        "400":
+          description: The order is invalid, the signature does not verify or the chain is not supported
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Request origin is not trusted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: The order was already submitted, the order book is full or the account has too many open orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Request limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Read one open order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Order id (keccak256 of the signed digest)
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderRecord"
+        "403":
+          description: Request origin is not allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Order not found or already past its deadline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /orders/{id}/tx:
+    post:
+      operationId: reportOrderTx
+      tags: [orders]
+      summary: Report the transaction that executed an order
+      description: The hash is an unverified hint from whoever executed the order. Clients must confirm the receipt themselves.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Order id
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportOrderTxRequest"
+      responses:
+        "200":
+          description: The order with its reported transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderRecord"
+        "400":
+          description: Invalid transaction hash
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Request origin is not trusted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Request limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /orders-mirror:
+    get:
+      operationId: getOrdersMirror
+      tags: [orders]
+      summary: Whether posted orders are mirrored to the Starknet ledger
+      responses:
+        "200":
+          description: Mirror status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrdersMirrorStatus"
+        "403":
+          description: Request origin is not allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /markets:
+    get:
+      operationId: listMarkets
+      tags: [markets]
+      summary: List the markets that exist in the vault
+      description: Pool sizes are left out on purpose. The list shows which markets exist. Cached for 10 seconds.
+      parameters:
+        - name: chainId
+          in: query
+          required: false
+          description: Only markets on this chain
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Markets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketList"
+        "400":
+          description: chainId must be a positive integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Request origin is not allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /markets/report:
+    post:
+      operationId: reportMarketTx
+      tags: [markets]
+      summary: Ask the index to read a market-creation transaction
+      description: Saves the markets created in the given transaction so they show up in the list without waiting for the indexer. Returns 0 saved if the index is not enabled.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportMarketRequest"
+      responses:
+        "200":
+          description: Number of markets saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportMarketResult"
+        "400":
+          description: chainId or txHash is missing or invalid, or the chain is not indexed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Request origin is not trusted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Request limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /relayers:
+    get:
+      operationId: listRelayers
+      tags: [relayers]
+      summary: List the relayers that are online right now
+      description: A relayer is listed while its last signed heartbeat is less than 60 seconds old. Online does not prove the relayer wallet has gas.
+      parameters:
+        - name: chainId
+          in: query
+          required: false
+          description: Only relayers serving this chain
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Online relayers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RelayerList"
+        "400":
+          description: chainId must be a positive integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Request origin is not allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /relayers/heartbeat:
+    post:
+      operationId: relayerHeartbeat
+      tags: [relayers]
+      summary: Announce that a relayer is online
+      description: The relayer signs a timestamped message with its own key (EIP-191 personal sign). The text is "Nullpools relayer heartbeat", then the lowercase address, the sorted chain ids and the time, one per line as address, chains and time.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RelayerHeartbeatRequest"
+      responses:
+        "200":
+          description: Heartbeat accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResult"
+        "400":
+          description: The heartbeat is malformed, too far from server time or not signed by the address
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Request origin is not trusted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Request limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /swap-route/status:
+    get:
+      operationId: getSwapRouteStatus
+      tags: [swap-route]
+      summary: Whether the private route is configured on this server
+      responses:
+        "200":
+          description: Status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SwapRouteStatus"
+        "403":
+          description: Request origin is not allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /swap-route/currencies:
+    get:
+      operationId: listSwapRouteCurrencies
+      tags: [swap-route]
+      summary: Assets the private route can swap
+      description: Cached on the server for 10 minutes.
+      responses:
+        "200":
+          description: Assets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SwapRouteCurrencies"
+        "403":
+          description: Request origin is not trusted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Request limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: The exchange service is unavailable or returned an unexpected list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: The private route is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /swap-route/range:
+    post:
+      operationId: getSwapRouteRange
+      tags: [swap-route]
+      summary: Minimum and maximum amount for a pair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SwapRoutePair"
+      responses:
+        "200":
+          description: Range
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SwapRouteRange"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Request origin is not trusted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Request limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: The exchange service is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: The private route is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /swap-route/estimate:
+    post:
+      operationId: getSwapRouteEstimate
+      tags: [swap-route]
+      summary: Estimate the amount received for a pair and amount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SwapRouteEstimateRequest"
+      responses:
+        "200":
+          description: Estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SwapRouteEstimate"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Request origin is not trusted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Request limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: The exchange service is unavailable or returned no estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: The private route is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /swap-route/exchanges:
+    post:
+      operationId: createSwapRouteExchange
+      tags: [swap-route]
+      summary: Create a private-route exchange
+      description: Payout addresses are one-time wallets. The server forwards no client IP and stores nothing about the request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SwapRouteExchangeRequest"
+      responses:
+        "201":
+          description: Exchange created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SwapRouteExchange"
+        "400":
+          description: Invalid request, unavailable pair or wrong address format
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Request origin is not trusted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Request limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: The exchange service is unavailable or returned an incomplete order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: The private route is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /swap-route/exchanges/{id}:
+    get:
+      operationId: getSwapRouteExchange
+      tags: [swap-route]
+      summary: Read the state of a private-route exchange
+      description: Never cached.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Exchange id
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Exchange state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SwapRouteState"
+        "400":
+          description: Invalid exchange id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Request origin is not trusted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: No such exchange
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Request limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: The exchange service is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: The private route is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /swap-route/exchanges/{id}/confirm:
+    put:
+      operationId: confirmSwapRouteExchange
+      tags: [swap-route]
+      summary: Tell the exchange that the deposit was sent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Exchange id
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SwapRouteConfirmRequest"
+      responses:
+        "200":
+          description: Confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResult"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Request origin is not trusted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Request limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: The exchange service is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: The private route is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 components:
   schemas:
     HealthStatus:
@@ -363,3 +1011,383 @@ components:
           type: string
       required:
         - error
+    OkResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+      required: [ok]
+    OrderKind:
+      type: string
+      enum: [withdraw, swap, createMarket, addLiquidity, removeLiquidity, poolSwap, claimFees]
+    OrderPayload:
+      type: object
+      description: The signed fields of the order. Which fields appear depends on the kind. Account and routeHash are 32-byte hex, addresses are EVM addresses, amounts, fee, nonce and deadline are decimal strings, and feeSide is 0 or 1. Every kind carries relayerFee, relayer, nonce and deadline.
+      additionalProperties:
+        type: string
+    OrderRoute:
+      type: object
+      description: The swap route a relayer must call, bound to the order by its signed route hash
+      properties:
+        target:
+          type: string
+        data:
+          type: string
+          pattern: "^0x([0-9a-fA-F]{2})*$"
+      required: [target, data]
+    SubmitOrderRequest:
+      type: object
+      description: A signed order. The order object holds the fields of the given kind. The public key is an ML-DSA-44 key (1312 bytes) and the signature is 2420 bytes, both as hex. A swap order also needs the route.
+      properties:
+        kind:
+          $ref: "#/components/schemas/OrderKind"
+        chainId:
+          type: integer
+          minimum: 1
+        vault:
+          type: string
+        publicKey:
+          type: string
+          pattern: "^0x([0-9a-fA-F]{2})*$"
+        signature:
+          type: string
+          pattern: "^0x([0-9a-fA-F]{2})*$"
+        order:
+          $ref: "#/components/schemas/OrderPayload"
+        route:
+          $ref: "#/components/schemas/OrderRoute"
+      required: [kind, chainId, vault, publicKey, signature, order]
+    OrderRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          description: keccak256 of the signed digest
+        kind:
+          $ref: "#/components/schemas/OrderKind"
+        chainId:
+          type: integer
+        vault:
+          type: string
+        account:
+          type: string
+        publicKey:
+          type: string
+        signature:
+          type: string
+        order:
+          $ref: "#/components/schemas/OrderPayload"
+        route:
+          oneOf:
+            - $ref: "#/components/schemas/OrderRoute"
+            - type: "null"
+        relayerFee:
+          type: string
+          description: Signed relayer fee, decimal string
+        notional:
+          type: string
+          description: The amount the 1% fee cap is measured against. 0 means the vault enforces the cap.
+        deadline:
+          type: integer
+          description: Unix seconds
+        createdAt:
+          type: integer
+          description: Unix seconds
+        reportedTx:
+          type: ["string", "null"]
+          description: Unverified hint reported by whoever executed the order
+      required: [id, kind, chainId, vault, account, publicKey, signature, order, route, relayerFee, notional, deadline, createdAt, reportedTx]
+    OrderList:
+      type: object
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderRecord"
+      required: [orders]
+    ReportOrderTxRequest:
+      type: object
+      properties:
+        txHash:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{64}$"
+      required: [txHash]
+    OrdersMirrorStatus:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+      required: [enabled]
+    Market:
+      type: object
+      properties:
+        chainId:
+          type: integer
+        poolId:
+          type: string
+        vault:
+          type: string
+        token0:
+          type: string
+        symbol0:
+          type: string
+        name0:
+          type: string
+        decimals0:
+          type: integer
+        token1:
+          type: string
+        symbol1:
+          type: string
+        name1:
+          type: string
+        decimals1:
+          type: integer
+        creator:
+          type: string
+          description: Account id of the pool creator
+        createdBlock:
+          type: integer
+        createdTx:
+          type: string
+        createdAt:
+          type: integer
+        updatedAt:
+          type: integer
+      required: [chainId, poolId, vault, token0, symbol0, name0, decimals0, token1, symbol1, name1, decimals1, creator, createdBlock, createdTx, createdAt, updatedAt]
+    MarketList:
+      type: object
+      properties:
+        markets:
+          type: array
+          items:
+            $ref: "#/components/schemas/Market"
+      required: [markets]
+    ReportMarketRequest:
+      type: object
+      properties:
+        chainId:
+          type: integer
+          minimum: 1
+        txHash:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{64}$"
+      required: [chainId, txHash]
+    ReportMarketResult:
+      type: object
+      properties:
+        saved:
+          type: integer
+          minimum: 0
+      required: [saved]
+    Relayer:
+      type: object
+      properties:
+        address:
+          type: string
+        chainIds:
+          type: array
+          items:
+            type: integer
+        lastSeen:
+          type: integer
+          description: Unix seconds of the last accepted heartbeat
+      required: [address, chainIds, lastSeen]
+    RelayerList:
+      type: object
+      properties:
+        relayers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Relayer"
+      required: [relayers]
+    RelayerHeartbeatRequest:
+      type: object
+      properties:
+        address:
+          type: string
+        chainIds:
+          type: array
+          minItems: 1
+          maxItems: 64
+          items:
+            type: integer
+            minimum: 1
+        timestamp:
+          type: integer
+          description: Unix seconds, within 60 seconds of server time
+        signature:
+          type: string
+          pattern: "^0x[0-9a-fA-F]{130}$"
+      required: [address, chainIds, timestamp, signature]
+    SwapRouteStatus:
+      type: object
+      properties:
+        configured:
+          type: boolean
+      required: [configured]
+    SwapRouteCurrency:
+      type: object
+      properties:
+        ticker:
+          type: string
+        network:
+          type: string
+        name:
+          type: string
+        hasExtraId:
+          type: boolean
+        enabled:
+          type: boolean
+        floating:
+          type: boolean
+        addressPattern:
+          type: ["string", "null"]
+      required: [ticker, network, name, hasExtraId, enabled, floating, addressPattern]
+    SwapRouteCurrencies:
+      type: object
+      properties:
+        currencies:
+          type: array
+          items:
+            $ref: "#/components/schemas/SwapRouteCurrency"
+      required: [currencies]
+    SwapRoutePair:
+      type: object
+      description: Assets are identified by lowercase ticker and network, for example eth on base
+      properties:
+        tickerFrom:
+          type: string
+          pattern: "^[a-z0-9_-]{2,30}$"
+        networkFrom:
+          type: string
+          pattern: "^[a-z0-9_-]{2,30}$"
+        tickerTo:
+          type: string
+          pattern: "^[a-z0-9_-]{2,30}$"
+        networkTo:
+          type: string
+          pattern: "^[a-z0-9_-]{2,30}$"
+      required: [tickerFrom, networkFrom, tickerTo, networkTo]
+      additionalProperties: false
+    SwapRouteRange:
+      type: object
+      properties:
+        min:
+          type: ["string", "null"]
+        max:
+          type: ["string", "null"]
+      required: [min, max]
+    SwapRouteEstimateRequest:
+      type: object
+      properties:
+        tickerFrom:
+          type: string
+          pattern: "^[a-z0-9_-]{2,30}$"
+        networkFrom:
+          type: string
+          pattern: "^[a-z0-9_-]{2,30}$"
+        tickerTo:
+          type: string
+          pattern: "^[a-z0-9_-]{2,30}$"
+        networkTo:
+          type: string
+          pattern: "^[a-z0-9_-]{2,30}$"
+        amount:
+          type: string
+          description: Decimal amount greater than zero
+          pattern: "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,18})?$"
+      required: [tickerFrom, networkFrom, tickerTo, networkTo, amount]
+      additionalProperties: false
+    SwapRouteEstimate:
+      type: object
+      properties:
+        toAmount:
+          type: string
+      required: [toAmount]
+    SwapRouteExchangeRequest:
+      type: object
+      properties:
+        tickerFrom:
+          type: string
+          pattern: "^[a-z0-9_-]{2,30}$"
+        networkFrom:
+          type: string
+          pattern: "^[a-z0-9_-]{2,30}$"
+        tickerTo:
+          type: string
+          pattern: "^[a-z0-9_-]{2,30}$"
+        networkTo:
+          type: string
+          pattern: "^[a-z0-9_-]{2,30}$"
+        amount:
+          type: string
+          description: Decimal amount greater than zero
+          pattern: "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,18})?$"
+        addressTo:
+          type: string
+          description: Payout wallet, ideally a one-time wallet
+          pattern: "^[A-Za-z0-9]{20,100}$"
+        userRefundAddress:
+          type: string
+          pattern: "^[A-Za-z0-9]{20,100}$"
+        extraIdTo:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{1,64}$"
+        userRefundExtraId:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{1,64}$"
+      required: [tickerFrom, networkFrom, tickerTo, networkTo, amount, addressTo]
+      additionalProperties: false
+    SwapRouteExchange:
+      type: object
+      properties:
+        id:
+          type: string
+        depositAddress:
+          type: string
+        payoutAddress:
+          type: ["string", "null"]
+        fromAmount:
+          type: ["string", "null"]
+        toAmount:
+          type: ["string", "null"]
+        status:
+          type: ["string", "null"]
+      required: [id, depositAddress, payoutAddress, fromAmount, toAmount, status]
+    SwapRouteConfirmRequest:
+      type: object
+      properties:
+        txFrom:
+          type: string
+          description: Hash of the deposit transaction
+          pattern: "^[A-Za-z0-9]{10,100}$"
+        depositAddress:
+          type: string
+          pattern: "^[A-Za-z0-9]{20,100}$"
+        targetAddress:
+          type: string
+          pattern: "^[A-Za-z0-9]{20,100}$"
+      required: [txFrom, depositAddress, targetAddress]
+      additionalProperties: false
+    SwapRouteState:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        finished:
+          type: boolean
+        failed:
+          type: boolean
+        payinHash:
+          type: ["string", "null"]
+        payoutHash:
+          type: ["string", "null"]
+        amountFrom:
+          type: ["string", "null"]
+        amountTo:
+          type: ["string", "null"]
+      required: [id, status, finished, failed, payinHash, payoutHash, amountFrom, amountTo]

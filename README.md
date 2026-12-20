@@ -17,7 +17,7 @@ Nullpools is now post-quantum first. Your account is an off-chain ML-DSA (FIPS 2
 - **Feed.** Anyone can execute a posted order from their own wallet. The page dry-runs it, shows the gas, and pays the signed fee to the wallet that executes it. See also `/become-relayer` for the optional relayer bot.
 - **Chains.** 40 EVM chains are listed. Anyone can activate the vault on a chain from their own wallet. The vault has the same address on every chain; today it is live on Robinhood Chain and BNB Chain.
 - **Docs and changelog.** User documentation at `/docs`, protocol changes at `/changelog`.
-- **Public files.** `/openapi.yaml` is the published API description, a copy of `openapi/openapi.yaml` in `nullpools-api-client`; update both together. `/sitemap.xml` lists the public pages and `/robots.txt` points to it.
+- **Public files.** `/openapi.yaml` is the published API description, a copy of `openapi/openapi.yaml` in `nullpools-api-client`, covering health, RPC proxies, quotes, orders, markets, relayers and the private route; update both together. `/sitemap.xml` lists the public pages and `/robots.txt` points to it.
 
 ## Get started
 
