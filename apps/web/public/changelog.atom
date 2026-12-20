@@ -4,7 +4,23 @@
   <link href="https://nullpools.com/changelog.atom" rel="self"/>
   <link href="https://nullpools.com/changelog"/>
   <id>https://nullpools.com/changelog</id>
-  <updated>2026-12-17T00:00:00Z</updated>
+  <updated>2026-12-20T00:00:00Z</updated>
+  <entry>
+    <title>Lisk leaves the chain list</title>
+    <link href="https://github.com/nullpoolscom/nullpools-relayer"/>
+    <id>https://nullpools.com/changelog#2026-12-20-lisk-leaves-the-chain-list</id>
+    <updated>2026-12-20T00:00:00Z</updated>
+    <summary>The Lisk chain shut down on 2 November 2026, so it is removed. The list now has 39 EVM chains.</summary>
+    <content type="html">&lt;ul&gt;&lt;li&gt;Lisk's public RPC no longer resolves, so the chain could not be checked or activated. It is gone from the app, the API index and the relayer.&lt;/li&gt;&lt;li&gt;The vault was not live on Lisk, so nothing has to move.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <title>Vault v2 is live on BNB Chain</title>
+    <link href="https://github.com/nullpoolscom/nullpools-evm"/>
+    <id>https://nullpools.com/changelog#2026-12-18-vault-v2-is-live-on-bnb-chain</id>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <summary>The vault is now active on BNB Chain (chain id 56) as well as Robinhood Chain, at the same address.</summary>
+    <content type="html">&lt;ul&gt;&lt;li&gt;The vault, the ML-DSA verifier and the Keccak helper are deployed through the same CREATE2 proxy, so the addresses match the ones on Robinhood Chain.&lt;/li&gt;&lt;li&gt;The app reads the per-chain activation record, so BNB Chain accounts, pools and orders work as soon as the vault has code there.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <title>Anyone can relay from the app, and there is no default relayer</title>
     <link href="https://github.com/nullpoolscom/nullpools-web"/>

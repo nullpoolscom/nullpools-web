@@ -141,7 +141,7 @@ const GECKO_NETWORK: Record<string, string> = {
   arbitrum: 'arbitrum', celo: 'celo', gnosis: 'xdai', moonbeam: 'glmr', optimism: 'optimism', flare: 'flare', core: 'core',
   mantle: 'mantle', linea: 'linea', base: 'base', opbnb: 'opbnb', sei: 'sei-network', manta: 'manta-pacific', scroll: 'scroll',
   mode: 'mode', fraxtal: 'fraxtal', zora: 'zora-network', taiko: 'taiko', robinhood: 'robinhood', sonic: 'sonic',
-  apechain: 'apechain', elysium: 'elysium', hyperevm: 'hyperevm', ink: 'ink', soneium: 'soneium', lisk: 'lisk', berachain: 'berachain', unichain: 'unichain', katana: 'katana', plasma: 'plasma', monad: 'monad', megaeth: 'megaeth', worldchain: 'world-chain',
+  apechain: 'apechain', elysium: 'elysium', hyperevm: 'hyperevm', ink: 'ink', soneium: 'soneium', berachain: 'berachain', unichain: 'unichain', katana: 'katana', plasma: 'plasma', monad: 'monad', megaeth: 'megaeth', worldchain: 'world-chain',
 };
 export const geckoNetwork = (chainKey: string): string | null => GECKO_NETWORK[chainKey] ?? null;
 

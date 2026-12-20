@@ -426,7 +426,7 @@ export default function LandingPage() {
           <Reveal delay={120}>
             <h1 id="hero-title">
               Reimagining AMMs for the post-quantum era.
-              <span className="hero-line2">Private shadow pools on 40+ EVM chains, secured by <span className="nowrap">ML-DSA</span> and open to any relayer.</span>
+              <span className="hero-line2">Private shadow pools on 39 EVM chains, secured by <span className="nowrap">ML-DSA</span> and open to any relayer.</span>
             </h1>
           </Reveal>
           <Reveal delay={240}>

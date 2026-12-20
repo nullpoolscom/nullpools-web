@@ -15,6 +15,26 @@ const org = 'https://github.com/nullpoolscom';
 /** Protocol and contract changes only, newest first. Site and app design changes are not listed here. Add an entry when a contract, the ledger, the relayer or the order flow changes, then run `pnpm changelog` to refresh the feed and CHANGELOG.md. */
 export const changelog: readonly ChangelogEntry[] = [
   {
+    date: '2026-12-20',
+    title: 'Lisk leaves the chain list',
+    summary: 'The Lisk chain shut down on 2 November 2026, so it is removed. The list now has 39 EVM chains.',
+    items: [
+      "Lisk's public RPC no longer resolves, so the chain could not be checked or activated. It is gone from the app, the API index and the relayer.",
+      'The vault was not live on Lisk, so nothing has to move.',
+    ],
+    source: { label: 'nullpools-relayer', href: `${org}/nullpools-relayer` },
+  },
+  {
+    date: '2026-12-18',
+    title: 'Vault v2 is live on BNB Chain',
+    summary: 'The vault is now active on BNB Chain (chain id 56) as well as Robinhood Chain, at the same address.',
+    items: [
+      'The vault, the ML-DSA verifier and the Keccak helper are deployed through the same CREATE2 proxy, so the addresses match the ones on Robinhood Chain.',
+      'The app reads the per-chain activation record, so BNB Chain accounts, pools and orders work as soon as the vault has code there.',
+    ],
+    source: { label: 'nullpools-evm', href: `${org}/nullpools-evm` },
+  },
+  {
     date: '2026-12-17',
     title: 'Anyone can relay from the app, and there is no default relayer',
     summary: 'The new Feed page lists every open order and lets anyone execute one from their own wallet. The fallback mode and the team-run default relayer are gone.',

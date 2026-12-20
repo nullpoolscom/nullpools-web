@@ -2,7 +2,7 @@ import { AppKitProvider, useAppKit, useAppKitAccount, useAppKitNetwork, useAppKi
 import { EthersAdapter } from '@reown/appkit-adapter-ethers';
 import { useMemo } from 'react';
 import type { Address, EIP1193Provider } from 'viem';
-import { activeEvmChains, appKitNetworkFor } from '../lib/evmChains';
+import { activeEvmChains, appKitNetworkFor, connectStartChain } from '../lib/evmChains';
 import AppShell from './app/AppShell';
 import type { WalletLink } from './app/data';
 
@@ -10,6 +10,7 @@ const projectId = import.meta.env.VITE_REOWN_PROJECT_ID as string | undefined;
 // The ethers adapter is what makes browser-extension and in-app-browser wallets (EIP-6963) show up and connect directly.
 const adapters = [new EthersAdapter()];
 const networks = activeEvmChains.map(appKitNetworkFor);
+const startNetwork = appKitNetworkFor(connectStartChain(activeEvmChains));
 
 function ConnectedApp() {
   const { open } = useAppKit();
@@ -41,7 +42,7 @@ export default function AppRoute() {
       projectId={projectId}
       adapters={adapters}
       networks={networks as never}
-      defaultNetwork={networks[0] as never}
+      defaultNetwork={networks.find((n) => n.id === startNetwork.id) as never}
       metadata={{ name: 'Nullpools', description: 'Shadow pools with post-quantum accounts', url: window.location.origin, icons: [] }}
       features={{ analytics: false, email: false, socials: false, onramp: false, swaps: false }}
       allWallets="SHOW"

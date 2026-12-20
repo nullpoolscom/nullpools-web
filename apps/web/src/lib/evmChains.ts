@@ -88,6 +88,15 @@ export function viemChainFor(info: EvmChainInfo): Chain {
   });
 }
 
+/**
+ * The chain a wallet connection starts on. Ethereum comes first because every wallet already knows it. Starting on a
+ * chain the wallet has never seen (Robinhood Chain, for one) makes MetaMask answer "Unrecognized chain ID" (4902)
+ * and the connection is declined. The app switches or adds the chain later, when an action needs it.
+ */
+export function connectStartChain<T extends { chainId: number }>(chains: readonly T[]): T {
+  return chains.find((c) => c.chainId === 1) ?? chains[0]!;
+}
+
 /** Network descriptor in the shape @reown/appkit expects. */
 export function appKitNetworkFor(info: EvmChainInfo) {
   const chain = viemChainFor(info);

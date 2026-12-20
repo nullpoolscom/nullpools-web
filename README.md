@@ -15,7 +15,7 @@ Nullpools is now post-quantum first. Your account is an off-chain ML-DSA (FIPS 2
 - **Pools and liquidity.** Create a pool for any token pair, add and remove liquidity, claim fees. Pool fee split: 10% creator, 70% liquidity providers, 20% treasury.
 - **Orders.** Every action is a signed order. Send it to the Feed or execute it from your own wallet.
 - **Feed.** Anyone can execute a posted order from their own wallet. The page dry-runs it, shows the gas, and pays the signed fee to the wallet that executes it. See also `/become-relayer` for the optional relayer bot.
-- **Chains.** 40 EVM chains are listed. Anyone can activate the vault on a chain from their own wallet. The vault has the same address on every chain; today it is live on Robinhood Chain and BNB Chain.
+- **Chains.** 39 EVM chains are listed. Anyone can activate the vault on a chain from their own wallet. The vault has the same address on every chain; today it is live on Robinhood Chain and BNB Chain. Wallet connection starts on Ethereum, because wallets such as MetaMask do not know Robinhood Chain yet; the app adds or switches chains only when an action needs one.
 - **Docs and changelog.** User documentation at `/docs`, protocol changes at `/changelog`.
 - **Public files.** `/openapi.yaml` is the published API description, a copy of `openapi/openapi.yaml` in `nullpools-api-client`, covering health, RPC proxies, quotes, orders, markets, relayers and the private route; update both together. `/sitemap.xml` lists the public pages and `/robots.txt` points to it.
 
