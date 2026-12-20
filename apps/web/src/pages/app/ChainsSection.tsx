@@ -11,7 +11,7 @@ const LABEL: Record<ChainStatus, string> = { checking: 'Checking', active: 'Depl
 const RANK = [
   'ethereum', 'bnb', 'base', 'arbitrum', 'hyperevm', 'polygon', 'optimism', 'avalanche', 'linea', 'mantle',
   'sonic', 'unichain', 'gnosis', 'celo', 'berachain', 'scroll', 'ink', 'monad', 'worldchain', 'cronos',
-  'sei', 'katana', 'mode', 'zora', 'taiko', 'manta', 'fraxtal', 'soneium', 'opbnb',
+  'sei', 'kaia', 'katana', 'mode', 'zora', 'taiko', 'manta', 'fraxtal', 'soneium', 'opbnb',
   'moonbeam', 'moonriver', 'aurora', 'flare', 'core', 'megaeth', 'plasma', 'apechain', 'elysium', 'robinhood',
 ];
 

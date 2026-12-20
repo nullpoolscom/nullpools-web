@@ -25,3 +25,10 @@ test('the add-chain request for Robinhood Chain uses its own public RPC', () => 
 test('there is no add-chain request for a chain that is not listed', () => {
   assert.equal(walletAddChainParams(999999), null);
 });
+
+test('Kaia is listed with its official public RPC', () => {
+  const kaia = activeEvmChains.find((c) => c.chainId === 8217);
+  assert.ok(kaia);
+  assert.equal(kaia.nativeSymbol, 'KAIA');
+  assert.equal(kaia.rpcUrl, 'https://public-en.node.kaia.io');
+});

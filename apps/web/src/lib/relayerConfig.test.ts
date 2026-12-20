@@ -19,7 +19,7 @@ test('the relayer reads the same chain list as the web app', async (t) => {
 });
 
 test('chain list: unique ids, public https RPCs, known compat values', () => {
-  assert.ok(activeEvmChains.length >= 39);
+  assert.ok(activeEvmChains.length >= 40);
   assert.equal(new Set(activeEvmChains.map((c) => c.id)).size, activeEvmChains.length);
   assert.equal(new Set(activeEvmChains.map((c) => c.chainId)).size, activeEvmChains.length);
   for (const c of activeEvmChains) {

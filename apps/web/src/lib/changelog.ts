@@ -16,6 +16,16 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-20',
+    title: 'Kaia joins the chain list',
+    summary: 'Kaia (chain id 8217) is added, so the list is back to 40 EVM chains.',
+    items: [
+      'Kaia runs the Cancun opcodes the verifier needs, and the app reads it through the Kaia Foundation public RPC.',
+      'The vault is not activated on Kaia yet. Anyone can activate it from their own wallet, and the app checks the chain on-chain before sending anything.',
+    ],
+    source: { label: 'nullpools-evm', href: `${org}/nullpools-evm` },
+  },
+  {
+    date: '2026-12-20',
     title: 'Vault v2 is live on Ethereum',
     summary: 'The vault is now active on Ethereum (chain id 1) as well as Robinhood Chain and BNB Chain, at the same address.',
     items: [
