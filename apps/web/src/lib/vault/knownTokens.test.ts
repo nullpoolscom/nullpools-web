@@ -20,3 +20,14 @@ test('a token that only shares the symbol, or the same address on another chain,
   assert.equal(knownTokenLogoKey(8453, '0x55d398326f99059fF775485246999027B3197955'), undefined);
   assert.equal(knownTokenLogoKey(undefined, '0x55d398326f99059fF775485246999027B3197955'), undefined);
 });
+
+test('UNI is recognised by its contract on each chain Uniswap documents, and only there', () => {
+  assert.equal(knownTokenLogoKey(1, '0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984'), 'UNI');
+  assert.equal(knownTokenLogoKey(1, '0x1f9840a85d5af5bf1d1762f925bdaddc4201f984'), 'UNI');
+  assert.equal(knownTokenLogoKey(8453, '0xc3De830EA07524a0761646a6a4e4be0e114a3C83'), 'UNI');
+  assert.equal(knownTokenLogoKey(56, '0x06e8bdE95BE4ce5cB1134BD47aD18a79fFB35822'), 'UNI');
+  assert.equal(knownTokenLogoKey(137, '0x06e8bdE95BE4ce5cB1134BD47aD18a79fFB35822'), 'UNI');
+  // the same address on a chain where it is not UNI, and a token that only shares the symbol, get nothing
+  assert.equal(knownTokenLogoKey(8453, '0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984'), undefined);
+  assert.equal(knownTokenLogoKey(1, '0x0000000000000000000000000000000000000002'), undefined);
+});

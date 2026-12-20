@@ -97,6 +97,22 @@ export function connectStartChain<T extends { chainId: number }>(chains: readonl
   return chains.find((c) => c.chainId === 1) ?? chains[0]!;
 }
 
+/**
+ * Parameters for wallet_addEthereumChain. They use the chain's own public RPC from the registry, not the app's
+ * /api proxy, so the wallet talks to the chain directly and never sends its traffic through nullpools.com.
+ */
+export function walletAddChainParams(chainId: number) {
+  const entry = (registry as RegistryEntry[]).find((c) => c.chainId === chainId);
+  if (!entry) return null;
+  return {
+    chainId: `0x${chainId.toString(16)}`,
+    chainName: entry.name,
+    nativeCurrency: { name: entry.native.name, symbol: entry.native.symbol, decimals: 18 },
+    rpcUrls: [entry.rpc],
+    ...(entry.explorer ? { blockExplorerUrls: [entry.explorer] } : {}),
+  };
+}
+
 /** Network descriptor in the shape @reown/appkit expects. */
 export function appKitNetworkFor(info: EvmChainInfo) {
   const chain = viemChainFor(info);

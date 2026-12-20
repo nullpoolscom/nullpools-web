@@ -16,6 +16,16 @@ const org = 'https://github.com/nullpoolscom';
 export const changelog: readonly ChangelogEntry[] = [
   {
     date: '2026-12-20',
+    title: 'Vault v2 is live on Ethereum',
+    summary: 'The vault is now active on Ethereum (chain id 1) as well as Robinhood Chain and BNB Chain, at the same address.',
+    items: [
+      'The vault was created in block 26670259 through the same CREATE2 proxy, so the vault, verifier and helper addresses match the other chains.',
+      'Anyone can activate a chain from their own wallet. Activation costs gas once; the vault has no owner and nobody gets special rights from deploying it.',
+    ],
+    source: { label: 'nullpools-evm', href: `${org}/nullpools-evm` },
+  },
+  {
+    date: '2026-12-20',
     title: 'Lisk leaves the chain list',
     summary: 'The Lisk chain shut down on 2 November 2026, so it is removed. The list now has 39 EVM chains.',
     items: [

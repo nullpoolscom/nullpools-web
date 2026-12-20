@@ -6,6 +6,14 @@
   <id>https://nullpools.com/changelog</id>
   <updated>2026-12-20T00:00:00Z</updated>
   <entry>
+    <title>Vault v2 is live on Ethereum</title>
+    <link href="https://github.com/nullpoolscom/nullpools-evm"/>
+    <id>https://nullpools.com/changelog#2026-12-20-vault-v2-is-live-on-ethereum</id>
+    <updated>2026-12-20T00:00:00Z</updated>
+    <summary>The vault is now active on Ethereum (chain id 1) as well as Robinhood Chain and BNB Chain, at the same address.</summary>
+    <content type="html">&lt;ul&gt;&lt;li&gt;The vault was created in block 26670259 through the same CREATE2 proxy, so the vault, verifier and helper addresses match the other chains.&lt;/li&gt;&lt;li&gt;Anyone can activate a chain from their own wallet. Activation costs gas once; the vault has no owner and nobody gets special rights from deploying it.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
     <title>Lisk leaves the chain list</title>
     <link href="https://github.com/nullpoolscom/nullpools-relayer"/>
     <id>https://nullpools.com/changelog#2026-12-20-lisk-leaves-the-chain-list</id>

@@ -51,7 +51,7 @@ export function BalanceLine({ have, decimals, symbol, onPick, disabled }: { have
 const TOKEN_LOGOS: Record<string, string> = {
   ETH: '/tokens/eth.svg', WETH: '/tokens/eth.svg', BNB: '/tokens/bnb.svg', POL: '/tokens/pol.svg', MATIC: '/tokens/pol.svg',
   USDC: '/tokens/usdc.svg', USDT: '/tokens/usdt.svg', DAI: '/tokens/dai.svg', STRK: '/tokens/strk.svg', WBTC: '/tokens/wbtc.svg',
-  CBBTC: '/tokens/cbbtc.svg', LINK: '/tokens/link.svg', UNI: '/tokens/uni.svg', AAVE: '/tokens/aave.svg', USDE: '/tokens/usde.svg',
+  CBBTC: '/tokens/cbbtc.svg', LINK: '/tokens/link.svg', UNI: '/tokens/uni.png', AAVE: '/tokens/aave.svg', USDE: '/tokens/usde.svg',
   ARB: '/tokens/arb.svg', OP: '/tokens/op.svg', PEPE: '/tokens/pepe.svg', USDG: '/tokens/usdg.png', PONS: '/tokens/pons.png',
 };
 
