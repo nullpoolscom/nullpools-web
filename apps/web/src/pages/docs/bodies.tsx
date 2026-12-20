@@ -26,7 +26,7 @@ const Introduction = () => (
     <P>Deposits, withdrawals, vault balances and events are public on-chain. Nullpools breaks the on-chain link between your wallet and your account when you use the private route. It does not hide that an account exists, what it holds, or what it trades.</P>
     <Unaudited />
     <P>New here? Start with <A to="/docs/quick-start">Quick start</A>, or read <A to="/docs/concepts">Key ideas</A> first.</P>
-    <P>Building on Nullpools? The <A to="https://nullpools.com/openapi.yaml">API description</A> (OpenAPI 3.1) covers the signed-order feed, the market index, relayers, quotes and the private route.</P>
+    <P>Building on Nullpools? The <A to="https://nullpools.com/openapi.yaml">API description</A> (OpenAPI 3.1) covers the signed-order feed, the market index, relayers, quotes and the private route. Typed clients are on npm: <A to="https://www.npmjs.com/package/@nullpools/api-client-react">@nullpools/api-client-react</A> and <A to="https://www.npmjs.com/package/@nullpools/api-zod">@nullpools/api-zod</A>.</P>
   </>
 );
 
