@@ -1,4 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://nullpools.com/</loc></url>
+  <url><loc>https://nullpools.com/architecture</loc></url>
+  <url><loc>https://nullpools.com/protocol-flow</loc></url>
+  <url><loc>https://nullpools.com/fees</loc></url>
+  <url><loc>https://nullpools.com/changelog</loc></url>
+  <url><loc>https://nullpools.com/become-relayer</loc></url>
+  <url><loc>https://nullpools.com/docs/introduction</loc></url>
+  <url><loc>https://nullpools.com/docs/quick-start</loc></url>
+  <url><loc>https://nullpools.com/docs/concepts</loc></url>
+  <url><loc>https://nullpools.com/docs/account</loc></url>
+  <url><loc>https://nullpools.com/docs/deposit</loc></url>
+  <url><loc>https://nullpools.com/docs/private-route</loc></url>
+  <url><loc>https://nullpools.com/docs/swap</loc></url>
+  <url><loc>https://nullpools.com/docs/markets</loc></url>
+  <url><loc>https://nullpools.com/docs/withdraw</loc></url>
+  <url><loc>https://nullpools.com/docs/orders</loc></url>
+  <url><loc>https://nullpools.com/docs/how-it-works</loc></url>
+  <url><loc>https://nullpools.com/docs/fees</loc></url>
+  <url><loc>https://nullpools.com/docs/chains</loc></url>
+  <url><loc>https://nullpools.com/docs/relayers</loc></url>
+  <url><loc>https://nullpools.com/docs/ledger</loc></url>
+  <url><loc>https://nullpools.com/docs/contracts</loc></url>
+  <url><loc>https://nullpools.com/docs/privacy</loc></url>
+  <url><loc>https://nullpools.com/docs/security</loc></url>
+  <url><loc>https://nullpools.com/docs/operate</loc></url>
+  <url><loc>https://nullpools.com/docs/faq</loc></url>
 </urlset>
