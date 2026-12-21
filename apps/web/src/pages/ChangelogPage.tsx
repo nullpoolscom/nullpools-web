@@ -1,12 +1,19 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { changelog } from '../lib/changelog';
+import chainRegistry from '../lib/chains.json';
+import { listIndexedMarkets, type IndexedMarket } from '../lib/vault/api';
 import './changelog.css';
 
 const fmt = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
+const chainName = (id: number) => (chainRegistry as { chainId: number; name: string }[]).find((c) => c.chainId === id)?.name ?? `Chain ${id}`;
+const when = (sec: number) => new Date(sec * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
 export default function ChangelogPage() {
+  const [pools, setPools] = useState<IndexedMarket[]>([]);
   useEffect(() => { document.title = 'Changelog'; }, []);
+  useEffect(() => { listIndexedMarkets().then((m) => setPools([...m].sort((a, b) => b.createdAt - a.createdAt).slice(0, 30))).catch(() => undefined); }, []);
   return (
     <main className="cl">
       <header className="cl-nav">
@@ -36,6 +43,16 @@ export default function ChangelogPage() {
             </article>
           ))}
         </div>
+        {pools.length > 0 && (
+          <section className="cl-entry" aria-label="Latest pools">
+            <time>Live</time>
+            <div>
+              <h2>Latest pools</h2>
+              <p>Pools anyone has created, on any chain, read from the pool index. This list updates by itself.</p>
+              <ul>{pools.map((m) => <li key={`${m.chainId}-${m.poolId}`}>{m.symbol0}/{m.symbol1} on {chainName(m.chainId)}, {when(m.createdAt)}</li>)}</ul>
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );
