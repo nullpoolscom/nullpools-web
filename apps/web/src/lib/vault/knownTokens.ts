@@ -28,8 +28,14 @@ const UNI: Record<number, string> = {
   7777777: '0xE7798f023fC62146e8Aa1b36Da45fb70855a77Ea',
 };
 
+/** Kraken's wrapped bitcoin on Ink, from Kraken's kBTC support page (contract list). DexScreener has no image for it. */
+const KBTC: Record<number, string> = { 57073: '0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98' };
+
+/** KNTQ on Elysium. It has no logo of its own on DexScreener, so it shows the Elysium mark. */
+const KNTQ: Record<number, string> = { 99901: '0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0' };
+
 /**
- * The bundled-logo key (USDT, USDC, USDG, UNI) for a token whose exact contract we know on that chain, else undefined.
+ * The bundled-logo key (USDT, USDC, USDG, UNI, KBTC, KNTQ) for a token whose exact contract we know on that chain, else undefined.
  * Only an address match counts, so a token that merely shares a symbol never borrows a logo.
  */
 export function knownTokenLogoKey(chainId: number | undefined, address: string | null | undefined): string | undefined {
@@ -37,6 +43,8 @@ export function knownTokenLogoKey(chainId: number | undefined, address: string |
   const a = address.toLowerCase();
   if (USDT[chainId]?.toLowerCase() === a) return 'USDT';
   if (UNI[chainId]?.toLowerCase() === a) return 'UNI';
+  if (KBTC[chainId]?.toLowerCase() === a) return 'KBTC';
+  if (KNTQ[chainId]?.toLowerCase() === a) return 'KNTQ';
   const d = DEFAULT_STABLE[chainId];
   if (d && d.address.toLowerCase() === a) return d.symbol.toUpperCase().replace(/^VB/, '').replace(/\.E$/, '');
   return undefined;

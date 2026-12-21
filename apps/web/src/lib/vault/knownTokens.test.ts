@@ -31,3 +31,10 @@ test('UNI is recognised by its contract on each chain Uniswap documents, and onl
   assert.equal(knownTokenLogoKey(8453, '0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984'), undefined);
   assert.equal(knownTokenLogoKey(1, '0x0000000000000000000000000000000000000002'), undefined);
 });
+
+test('kBTC on Ink and KNTQ on Elysium are recognised by contract, and only on their own chain', () => {
+  assert.equal(knownTokenLogoKey(57073, '0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98'), 'KBTC');
+  assert.equal(knownTokenLogoKey(1, '0x73E0C0d45E048D25Fc26Fa3159b0aA04BfA4Db98'), undefined);
+  assert.equal(knownTokenLogoKey(99901, '0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0'), 'KNTQ');
+  assert.equal(knownTokenLogoKey(57073, '0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0'), undefined);
+});

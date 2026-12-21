@@ -53,6 +53,7 @@ const TOKEN_LOGOS: Record<string, string> = {
   USDC: '/tokens/usdc.svg', USDT: '/tokens/usdt.svg', DAI: '/tokens/dai.svg', STRK: '/tokens/strk.svg', WBTC: '/tokens/wbtc.svg',
   CBBTC: '/tokens/cbbtc.svg', LINK: '/tokens/link.svg', UNI: '/tokens/uni.png', AAVE: '/tokens/aave.svg', USDE: '/tokens/usde.svg',
   ARB: '/tokens/arb.svg', OP: '/tokens/op.svg', PEPE: '/tokens/pepe.svg', USDG: '/tokens/usdg.png', PONS: '/tokens/pons.png',
+  KBTC: '/tokens/kbtc.png', KNTQ: '/chains/elysium.png',
 };
 
 /** Official logo for a token symbol when we have one. HYPE has no token logo, so it uses its chain's mark. */
