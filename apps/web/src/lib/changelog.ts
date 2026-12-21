@@ -15,6 +15,17 @@ const org = 'https://github.com/nullpoolscom';
 /** Protocol and contract changes only, newest first. Site and app design changes are not listed here. Add an entry when a contract, the ledger, the relayer or the order flow changes, then run `pnpm changelog` to refresh the feed and CHANGELOG.md. */
 export const changelog: readonly ChangelogEntry[] = [
   {
+    date: '2026-12-21',
+    title: 'Vault v2 is live on Base, Ink and Elysium',
+    summary: 'The vault is now active on Base (chain id 8453), Ink (57073) and Elysium (99901), next to Ethereum, Robinhood Chain and BNB Chain, at the same address.',
+    items: [
+      'The vault, the ML-DSA verifier and the Keccak helper were created through the same CREATE2 proxy, so every address matches the other chains.',
+      'The first pools on these chains were created without a relayer: the orders were signed off-chain and sent straight to the vault. Base has ETH/VVV, ETH/USDC and QUADRA/ETH, Ink has kBTC/USDC, and Elysium has MONTRA/KNTQ.',
+      'The order feed and the pool index now cover Ink, so pools created there show up in the app.',
+    ],
+    source: { label: 'nullpools-evm', href: `${org}/nullpools-evm` },
+  },
+  {
     date: '2026-12-20',
     title: 'Kaia joins the chain list',
     summary: 'Kaia (chain id 8217) is added, so the list is back to 40 EVM chains.',

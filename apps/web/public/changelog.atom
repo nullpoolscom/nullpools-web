@@ -4,7 +4,15 @@
   <link href="https://nullpools.com/changelog.atom" rel="self"/>
   <link href="https://nullpools.com/changelog"/>
   <id>https://nullpools.com/changelog</id>
-  <updated>2026-12-20T00:00:00Z</updated>
+  <updated>2026-12-21T00:00:00Z</updated>
+  <entry>
+    <title>Vault v2 is live on Base, Ink and Elysium</title>
+    <link href="https://github.com/nullpoolscom/nullpools-evm"/>
+    <id>https://nullpools.com/changelog#2026-12-21-vault-v2-is-live-on-base-ink-and-elysium</id>
+    <updated>2026-12-21T00:00:00Z</updated>
+    <summary>The vault is now active on Base (chain id 8453), Ink (57073) and Elysium (99901), next to Ethereum, Robinhood Chain and BNB Chain, at the same address.</summary>
+    <content type="html">&lt;ul&gt;&lt;li&gt;The vault, the ML-DSA verifier and the Keccak helper were created through the same CREATE2 proxy, so every address matches the other chains.&lt;/li&gt;&lt;li&gt;The first pools on these chains were created without a relayer: the orders were signed off-chain and sent straight to the vault. Base has ETH/VVV, ETH/USDC and QUADRA/ETH, Ink has kBTC/USDC, and Elysium has MONTRA/KNTQ.&lt;/li&gt;&lt;li&gt;The order feed and the pool index now cover Ink, so pools created there show up in the app.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <title>Kaia joins the chain list</title>
     <link href="https://github.com/nullpoolscom/nullpools-evm"/>
