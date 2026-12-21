@@ -7,7 +7,7 @@ import { AccountGate } from './AccountSection';
 import type { AppCtx } from './ctx';
 import { rememberTokens } from './data';
 import { AddLiquidityDialog, ClaimFeesDialog, RemoveLiquidityDialog } from './LiquidityDialogs';
-import type { Market } from './markets';
+import { useAllPositions, type Market, type Position } from './markets';
 import { ChainLogo, ChainPicker, NotDeployed, PageTitle, Progress, TokenLogo, codeClass, inputClass, primaryBtn, secondaryBtn, subCard, noticeError } from './kit';
 import { shortHex } from '../../lib/vault/format';
 
@@ -157,33 +157,48 @@ export function MarketsSection({ ctx }: { ctx: AppCtx }) {
 export function LiquiditySection({ ctx }: { ctx: AppCtx }) {
   const { account, chain, setChain, markets: mk } = ctx;
   const [pick, setPick] = useState<Pick>(null);
-  const mine = useMemo(() => mk.markets.filter((m) => m.shares > 0n || (account && m.pool.creator.toLowerCase() === account.accountId.toLowerCase() && (m.pool.owed0 > 0n || m.pool.owed1 > 0n))), [mk.markets, account]);
+  const [only, setOnly] = useState<number | null>(null);
+  const [want, setWant] = useState<{ chainId: number; poolId: string; kind: 'add' | 'remove' | 'claim' } | null>(null);
+  const { positions, loading } = useAllPositions(account?.accountId ?? null);
+
+  const counts = useMemo(() => { const n = new Map<number, number>(); for (const p of positions) n.set(p.chain.chainId, (n.get(p.chain.chainId) ?? 0) + 1); return n; }, [positions]);
+  const list = useMemo(() => positions.filter((p) => only === null || p.chain.chainId === only), [positions, only]);
+
+  // Actions work on the chain the pool lives on: switch there, then open the dialog once that chain's markets have loaded.
+  useEffect(() => {
+    if (!want || chain.chainId !== want.chainId) return;
+    const m = mk.markets.find((x) => x.pool.id.toLowerCase() === want.poolId.toLowerCase());
+    if (m) { setPick({ kind: want.kind, market: m }); setWant(null); }
+  }, [want, chain.chainId, mk.markets]);
+  const act = (p: Position, kind: 'add' | 'remove' | 'claim') => { setWant({ chainId: p.chain.chainId, poolId: p.market.pool.id, kind }); if (chain.chainId !== p.chain.chainId) setChain(p.chain); };
+
   if (!account) return <div><PageTitle title="Liquidity" /><AccountGate ctx={ctx} /></div>;
   return (
     <div>
       <PageTitle title="Liquidity" subtitle="Your positions in shadow pools, from your vault balance." action={<button className={secondaryBtn} onClick={() => ctx.go('markets')}>Browse pools</button>} />
-      <div className="mb-4 max-w-[260px]"><ChainPicker label="" value={chain} onChange={setChain} /></div>
+      <ChainFilter value={only} onChange={setOnly} counts={counts} total={positions.length} />
       <div className="grid gap-5 lg:grid-cols-[1.2fr_.8fr]">
         <ul className="space-y-4">
-          {mine.map((m) => {
+          {list.map((p) => {
+            const { chain: c, market: m } = p;
             const isCreator = m.pool.creator.toLowerCase() === account.accountId.toLowerCase();
             const share = m.pool.totalShares > 0n ? Number((m.shares * 1_000_000n) / m.pool.totalShares) / 10_000 : 0;
-            const v0 = (m.shares * m.pool.reserve0) / m.pool.totalShares, v1 = (m.shares * m.pool.reserve1) / m.pool.totalShares;
+            const v0 = m.pool.totalShares > 0n ? (m.shares * m.pool.reserve0) / m.pool.totalShares : 0n, v1 = m.pool.totalShares > 0n ? (m.shares * m.pool.reserve1) / m.pool.totalShares : 0n;
             return (
-              <li key={m.pool.id} className={`${subCard} p-5 sm:p-6`}>
-                <div className="flex items-center gap-3"><TokenLogo symbol={m.meta0.symbol} address={m.meta0.address} chain={chain} size={30} /><TokenLogo symbol={m.meta1.symbol} address={m.meta1.address} chain={chain} size={30} /><span className="np-display text-lg font-semibold">{m.meta0.symbol} / {m.meta1.symbol}</span></div>
+              <li key={`${c.chainId}:${m.pool.id}`} className={`${subCard} p-5 sm:p-6`}>
+                <div className="flex items-center gap-3"><TokenLogo symbol={m.meta0.symbol} address={m.meta0.address} chain={c} size={30} /><TokenLogo symbol={m.meta1.symbol} address={m.meta1.address} chain={c} size={30} /><span className="np-display text-lg font-semibold">{m.meta0.symbol} / {m.meta1.symbol}</span><span className="ml-auto flex items-center gap-2 text-[11px] text-[#8b8499]"><ChainLogo chain={c} size={16} />{c.name}</span></div>
                 <div className="mt-4 space-y-2 text-[12px]">
                   <p className="flex justify-between"><span className="text-[#9d96b2]">Your share</span><span>{share.toFixed(share < 1 ? 3 : 2)}% of the pool</span></p>
                   <p className="flex justify-between"><span className="text-[#9d96b2]">Worth now</span><span>{formatAmount(v0, m.meta0.decimals)} {m.meta0.symbol} + {formatAmount(v1, m.meta1.decimals)} {m.meta1.symbol}</span></p>
                   {isCreator && <p className="flex justify-between"><span className="text-[#9d96b2]">Creator fees to claim</span><span>{formatAmount(m.pool.owed0, m.meta0.decimals)} {m.meta0.symbol} + {formatAmount(m.pool.owed1, m.meta1.decimals)} {m.meta1.symbol}</span></p>}
                   <p className="flex justify-between"><span className="text-[#9d96b2]">Pool</span><span className={codeClass}>{shortHex(m.pool.id, 8, 6)}</span></p>
                 </div>
-                <div className="mt-5 flex flex-wrap gap-3"><button className={primaryBtn} onClick={() => setPick({ kind: 'add', market: m })}>Add liquidity</button><button className={secondaryBtn} disabled={m.shares === 0n} onClick={() => setPick({ kind: 'remove', market: m })}>Remove</button>{isCreator && <button className={secondaryBtn} disabled={m.pool.owed0 === 0n && m.pool.owed1 === 0n} onClick={() => setPick({ kind: 'claim', market: m })}>Claim fees</button>}</div>
+                <div className="mt-5 flex flex-wrap gap-3"><button className={primaryBtn} onClick={() => act(p, 'add')}>Add liquidity</button><button className={secondaryBtn} disabled={m.shares === 0n} onClick={() => act(p, 'remove')}>Remove</button>{isCreator && <button className={secondaryBtn} disabled={m.pool.owed0 === 0n && m.pool.owed1 === 0n} onClick={() => act(p, 'claim')}>Claim fees</button>}</div>
               </li>
             );
           })}
-          {mk.loading && mine.length === 0 && <li><Progress step="Loading positions" /></li>}
-          {!mk.loading && mine.length === 0 && <li className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>No liquidity positions on {chain.name} yet. Pick a pool to add liquidity.</li>}
+          {loading && positions.length === 0 && <li><Progress step="Loading positions" /></li>}
+          {!loading && list.length === 0 && <li className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>{only === null ? 'No liquidity positions on any chain yet.' : `No liquidity positions on ${activeEvmChains.find((c) => c.chainId === only)?.name ?? 'this chain'} yet.`} Pick a pool to add liquidity.</li>}
         </ul>
         <div className={`${subCard} p-6 text-[11px] leading-6 text-[#9d96b2]`}><b className="text-[#e9e4f5]">How fees work.</b> Each pool swap pays a 1% fee from the output: 10% to the pool creator, 70% to liquidity providers, 20% to the treasury. The 70% stays in the pool, so your shares are worth more over time.<p className="mt-3"><b className="text-[#e9e4f5]">Risk.</b> Liquidity carries price risk. The vault never sets a price.</p></div>
       </div>

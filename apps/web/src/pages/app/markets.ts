@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAddress, isAddress, type Address, type Hex } from 'viem';
-import type { EvmChainInfo } from '../../lib/evmChains';
+import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
 import { vaultAbi } from '../../lib/vault/abi';
 import { listIndexedMarkets } from '../../lib/vault/api';
 import { readTokenMeta, type TokenMeta } from '../../lib/vault/chain';
@@ -135,4 +135,74 @@ export function useMarkets(chain: EvmChainInfo, accountId: Hex | null): MarketsV
   const refresh = useCallback(() => setTick((t) => t + 1), []);
   const remember = useCallback((a: Address, b: Address) => { savePair(chain.chainId, a, b); setTick((t) => t + 1); }, [chain.chainId]);
   return { markets, loading, error, refresh, remember };
+}
+
+/** True when the account holds shares in the pool, or created it and has fees to claim. */
+export function isPosition(m: Pick<Market, 'shares' | 'pool'>, accountId: string | null): boolean {
+  if (m.shares > 0n) return true;
+  return !!accountId && m.pool.creator.toLowerCase() === accountId.toLowerCase() && (m.pool.owed0 > 0n || m.pool.owed1 > 0n);
+}
+
+export interface Position { chain: EvmChainInfo; market: Market }
+
+/**
+ * The account's liquidity positions on every chain at once. The pool list comes from the API's database, so only pools that
+ * exist are read from their chains, and only for this account.
+ */
+export function useAllPositions(accountId: Hex | null): { positions: Position[]; loading: boolean } {
+  const [positions, setPositions] = useState<Position[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [tick, setTick] = useState(0);
+  const metas = useRef(new Map<string, TokenMeta>());
+  const seq = useRef(0);
+
+  useEffect(() => {
+    if (!accountId) { setPositions([]); return; }
+    const run = ++seq.current;
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      try {
+        const indexed = await listIndexedMarkets().catch(() => null);
+        if (!indexed) return;
+        const rows = await Promise.all(indexed.map(async (im): Promise<Position | null> => {
+          const chain = activeEvmChains.find((c) => c.chainId === im.chainId);
+          const pub = chain ? publicClientFor(chain) : null;
+          if (!chain || !pub || !chain.vault) return null;
+          try {
+            const pool = await readPool(pub, chain.vault, im.token0, im.token1);
+            if (!pool) return null;
+            const shares = await readShares(pub, chain.vault, pool.id, accountId);
+            if (!isPosition({ shares, pool }, accountId)) return null;
+            const meta = async (t: Address): Promise<TokenMeta> => {
+              const key = `${chain.chainId}:${t.toLowerCase()}`;
+              const hit = metas.current.get(key);
+              if (hit) return hit;
+              const m = await readTokenMeta(pub, t, chain.nativeSymbol);
+              metas.current.set(key, m);
+              return m;
+            };
+            const [meta0, meta1] = await Promise.all([meta(pool.token0), meta(pool.token1)]);
+            return { chain, market: { pool, meta0, meta1, shares, bal0: 0n, bal1: 0n } };
+          } catch {
+            return null;
+          }
+        }));
+        if (cancelled || run !== seq.current) return;
+        setPositions(rows.filter((r): r is Position => r !== null));
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [accountId, tick]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setTick((t) => t + 1), 30_000);
+    const changed = () => setTick((t) => t + 1);
+    window.addEventListener('np-markets-changed', changed);
+    return () => { window.clearInterval(id); window.removeEventListener('np-markets-changed', changed); };
+  }, []);
+
+  return { positions, loading };
 }
