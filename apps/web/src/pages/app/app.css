@@ -228,3 +228,15 @@
 .np-wpick button[data-state="wrong"] { border-color: #ff5a3c; background: #321009; color: #ffa690; text-decoration: line-through; }
 .np-wpick button[data-state="right"] { border-color: #3fbf6a; background: #0d2a18; color: #9ef0b4; }
 .np-wpick button:disabled { cursor: default; }
+
+/* Chain ticker in the app header: one row of logos moving left, Starknet ledger mark pinned at the right */
+.np-ticker { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.np-ticker-track { display: flex; align-items: center; gap: 10px; width: max-content; margin: 0; padding: 0 5px; list-style: none; animation: np-ticker 60s linear infinite; }
+.np-ticker-track li { flex: none; width: 26px; height: 26px; border-radius: 50%; opacity: .3; filter: grayscale(1); }
+.np-ticker-track li.is-live { opacity: 1; filter: none; box-shadow: 0 0 12px rgba(184, 211, 184, .4); }
+.np-ticker-track img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.np-ledger-link { flex: none; display: block; width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(184, 211, 184, .55), 0 0 18px rgba(184, 211, 184, .45); transition: transform .2s ease, box-shadow .2s ease; }
+.np-ledger-link:hover { transform: scale(1.08); box-shadow: 0 0 0 1.5px rgba(184, 211, 184, .9), 0 0 22px rgba(184, 211, 184, .6); }
+.np-ledger-link img { width: 100%; height: 100%; border-radius: 50%; }
+@keyframes np-ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .np-ticker-track { animation: none; } }

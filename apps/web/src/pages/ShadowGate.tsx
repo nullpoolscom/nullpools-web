@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import './shadowgate.css';
 
 const GLYPHS = '01<>/\\|=+*#%&$';
-const LINES = ['Post-quantum ML-DSA account', 'Shared pool, no owner'];
+const LINES = ['Post-quantum ML-DSA account', 'Shared pool, no owner', 'Orders on a public Starknet ledger'];
 const SEEN_KEY = 'np-gate-at';
 const COOLDOWN_MS = 10 * 60 * 1000;
 
@@ -52,7 +52,7 @@ export default function ShadowGate({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     try { sessionStorage.setItem(SEEN_KEY, String(Date.now())); } catch { /* storage unavailable */ }
-    const hold = reduce.current ? 350 : 2500;
+    const hold = reduce.current ? 350 : 3000;
     const a = window.setTimeout(() => setLeaving(true), hold);
     const b = window.setTimeout(onDone, hold + (reduce.current ? 50 : 800));
     return () => { clearTimeout(a); clearTimeout(b); };
@@ -69,7 +69,7 @@ export default function ShadowGate({ onDone }: { onDone: () => void }) {
         <h1 className="gate-title"><Decode text="Entering the shadow pools" start={150} duration={1100} /></h1>
         <ul className="gate-lines">
           {LINES.map((l, i) => (
-            <li key={l} style={{ animationDelay: `${0.9 + i * 0.35}s` }}><Decode text={l} start={900 + i * 350} duration={700} /></li>
+            <li key={l} style={{ animationDelay: `${0.9 + i * 0.35}s` }}>{i === LINES.length - 1 && <img className="gate-mark" src="/chains/starknet.svg" alt="" width={13} height={13} />}<Decode text={l} start={900 + i * 350} duration={700} /></li>
           ))}
         </ul>
         <div className="gate-bar" aria-hidden="true"><i /></div>

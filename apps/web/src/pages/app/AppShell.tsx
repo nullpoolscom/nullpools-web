@@ -2,7 +2,7 @@ import { AnimatePresence } from 'framer-motion';
 import { Activity, ArrowLeftRight, Droplets, Globe, KeyRound, LayoutDashboard, Lock, Menu, Radio, Store, UserRound, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'wouter';
-import { activeEvmChains, type EvmChainInfo } from '../../lib/evmChains';
+import { activeEvmChains, starknetLedger, type EvmChainInfo } from '../../lib/evmChains';
 import { useStarknetWallet } from '../../lib/starknet/ledgerWallet';
 import { shortHex } from '../../lib/vault/format';
 import AccountSection from './AccountSection';
@@ -40,6 +40,26 @@ function initialSection(): Section {
   const raw = window.location.hash.replace('#', '');
   const h = (raw === 'network' ? 'feed' : raw) as Section; // the old Network page lives on as the Feed
   return NAV.some((n) => n.id === h) ? h : 'overview';
+}
+
+const LEDGER_URL = `${starknetLedger.explorerUrl}/contract/${starknetLedger.address ?? '0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1'}`;
+
+/** One row of chain logos moving left, with the Starknet ledger mark pinned at the right end (links to the contract). */
+function ChainTicker({ activation, className = '' }: { activation: { of: (c: EvmChainInfo) => string }; className?: string }) {
+  return (
+    <div className={`flex min-w-0 items-center gap-3 ${className}`}>
+      <div className="np-ticker min-w-0 flex-1" aria-hidden="true">
+        <ul className="np-ticker-track">
+          {[0, 1].map((copy) => activeEvmChains.map((c) => (
+            <li key={`${copy}-${c.id}`} className={activation.of(c) === 'active' ? 'is-live' : undefined}><img src={c.logo} alt="" loading="lazy" /></li>
+          )))}
+        </ul>
+      </div>
+      <a href={LEDGER_URL} target="_blank" rel="noreferrer" title="Starknet order ledger contract on Voyager" aria-label="Open the Starknet order ledger contract on Voyager" className="np-ledger-link">
+        <img src={starknetLedger.logo} alt="" />
+      </a>
+    </div>
+  );
 }
 
 function ProfileMenu({ acct, go, className = '' }: { acct: ReturnType<typeof useShadowAccount>; go: (s: Section) => void; className?: string }) {
@@ -127,10 +147,12 @@ export default function AppShell({ link }: { link: WalletLink }) {
         {nav}
       </aside>
 
+      <ChainTicker activation={activation} className="fixed left-[272px] right-[92px] top-[11px] z-30 hidden lg:flex" />
       <ProfileMenu acct={acct} go={go} className="fixed right-8 top-[17px] z-40 hidden lg:block" />
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/[.07] bg-black/30 px-4 py-3 backdrop-blur-xl lg:hidden">
-        <Link href="/" className="flex items-center gap-2.5"><img src="/nullpools-logo.png" alt="" width={28} height={28} className="size-7 rounded-full" /><span className="np-display font-semibold">Nullpools</span></Link>
+        <Link href="/" className="flex items-center gap-2.5"><img src="/nullpools-logo.png" alt="" width={28} height={28} className="size-7 rounded-full" /><span className="np-display hidden font-semibold sm:inline">Nullpools</span></Link>
+        <ChainTicker activation={activation} className="mx-2 flex-1" />
         <div className="flex items-center gap-2"><ProfileMenu acct={acct} go={go} />
         <button aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu((v) => !v)} className="grid size-10 place-items-center rounded-xl border border-white/[.1]">{menu ? <X size={18} /> : <Menu size={18} />}</button></div>
       </header>

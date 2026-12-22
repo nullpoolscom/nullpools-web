@@ -1,6 +1,6 @@
 import { activeEvmChains } from '../lib/evmChains';
 import { useActivation } from './app/activation';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, ChevronDown, CircleDashed, Copy, Layers, Link2, LoaderCircle, Route, Scan, Shuffle, ShieldCheck, Zap } from 'lucide-react';
 import type { IconType } from 'react-icons';
 import { SiApple, SiBitcoin, SiEthereum, SiNvidia, SiTesla } from 'react-icons/si';
@@ -425,6 +425,11 @@ export default function LandingPage() {
     );
   };
 
+  const chainLogo = (c: (typeof activeEvmChains)[number], copy = 0) => {
+    const live = activation.of(c) === 'active';
+    return <li key={`${copy}-${c.id}`} className={live ? 'is-live' : undefined} title={`${shortChain(c.name)}${live ? ': live' : ''}`}><img src={c.logo} alt={shortChain(c.name)} loading="lazy" /></li>;
+  };
+
   return (
     <main className="landing" id="top">
       <div className="progress-bar" aria-hidden="true" />
@@ -440,19 +445,26 @@ export default function LandingPage() {
             </h1>
           </Reveal>
           <Reveal delay={300}>
-            <div className="hero-ledger">
-              <img src="/chains/starknet.svg" alt="" width={84} height={84} />
-              <div className="hero-ledger-text">
-                <strong>Order ledger on Starknet</strong>
-                <span>Signed orders are posted to a public ledger that any relayer can read and run.</span>
+            <ul className="hero-logos" aria-label="Starknet order ledger, then supported chains: lit when the vault is live">
+              <li className="is-live is-ledger" title="Starknet: public order ledger"><img src="/chains/starknet.svg" alt="Starknet" /></li>
+              {activeEvmChains.map(chainLogo)}
+            </ul>
+            <div className="hero-logos-m" aria-hidden="true">
+              <a className="hlm-ledger" href="https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1" target="_blank" rel="noreferrer" tabIndex={-1}><img src="/chains/starknet.svg" alt="" /></a>
+              <div className="hlm-rows">
+                {[0, 1].map((r) => (
+                  <div key={r} className={`hlm-row${r === 1 ? ' rev' : ''}`}>
+                    <ul className="hlm-track">
+                      {[0, 1].map((copy) => (
+                        <Fragment key={copy}>
+                          {activeEvmChains.filter((_, i) => i % 2 === r).map((c) => chainLogo(c, copy))}
+                        </Fragment>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             </div>
-            <ul className="hero-logos" aria-label="Supported chains: lit when the vault is live">
-              {activeEvmChains.map((c) => {
-                const live = activation.of(c) === 'active';
-                return <li key={c.id} className={live ? 'is-live' : undefined} title={`${shortChain(c.name)}${live ? ': live' : ''}`}><img src={c.logo} alt={shortChain(c.name)} loading="lazy" /></li>;
-              })}
-            </ul>
           </Reveal>
           <Reveal delay={360} className="hero-actions">
             <a className="btn btn-glow" href="/docs/introduction" data-testid="link-hero-docs">Documentation <Arrow /></a>
