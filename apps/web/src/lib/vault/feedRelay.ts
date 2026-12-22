@@ -1,4 +1,4 @@
-import { bytesToHex, hexToBytes, type Address, type Hex, type PublicClient, type WalletClient } from 'viem';
+import { BaseError, ContractFunctionRevertedError, bytesToHex, hexToBytes, type Address, type Hex, type PublicClient, type WalletClient } from 'viem';
 import { prepareKeyBlob } from '../mldsa/prepareKey';
 import { NATIVE_TOKEN, vaultAbi } from './abi';
 import type { RelayableOrder } from './api';
@@ -23,9 +23,44 @@ export function tokensOf(o: RelayableOrder): Address[] {
   return [f.token, f.tokenIn, f.tokenOut, f.token0, f.token1].filter((t): t is string => typeof t === 'string').map((t) => t as Address);
 }
 
+/** Plain wording for the vault's custom errors, shown when a dry run reverts. */
+export const REVERT_TEXT: Record<string, string> = {
+  SlippageExceeded: 'The price moved, so the minimum amount out can no longer be met',
+  NonceUsed: 'Already executed or cancelled',
+  Expired: 'The order has expired',
+  WrongRelayer: 'Reserved for another relayer',
+  InsufficientBalance: 'The account balance is too low for this order',
+  FeeTooHigh: 'The relayer fee is too high',
+  BadSignature: 'The signature does not verify',
+  PublicKeyMismatch: 'The public key does not match the account',
+  KeyNotRegistered: 'The account key is not registered on this chain',
+  BadKeyBlob: 'The account key data is invalid',
+  NoPool: 'The pool does not exist',
+  LiquidityTooLow: 'The pool has too little liquidity',
+  ReserveTooLarge: 'The pool reserve would be too large',
+  SameToken: 'Both tokens are the same',
+  ZeroAmount: 'The amount is zero',
+  UnsortedTokens: 'The tokens are not in order',
+  PoolExists: 'The pool already exists',
+  NotCreator: 'Only the pool creator can do this',
+  NothingToClaim: 'Nothing to claim',
+  BadFeeSide: 'Invalid fee side',
+};
+
+/** The reason a contract call reverted, in words: the vault's error name when it can be read, else the first line of the message. */
+export function revertReason(e: unknown): string {
+  if (e instanceof BaseError) {
+    const hit = e.walk((x) => x instanceof ContractFunctionRevertedError);
+    const name = hit instanceof ContractFunctionRevertedError ? hit.data?.errorName : undefined;
+    if (name) return REVERT_TEXT[name] ?? name;
+  }
+  return (e instanceof Error ? e.message.split('\n')[0] : undefined) || 'Could not check';
+}
+
 export type Inspection =
   | { status: 'ready'; request: Record<string, unknown>; gas: bigint; gasPrice: bigint; feeToken: Address; fee: bigint }
-  | { status: 'taken' | 'expired' | 'reserved' | 'reverts'; reason: string };
+  /** `final` marks a revert the contract itself reported (not a network hiccup), so the order cannot run as it stands. */
+  | { status: 'taken' | 'expired' | 'reserved' | 'reverts'; reason: string; final?: boolean };
 
 /** Dry-runs one order as `from`. Never throws on a bad order: it says why the order cannot be executed. */
 export async function inspectOrder(pub: PublicClient, vault: Address, o: RelayableOrder, from: Address, nowSec: number, hasWallet: boolean): Promise<Inspection> {
@@ -46,7 +81,7 @@ export async function inspectOrder(pub: PublicClient, vault: Address, o: Relayab
     const [gas, gasPrice] = await Promise.all([pub.estimateContractGas(request as never), pub.getGasPrice()]);
     return { status: 'ready', request, gas, gasPrice, feeToken: feeTokenOf(o), fee: BigInt(o.order.relayerFee!) };
   } catch (e) {
-    return { status: 'reverts', reason: `Would fail: ${(e as Error).message.split('\n')[0]}` };
+    return { status: 'reverts', reason: revertReason(e), final: e instanceof BaseError && e.walk((x) => x instanceof ContractFunctionRevertedError) instanceof ContractFunctionRevertedError };
   }
 }
 

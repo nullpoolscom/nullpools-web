@@ -261,7 +261,10 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
   };
 
   const rank = (i: Inspection | undefined) => (i?.status === 'ready' ? 0 : i === undefined ? 1 : i.status === 'reserved' ? 3 : i.status === 'reverts' ? 2 : 4);
-  const rows = (orders ?? []).map((o) => ({ o, ins: info[o.id], m: money(o, info[o.id]) }))
+  const all = (orders ?? []).map((o) => ({ o, ins: info[o.id], m: money(o, info[o.id]) }));
+  // An order the contract itself rejects (price moved, already used) cannot run as signed, so it is not listed.
+  const hidden = all.filter((r) => r.ins?.status === 'reverts' && r.ins.final).length;
+  const rows = all.filter((r) => !(r.ins?.status === 'reverts' && r.ins.final))
     .filter((r) => !onlyGood || (r.ins?.status === 'ready' && (r.m.net === null || r.m.net >= 0n)))
     .sort((a, b) => rank(a.ins) - rank(b.ins));
   const openCount = (orders ?? []).filter((o) => info[o.id]?.status === 'ready').length;
@@ -289,6 +292,7 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
               : <button type="button" className="text-[12px] font-semibold text-[#ffad62] underline underline-offset-4" onClick={link.connect}>Connect a wallet to execute</button>}
           </div>
           {error && <p className={noticeError}>{error}</p>}
+          {hidden > 0 && <p className="mb-3 text-[12px] text-[#8b8499]">{hidden} order{hidden === 1 ? '' : 's'} hidden: the contract would reject {hidden === 1 ? 'it' : 'them'} right now (for example the price moved or it was already used).</p>}
           {run.busy && <div className="mb-4"><Progress step={run.step} /></div>}
           {run.error && <p role="alert" className={noticeError}>{run.error}</p>}
           {run.done && <p className="mb-4 text-[12px] text-[#a3f0a3]">{run.done.message}{run.done.hash && explorerTxUrl(chain, run.done.hash) ? <> <a className="underline" href={explorerTxUrl(chain, run.done.hash)!} target="_blank" rel="noreferrer">View transaction</a></> : null}</p>}

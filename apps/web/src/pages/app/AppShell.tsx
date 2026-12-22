@@ -77,12 +77,12 @@ function ProfileMenu({ acct, go, className = '' }: { acct: ReturnType<typeof use
   return (
     <div ref={ref} className={className}>
       <div className="relative">
-      <button aria-label="Account" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="relative grid size-10 place-items-center rounded-full border border-white/[.12] bg-black/35 text-[#d9d3ec] backdrop-blur-xl transition hover:border-white/25 hover:text-white">
-        <UserRound size={18} />
-        <span className={`absolute right-0.5 top-0.5 size-2 rounded-full ring-2 ring-[#0b140f] ${unlocked ? 'bg-[#a3f0a3]' : 'bg-[#6f6a80]'}`} />
+      <button aria-label="Account" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="relative grid size-12 place-items-center rounded-full border border-white/[.12] bg-black/35 text-[#d9d3ec] backdrop-blur-xl transition hover:border-white/25 hover:text-white">
+        <UserRound size={22} />
+        <span className={`absolute right-1 top-1 size-2.5 rounded-full ring-2 ring-[#0b140f] ${unlocked ? 'bg-[#a3f0a3]' : 'bg-[#6f6a80]'}`} />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-12 z-50 w-[220px] rounded-xl border border-white/[.1] bg-[#0d1710]/95 p-3.5 text-[11px] text-[#9d96b2] shadow-2xl backdrop-blur-xl">
+        <div role="menu" className="absolute right-0 top-14 z-50 w-[220px] rounded-xl border border-white/[.1] bg-[#0d1710]/95 p-3.5 text-[11px] text-[#9d96b2] shadow-2xl backdrop-blur-xl">
           {acct.account ? (
             <>
               <p className="font-semibold text-white">Account created</p>
@@ -147,8 +147,8 @@ export default function AppShell({ link }: { link: WalletLink }) {
         {nav}
       </aside>
 
-      <ChainTicker activation={activation} className="fixed left-[272px] right-[92px] top-[11px] z-30 hidden lg:flex" />
-      <ProfileMenu acct={acct} go={go} className="fixed right-8 top-[17px] z-40 hidden lg:block" />
+      <ChainTicker activation={activation} className="fixed left-[272px] right-[96px] top-[17px] z-30 hidden lg:flex" />
+      <ProfileMenu acct={acct} go={go} className="fixed right-8 top-[13px] z-40 hidden lg:block" />
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/[.07] bg-black/30 px-4 py-3 backdrop-blur-xl lg:hidden">
         <Link href="/" className="flex items-center gap-2.5"><img src="/nullpools-logo.png" alt="" width={28} height={28} className="size-7 rounded-full" /><span className="np-display hidden font-semibold sm:inline">Nullpools</span></Link>
@@ -156,7 +156,7 @@ export default function AppShell({ link }: { link: WalletLink }) {
         <div className="flex items-center gap-2"><ProfileMenu acct={acct} go={go} />
         <button aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu((v) => !v)} className="grid size-10 place-items-center rounded-xl border border-white/[.1]">{menu ? <X size={18} /> : <Menu size={18} />}</button></div>
       </header>
-      {menu && <div className="fixed inset-x-0 top-[57px] z-20 border-b border-white/[.08] bg-[#0b140f]/95 p-4 backdrop-blur-xl lg:hidden">{nav}</div>}
+      {menu && <div className="fixed inset-x-0 top-[73px] z-20 border-b border-white/[.08] bg-[#0b140f]/95 p-4 backdrop-blur-xl lg:hidden">{nav}</div>}
 
       <main className="relative mx-auto w-full max-w-[1080px] px-4 py-8 sm:px-8 lg:ml-[240px] lg:w-[calc(100%-240px)] lg:max-w-none lg:px-12 lg:py-12">
         <div className="mx-auto max-w-[1000px]">
