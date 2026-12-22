@@ -50,9 +50,13 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
       if (!v) return;
       window.sessionStorage.removeItem('np-swap-pair');
       const [x, y] = v.split(',');
-      if (x && y) { setTin(x); setTout(y); }
+      if (x && y) {
+        setTin(x); setTout(y);
+        // The chain's token list was read before these tokens were saved, so add them here or the page falls back to another token.
+        for (const t of [x, y]) void view.addToken(t).catch(() => undefined);
+      }
     } catch { /* optional */ }
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Is there a Nullpools pool for this pair on this chain?
   useEffect(() => {
