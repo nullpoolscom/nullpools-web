@@ -30,6 +30,8 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
   const [left, setLeft] = useState(0);
   const [pool, setPool] = useState<Pool | null>(null);
   const [route, setRoute] = useState<'pool' | 'agg'>('pool');
+  /** The order that was just sent. Its button stays off until the amount, pair or slippage changes, so one click cannot become two orders. */
+  const [sentKey, setSentKey] = useState<string | null>(null);
   const quoting = useAction();
   const send = useAction();
   const getWallet = useWalletClient(link, chain);
@@ -97,7 +99,9 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
     if (net === 0n) throw new Error('The amount is too small for this pool.');
     step('Signing with your ML-DSA key');
     const signed = signPoolSwap({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: feeFor(feeQ, via) }, { tokenIn: inMeta.address as Address, tokenOut: outMeta.address as Address, amountIn: parsed, minOut: minWithSlippage(net, slip) });
-    return sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
+    const done = await sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
+    setSentKey(key);
+    return done;
   });
 
   const submit = () => send.run(async (step) => {
@@ -105,6 +109,7 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
     step('Signing with your ML-DSA key');
     const signed = signSwap({ account, chainId: chain.chainId, vault: chain.vault, feeBps: fee, feeOf: feeFor(feeQ, via) }, { tokenIn: inMeta.address as Address, tokenOut: outMeta.address as Address, amountIn: parsed, minOut: fresh.minOut, route: { target: fresh.target, data: fresh.data } });
     const done = await sendSigned({ chain, account, view, link, stark, getWallet, step }, via, signed, fee);
+    setSentKey(key);
     setQuote(null);
     return done;
   });
@@ -171,8 +176,8 @@ export default function SwapSection({ ctx }: { ctx: AppCtx }) {
           {quoting.error && <p role="alert" className={noticeError}>{quoting.error}</p>}
           {send.error && <p role="alert" className={noticeError}>{send.error}</p>}
           {send.done && <div className="flex items-start gap-3 text-[#a3f0a3]"><SuccessMark /><p className="text-[12px] text-[#e9e4f5]">{send.done.message}</p></div>}
-          {!picked ? null : usePool ? (send.busy ? <Progress step={send.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || parsed === null || parsed === 0n || parsed > have || !!gate?.tooSmall || !poolQuote || poolQuote.net === 0n} onClick={() => { send.reset(); void submitPool(); }}>{parsed !== null && parsed > have ? 'More than your ledger balance' : 'Sign and send'}</button>) : quoting.busy ? <Progress step="Asking for a route" /> : send.busy ? <Progress step={send.step} /> : fresh ? (
-            <button className={primaryBtn + ' w-full'} disabled={parsed === null || parsed > have || !!gate?.tooSmall} onClick={() => { send.reset(); void submit(); }}>{parsed !== null && parsed > have ? 'More than your ledger balance' : 'Sign and send'}</button>
+          {!picked ? null : usePool ? (send.busy ? <Progress step={send.step} /> : <button className={primaryBtn + ' w-full'} disabled={!chain.vault || parsed === null || parsed === 0n || parsed > have || !!gate?.tooSmall || !poolQuote || poolQuote.net === 0n || sentKey === key} onClick={() => { send.reset(); void submitPool(); }}>{parsed !== null && parsed > have ? 'More than your ledger balance' : 'Sign and send'}</button>) : quoting.busy ? <Progress step="Asking for a route" /> : send.busy ? <Progress step={send.step} /> : fresh ? (
+            <button className={primaryBtn + ' w-full'} disabled={parsed === null || parsed > have || !!gate?.tooSmall || sentKey === key} onClick={() => { send.reset(); void submit(); }}>{parsed !== null && parsed > have ? 'More than your ledger balance' : 'Sign and send'}</button>
           ) : (
             <button className={primaryBtn + ' w-full'} disabled={!chain.vault || parsed === null || parsed === 0n || !!gate?.tooSmall} onClick={() => { send.reset(); void getQuote(); }}>{quote && quote.key === key ? 'Refresh quote' : 'Get quote'}</button>
           )}

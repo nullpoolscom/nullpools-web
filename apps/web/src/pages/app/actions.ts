@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { Address, Hex, PublicClient, WalletClient } from 'viem';
 import type { EvmChainInfo } from '../../lib/evmChains';
 import type { ShadowAccount } from '../../lib/mldsa/orders';
@@ -23,7 +23,11 @@ export function useAction() {
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<string | null>(null);
   const [done, setDone] = useState<ActionDone | null>(null);
+  // A second click while one is running would sign and send the same action twice.
+  const running = useRef(false);
   const run = useCallback(async (fn: (step: (s: string) => void) => Promise<ActionDone>) => {
+    if (running.current) return;
+    running.current = true;
     setBusy(true); setError(null); setDone(null); setStep(null);
     try {
       setDone(await fn(setStep));
@@ -31,6 +35,7 @@ export function useAction() {
       const text = e instanceof Error ? e.message : 'Something went wrong.';
       setError(/user (rejected|denied)|rejected the request/i.test(text) ? 'You rejected the request in your wallet.' : text.split('\n')[0] ?? text);
     } finally {
+      running.current = false;
       setBusy(false); setStep(null);
     }
   }, []);
