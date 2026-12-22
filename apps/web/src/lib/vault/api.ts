@@ -94,7 +94,7 @@ export async function postOrder(body: Record<string, unknown>, f: typeof fetch =
 }
 
 export async function listOrders(chainId: number, vault: Address, account: Hex, f: typeof fetch = fetch): Promise<FeedOrder[]> {
-  const res = await json<{ orders: FeedOrder[] }>(await f(`${API}/orders?chainId=${chainId}&vault=${vault}&limit=200`));
+  const res = await json<{ orders: FeedOrder[] }>(await f(`${API}/orders?chainId=${chainId}&vault=${vault}&status=all&limit=200`));
   return res.orders.filter((o) => o.account.toLowerCase() === account.toLowerCase());
 }
 

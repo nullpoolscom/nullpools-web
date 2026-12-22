@@ -445,21 +445,13 @@ export default function LandingPage() {
             </h1>
           </Reveal>
           <Reveal delay={300}>
-            <ul className="hero-logos" aria-label="Starknet order ledger, then supported chains: lit when the vault is live">
-              <li className="is-live is-ledger" title="Starknet: public order ledger"><img src="/chains/starknet.svg" alt="Starknet" /></li>
-              {activeEvmChains.map(chainLogo)}
-            </ul>
-            <div className="hero-logos-m" aria-hidden="true">
-              <a className="hlm-ledger" href="https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1" target="_blank" rel="noreferrer" tabIndex={-1}><img src="/chains/starknet.svg" alt="" /></a>
-              <div className="hlm-rows">
-                {[0, 1].map((r) => (
-                  <div key={r} className={`hlm-row${r === 1 ? ' rev' : ''}`}>
+            <div className="hero-logos-m" role="group" aria-label="Starknet order ledger, then supported chains: lit when the vault is live">
+              <a className="hlm-ledger" href="https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1" target="_blank" rel="noreferrer" title="Starknet order ledger contract on Voyager"><img src="/chains/starknet.svg" alt="Starknet" /></a>
+              <div className="hlm-rows" aria-hidden="true">
+                {[{ cls: 'hlm-d', list: activeEvmChains }, { cls: 'hlm-m', list: activeEvmChains.filter((_, i) => i % 2 === 0) }, { cls: 'hlm-m rev', list: activeEvmChains.filter((_, i) => i % 2 === 1) }].map(({ cls, list }, r) => (
+                  <div key={r} className={`hlm-row ${cls}`}>
                     <ul className="hlm-track">
-                      {[0, 1].map((copy) => (
-                        <Fragment key={copy}>
-                          {activeEvmChains.filter((_, i) => i % 2 === r).map((c) => chainLogo(c, copy))}
-                        </Fragment>
-                      ))}
+                      {[0, 1].map((copy) => <Fragment key={copy}>{list.map((c) => chainLogo(c, copy))}</Fragment>)}
                     </ul>
                   </div>
                 ))}
