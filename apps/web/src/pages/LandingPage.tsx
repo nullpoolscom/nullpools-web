@@ -425,6 +425,9 @@ export default function LandingPage() {
     );
   };
 
+  // Chains with a live vault stay pinned at the left and lit; the rest run past on the right. A chain moves left as soon as it is activated.
+  const liveChains = activeEvmChains.filter((c) => activation.of(c) === 'active');
+  const restChains = activeEvmChains.filter((c) => activation.of(c) !== 'active');
   const chainLogo = (c: (typeof activeEvmChains)[number], copy = 0) => {
     const live = activation.of(c) === 'active';
     return <li key={`${copy}-${c.id}`} className={live ? 'is-live' : undefined} title={`${shortChain(c.name)}${live ? ': live' : ''}`}><img src={c.logo} alt={shortChain(c.name)} loading="lazy" /></li>;
@@ -446,13 +449,22 @@ export default function LandingPage() {
           </Reveal>
           <Reveal delay={300}>
             <div className="hero-logos-m" role="group" aria-label="Starknet order ledger, then supported chains: lit when the vault is live">
-              <a className="hlm-ledger" href="https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1" target="_blank" rel="noreferrer" title="Starknet order ledger contract on Voyager"><img src="/chains/starknet.svg" alt="Starknet" /></a>
-              <div className="hlm-rows" aria-hidden="true">
-                {[{ cls: 'hlm-d', list: activeEvmChains }, { cls: 'hlm-m', list: activeEvmChains.filter((_, i) => i % 2 === 0) }, { cls: 'hlm-m rev', list: activeEvmChains.filter((_, i) => i % 2 === 1) }].map(({ cls, list }, r) => (
+              <a className="hlm-ledger" href="https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1#events" target="_blank" rel="noreferrer" title="Starknet order ledger contract on Voyager"><img src="/chains/starknet.svg" alt="Starknet" /></a>
+              <div className="hlm-rows">
+                {[
+                  { cls: 'hlm-d', live: liveChains, rest: restChains },
+                  { cls: 'hlm-m', live: liveChains.filter((_, i) => i % 2 === 0), rest: restChains.filter((_, i) => i % 2 === 0) },
+                  { cls: 'hlm-m rev', live: liveChains.filter((_, i) => i % 2 === 1), rest: restChains.filter((_, i) => i % 2 === 1) },
+                ].map(({ cls, live, rest }, r) => (
                   <div key={r} className={`hlm-row ${cls}`}>
-                    <ul className="hlm-track">
-                      {[0, 1].map((copy) => <Fragment key={copy}>{list.map((c) => chainLogo(c, copy))}</Fragment>)}
-                    </ul>
+                    <ul className="hlm-pin">{live.map((c) => chainLogo(c, 0))}</ul>
+                    {rest.length > 0 && (
+                      <div className="hlm-run" aria-hidden="true">
+                        <ul className="hlm-track">
+                          {[0, 1].map((copy) => <Fragment key={copy}>{rest.map((c) => chainLogo(c, copy))}</Fragment>)}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -537,7 +549,7 @@ export default function LandingPage() {
             </Reveal>
           ))}
         </ol>
-        <p className="ledger-note muted">The ledger holds no funds. <a href="https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1" target="_blank" rel="noreferrer">View the contract on Voyager</a></p>
+        <p className="ledger-note muted">The ledger holds no funds. <a href="https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1#events" target="_blank" rel="noreferrer">View the contract on Voyager</a></p>
       </section>
 
       <section className="section ui-section" aria-label="Product previews">

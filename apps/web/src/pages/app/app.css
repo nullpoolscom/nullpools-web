@@ -240,3 +240,6 @@
 .np-ledger-link img { width: 100%; height: 100%; border-radius: 50%; }
 @keyframes np-ticker { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .np-ticker-track { animation: none; } }
+.np-pin { flex: none; display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.np-pin li { flex: none; width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 12px rgba(184, 211, 184, .4); }
+.np-pin img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }

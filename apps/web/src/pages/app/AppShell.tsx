@@ -42,19 +42,27 @@ function initialSection(): Section {
   return NAV.some((n) => n.id === h) ? h : 'overview';
 }
 
-const LEDGER_URL = `${starknetLedger.explorerUrl}/contract/${starknetLedger.address ?? '0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1'}`;
+const LEDGER_URL = `${starknetLedger.explorerUrl}/contract/${starknetLedger.address ?? '0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1'}#events`;
 
-/** One row of chain logos moving left, with the Starknet ledger mark pinned at the right end (links to the contract). */
+/** One row of chain logos: chains with a live vault stay pinned and lit at the left, the rest move left past them, and the Starknet ledger mark sits at the right end (links to the contract). A chain jumps to the pinned group once it is activated. */
 function ChainTicker({ activation, className = '' }: { activation: { of: (c: EvmChainInfo) => string }; className?: string }) {
+  const live = activeEvmChains.filter((c) => activation.of(c) === 'active');
+  const rest = activeEvmChains.filter((c) => activation.of(c) !== 'active');
   return (
     <div className={`flex min-w-0 items-center gap-3 ${className}`}>
-      <div className="np-ticker min-w-0 flex-1" aria-hidden="true">
-        <ul className="np-ticker-track">
-          {[0, 1].map((copy) => activeEvmChains.map((c) => (
-            <li key={`${copy}-${c.id}`} className={activation.of(c) === 'active' ? 'is-live' : undefined}><img src={c.logo} alt="" loading="lazy" /></li>
-          )))}
-        </ul>
-      </div>
+      <ul className="np-pin" aria-label="Chains with a live vault">
+        {live.map((c) => <li key={c.id} className="is-live" title={c.name}><img src={c.logo} alt={c.name} /></li>)}
+      </ul>
+      {rest.length > 0 && (
+        <div className="np-ticker min-w-0 flex-1" aria-hidden="true">
+          <ul className="np-ticker-track">
+            {[0, 1].map((copy) => rest.map((c) => (
+              <li key={`${copy}-${c.id}`}><img src={c.logo} alt="" loading="lazy" /></li>
+            )))}
+          </ul>
+        </div>
+      )}
+      {rest.length === 0 && <span className="flex-1" />}
       <a href={LEDGER_URL} target="_blank" rel="noreferrer" title="Starknet order ledger contract on Voyager" aria-label="Open the Starknet order ledger contract on Voyager" className="np-ledger-link">
         <img src={starknetLedger.logo} alt="" />
       </a>
