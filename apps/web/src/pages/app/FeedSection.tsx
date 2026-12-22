@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Address } from 'viem';
-import { explorerTxUrl, starknetLedger } from '../../lib/evmChains';
+import { activeEvmChains, explorerTxUrl, starknetLedger, type EvmChainInfo } from '../../lib/evmChains';
 import { LedgerReader } from '../../lib/starknet/ledgerFeed';
 import { fetchTokenLookup, priceAddressFor } from '../../lib/market/dexscreener';
 import { NATIVE_TOKEN, vaultAbi } from '../../lib/vault/abi';
@@ -56,6 +56,76 @@ const ledger = () => {
 const ago = (at: number, now: number) => { const d = Math.max(0, now - at); return d < 90 ? 'just now' : d < 5400 ? `${Math.round(d / 60)} min ago` : d < 129600 ? `${Math.round(d / 3600)} h ago` : `${Math.round(d / 86400)} d ago`; };
 const mins = (sec: number) => (sec <= 0 ? 'expired' : sec < 90 ? `${sec}s` : `${Math.round(sec / 60)} min`);
 
+/** The Feed across every chain: open or executed orders from the API, with the chain on each row. Execution happens on the chain's own view. */
+function AllChainsFeed({ tab, onPick }: { tab: 'open' | 'executed'; onPick: (c: EvmChainInfo) => void }) {
+  const [orders, setOrders] = useState<RelayableOrder[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [meta, setMeta] = useState<Record<string, TokenMeta>>({});
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  const asked = useRef(new Set<string>());
+  const chainOf = (id: number) => activeEvmChains.find((c) => c.chainId === id);
+
+  useEffect(() => {
+    setOrders(null); setFailed(false);
+    let live = true;
+    const pull = () => void (tab === 'open' ? listAllOrders(undefined, undefined) : listOrderHistory(undefined, undefined))
+      .then((list) => { if (live) { setOrders(list); setFailed(false); setNow(Math.floor(Date.now() / 1000)); } })
+      .catch(() => { if (live) setFailed(true); });
+    pull();
+    const id = window.setInterval(pull, 15_000);
+    return () => { live = false; window.clearInterval(id); };
+  }, [tab]);
+
+  // Names and decimals of the tokens on the rows, read once per chain and token.
+  useEffect(() => {
+    for (const o of orders ?? []) {
+      const c = chainOf(o.chainId);
+      if (!c) continue;
+      for (const t of tokensOf(o)) {
+        const k = `${o.chainId}:${t.toLowerCase()}`;
+        if (asked.current.has(k)) continue;
+        asked.current.add(k);
+        const client = publicClientFor(c);
+        if (!client) continue;
+        void readTokenMeta(client, t, c.nativeSymbol).then((m) => setMeta((x) => ({ ...x, [k]: m }))).catch(() => asked.current.delete(k));
+      }
+    }
+  }, [orders]);
+
+  if (orders === null) return <div className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>{failed ? 'Could not load the feed. Try again in a moment.' : <Progress step="Loading the feed" />}</div>;
+  if (orders.length === 0) return <div className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>{tab === 'open' ? 'No open orders on any chain right now.' : 'No order has been executed in the last week.'}</div>;
+  return (
+    <ul className="space-y-3">
+      {orders.map((o) => {
+        const c = chainOf(o.chainId);
+        const m = (a?: string) => (a ? meta[`${o.chainId}:${a.toLowerCase()}`] : undefined);
+        const sym = (a?: string) => m(a)?.symbol ?? (a ? shortHex(a, 4, 3) : '');
+        const amt = (a?: string, raw?: string) => { const t = m(a); return raw !== undefined && t ? formatAmount(BigInt(raw), t.decimals) : '…'; };
+        const d = describe(o, sym, amt);
+        const feeTok = (o.order.token ?? o.order.tokenIn ?? (Number(o.order.feeSide) === 0 ? o.order.token0 : o.order.token1)) as string | undefined;
+        const ft = m(feeTok);
+        const tx = o.reportedTx && c ? explorerTxUrl(c, o.reportedTx) : null;
+        return (
+          <li key={o.id} className={`${subCard} grid gap-3 p-4 sm:grid-cols-[1.7fr_1fr_.8fr_.8fr_150px] sm:items-center`}>
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 text-sm font-semibold"><span className="truncate">{d.title}</span>
+                {o.source === 'ledger' && <span title="Read from the public Starknet ledger" className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/[.14] bg-white/[.05] px-2 py-0.5 text-[10px] font-semibold text-[#d6d1e6]"><img src="/chains/starknet.svg" alt="" width={11} height={11} />Starknet ledger</span>}
+              </p>
+              <p className="truncate text-[12px] text-[#9d96b2]">{d.detail}</p>
+            </div>
+            <div className="flex items-center gap-2 text-[13px] text-[#cfc8e4]">{c && <img src={c.logo} alt="" width={18} height={18} className="rounded-full" />}{c?.name ?? `Chain ${o.chainId}`}</div>
+            <div><p className="text-[10px] uppercase tracking-wide text-[#7d768f] sm:hidden">Fee</p><p className="text-[13px] font-semibold text-[#a3f0a3]">{ft ? `${formatAmount(BigInt(o.relayerFee), ft.decimals)} ${ft.symbol}` : '…'}</p></div>
+            <p className="text-[13px] text-[#9d96b2]">{tab === 'open' ? mins(o.deadline - now) : <span className="inline-flex items-center gap-2"><span className="rounded-full border border-[#a3f0a3]/30 bg-[#a3f0a3]/[.08] px-2.5 py-0.5 text-[12px] font-semibold text-[#a3f0a3]">Executed</span>{o.settledAt ? ago(o.settledAt, now) : ''}</span>}</p>
+            {tab === 'open'
+              ? <button className={primaryBtn + ' !py-2.5 text-[13px]'} disabled={!c} onClick={() => c && onPick(c)}>Open on {c?.name ?? 'chain'}</button>
+              : tx ? <a className="text-[13px] underline" href={tx} target="_blank" rel="noreferrer">View transaction</a> : <span />}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export default function FeedSection({ ctx }: { ctx: AppCtx }) {
   const { chain, setChain, link } = ctx;
   const pub = useMemo(() => publicClientFor(chain), [chain]);
@@ -64,6 +134,9 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
   const [orders, setOrders] = useState<RelayableOrder[] | null>(null);
   const [onLedger, setOnLedger] = useState<Set<string>>(new Set());
   const [history, setHistory] = useState<RelayableOrder[]>([]);
+  // The Feed opens on every chain at once; picking a chain narrows it to that chain's own view, where orders can be executed.
+  const [scope, setScope] = useState<'all' | 'chain'>('all');
+  const [tab, setTab] = useState<'open' | 'executed'>('open');
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<Record<string, Inspection>>({});
   const [onlyGood, setOnlyGood] = useState(false);
@@ -94,7 +167,7 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
 
   // Poll the feed, dry-run every new order, and re-check that the open ones are still open.
   useEffect(() => {
-    if (!chain.vault || !pub) return;
+    if (scope === 'all' || !chain.vault || !pub) return;
     let live = true;
     const seen = new Map<string, Inspection>();
     const tick = async () => {
@@ -137,18 +210,18 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
     void tick();
     const id = window.setInterval(() => void tick(), 12_000);
     return () => { live = false; window.clearInterval(id); };
-  }, [chain, pub, from, link.address, want]);
+  }, [chain, pub, from, link.address, want, scope]);
 
   // Orders that already ran stay visible for a week, so a sender can see that theirs went through.
   useEffect(() => {
     setHistory([]);
-    if (!chain.vault) return;
+    if (scope === 'all' || !chain.vault) return;
     let live = true;
     const pull = () => void listOrderHistory(chain.chainId, chain.vault!).then((h) => { if (live) { setHistory(h); want(h.flatMap((o) => tokensOf(o))); } }).catch(() => undefined);
     pull();
     const id = window.setInterval(pull, 30_000);
     return () => { live = false; window.clearInterval(id); };
-  }, [chain, want]);
+  }, [chain, want, scope]);
 
   const sym = (a?: string) => (a ? facts[a.toLowerCase()]?.meta.symbol ?? shortHex(a, 4, 3) : '');
   const amt = (a?: string, raw?: string) => { const m = a ? facts[a.toLowerCase()]?.meta : undefined; return raw !== undefined && m ? formatAmount(BigInt(raw), m.decimals) : '…'; };
@@ -195,9 +268,18 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
 
   return (
     <div>
-      <PageTitle title="Feed" subtitle="Signed orders waiting for a relayer. Execute one from your own wallet, pay its gas, and the fee inside the order is paid to you. There is no server to run. Every order is also on the public Starknet ledger, so no relayer depends on this page." action={<div className="w-[220px]"><ChainPicker value={chain} onChange={setChain} /></div>} />
-      {!chain.vault ? <div className={`${subCard} p-8 text-center`}><NotDeployed ctx={ctx} center /></div> : (
+      <PageTitle title="Feed" subtitle="Signed orders waiting for a relayer. Execute one from your own wallet, pay its gas, and the fee inside the order is paid to you. There is no server to run. Every order is also on the public Starknet ledger, so no relayer depends on this page." action={<div className="flex items-end gap-2.5">
+        <button type="button" aria-pressed={scope === 'all'} onClick={() => setScope('all')} className={`whitespace-nowrap rounded-xl border px-4 py-3.5 text-[13px] font-semibold transition ${scope === 'all' ? 'border-[#ff812c]/50 bg-[#ff812c]/[.12] text-[#ffad62]' : 'border-white/[.16] text-[#cfc8e4] hover:border-white/[.32]'}`}>All chains</button>
+        <div className="w-[220px]"><ChainPicker value={chain} onChange={(c) => { setChain(c); setScope('chain'); }} /></div>
+      </div>} />
+      <div className="mb-4 flex gap-2" role="tablist" aria-label="Orders">
+        {(['open', 'executed'] as const).map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded-xl border px-4 py-1.5 text-[13px] font-semibold transition ${tab === t ? 'border-[#ff812c]/50 bg-[#ff812c]/[.12] text-[#ffad62]' : 'border-white/[.16] text-[#cfc8e4] hover:border-white/[.32]'}`}>{t === 'open' ? 'Open' : 'Executed'}</button>
+        ))}
+      </div>
+      {scope === 'all' ? <AllChainsFeed tab={tab} onPick={(c) => { setChain(c); setScope('chain'); setTab('open'); }} /> : !chain.vault ? <div className={`${subCard} p-8 text-center`}><NotDeployed ctx={ctx} center /></div> : (
         <>
+          {tab === 'open' && (<>
           <div className="mb-4 flex flex-wrap items-center gap-2.5">
             <span className="rounded-xl border border-[#ff812c]/50 bg-[#ff812c]/[.12] px-3 py-1.5 text-[12px] font-semibold text-[#ffad62]">Ready {openCount}</span>
             <button type="button" aria-pressed={onlyGood} onClick={() => setOnlyGood((v) => !v)} className={`rounded-xl border px-3 py-1.5 text-[12px] font-semibold transition ${onlyGood ? 'border-[#ff812c]/50 bg-[#ff812c]/[.12] text-[#ffad62]' : 'border-white/[.16] text-[#cfc8e4] hover:border-white/[.32]'}`}>Profitable only</button>
@@ -232,9 +314,9 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
               })}
             </ul>
           )}
-          {history.length > 0 && (
-            <div className="mt-8">
-              <h3 className="mb-3 text-[13px] font-semibold text-[#cfc8e4]">Recently executed</h3>
+          </>)}
+          {tab === 'executed' && (history.length === 0 ? <div className={`${subCard} p-8 text-center text-sm text-[#8b8499]`}>No order has been executed on this chain in the last week.</div> : (
+            <div>
               <ul className="space-y-2">
                 {history.map((o) => {
                   const d = describe(o, sym, amt);
@@ -252,8 +334,8 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
                 })}
               </ul>
             </div>
-          )}
-          <p className="mt-4 text-[10px] leading-5 text-[#7d768f]">Before it asks your wallet, the page dry-runs the transaction and shows its real gas. If another relayer executes the order first, nothing is sent. You pay the gas up front; the fee reaches your wallet when the transaction succeeds, in the token the order pays it in.</p>
+          ))}
+          {tab === 'open' && <p className="mt-4 text-[10px] leading-5 text-[#7d768f]">Before it asks your wallet, the page dry-runs the transaction and shows its real gas. If another relayer executes the order first, nothing is sent. You pay the gas up front; the fee reaches your wallet when the transaction succeeds, in the token the order pays it in.</p>}
         </>
       )}
     </div>

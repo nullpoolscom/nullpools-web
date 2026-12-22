@@ -37,15 +37,18 @@ export interface RelayableOrder extends FeedOrder {
   route: { target: Address; data: Hex } | null;
 }
 
-/** Every open order on a chain's vault, whoever signed it. Most profitable first. */
-export async function listAllOrders(chainId: number, vault: Address, f: typeof fetch = fetch): Promise<RelayableOrder[]> {
-  const res = await json<{ orders: RelayableOrder[] }>(await f(`${API}/orders?chainId=${chainId}&vault=${vault}&limit=200`));
+const ordersUrl = (chainId: number | undefined, vault: Address | undefined, extra: string) =>
+  `${API}/orders?${[chainId !== undefined ? `chainId=${chainId}` : '', vault ? `vault=${vault}` : '', extra].filter(Boolean).join('&')}`;
+
+/** Every open order on a chain's vault, whoever signed it, or on every chain when none is given. Most profitable first. */
+export async function listAllOrders(chainId: number | undefined, vault: Address | undefined, f: typeof fetch = fetch): Promise<RelayableOrder[]> {
+  const res = await json<{ orders: RelayableOrder[] }>(await f(ordersUrl(chainId, vault, 'limit=200')));
   return res.orders;
 }
 
-/** Orders the vault has already executed, newest first, as the API keeps them for a week. */
-export async function listOrderHistory(chainId: number, vault: Address, f: typeof fetch = fetch): Promise<RelayableOrder[]> {
-  const res = await json<{ orders: RelayableOrder[] }>(await f(`${API}/orders?chainId=${chainId}&vault=${vault}&status=executed&limit=20`));
+/** Orders the vault has already executed, newest first, as the API keeps them for a week. All chains when none is given. */
+export async function listOrderHistory(chainId: number | undefined, vault: Address | undefined, f: typeof fetch = fetch): Promise<RelayableOrder[]> {
+  const res = await json<{ orders: RelayableOrder[] }>(await f(ordersUrl(chainId, vault, 'status=executed&limit=50')));
   return res.orders;
 }
 
