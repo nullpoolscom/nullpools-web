@@ -92,3 +92,11 @@ test('a cancel round-trips', () => {
 test('a different event is not parsed as an order', () => {
   assert.throws(() => parseOrderSubmitted({ keys: [EVENT_SELECTORS.OrderCancelled, '0x1', '0x0', '0x1'], data: [] }), /not the expected event/);
 });
+
+test('RPC proxy gets positional params: named params become an array', async () => {
+  const { positional } = await import('./ledgerFeed');
+  assert.deepEqual(positional({}), []);
+  assert.deepEqual(positional({ filter: { a: 1 } }), [{ a: 1 }]);
+  assert.deepEqual(positional([1, 2]), [1, 2]);
+  assert.deepEqual(positional(undefined), []);
+});

@@ -4,7 +4,7 @@ import { explorerTxUrl, starknetLedger } from '../../lib/evmChains';
 import { LedgerReader } from '../../lib/starknet/ledgerFeed';
 import { fetchTokenLookup, priceAddressFor } from '../../lib/market/dexscreener';
 import { NATIVE_TOKEN, vaultAbi } from '../../lib/vault/abi';
-import { listAllOrders, reportMarketTx, reportOrderTx, type RelayableOrder } from '../../lib/vault/api';
+import { listAllOrders, listOrderHistory, reportMarketTx, reportOrderTx, type RelayableOrder } from '../../lib/vault/api';
 import { readTokenMeta, type TokenMeta } from '../../lib/vault/chain';
 import { DRY_RUN_FROM, executeInspected, inspectOrder, tokensOf, type Inspection } from '../../lib/vault/feedRelay';
 import { formatAmount, shortHex } from '../../lib/vault/format';
@@ -53,6 +53,7 @@ const ledger = () => {
   return ledgerReader;
 };
 
+const ago = (at: number, now: number) => { const d = Math.max(0, now - at); return d < 90 ? 'just now' : d < 5400 ? `${Math.round(d / 60)} min ago` : d < 129600 ? `${Math.round(d / 3600)} h ago` : `${Math.round(d / 86400)} d ago`; };
 const mins = (sec: number) => (sec <= 0 ? 'expired' : sec < 90 ? `${sec}s` : `${Math.round(sec / 60)} min`);
 
 export default function FeedSection({ ctx }: { ctx: AppCtx }) {
@@ -62,6 +63,7 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
   const run = useAction();
   const [orders, setOrders] = useState<RelayableOrder[] | null>(null);
   const [onLedger, setOnLedger] = useState<Set<string>>(new Set());
+  const [history, setHistory] = useState<RelayableOrder[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<Record<string, Inspection>>({});
   const [onlyGood, setOnlyGood] = useState(false);
@@ -97,19 +99,18 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
     const seen = new Map<string, Inspection>();
     const tick = async () => {
       try {
-        // Two sources, either may be down: the relayer API, and the Starknet ledger, which keeps every order after an API restart.
-        const lr = ledger();
-        const [fromApi, fromLedger] = await Promise.all([
-          listAllOrders(chain.chainId, chain.vault!).catch(() => null),
-          lr ? lr.poll().then(() => lr.open(chain.chainId, chain.vault!)).catch(() => null) : Promise.resolve([] as RelayableOrder[]),
-        ]);
+        // The API keeps every order in its database and reads the Starknet ledger itself, so this is one cheap call. Only when the API
+        // is down does the page read the ledger directly, through the RPC proxy, so the feed still works for everyone.
+        const fromApi = await listAllOrders(chain.chainId, chain.vault!).catch(() => null);
+        const lr = fromApi === null ? ledger() : null;
+        const fromLedger = fromApi !== null ? ([] as RelayableOrder[]) : lr ? await lr.poll().then(() => lr.open(chain.chainId, chain.vault!)).catch(() => null) : null;
         if (fromApi === null && fromLedger === null) throw new Error('Could not load the feed. Try again in a moment.');
         const byNonce = new Map<string, RelayableOrder>();
         for (const o of [...(fromApi ?? []), ...(fromLedger ?? [])]) {
           const k = `${o.account}:${o.order.nonce}`.toLowerCase();
           if (!byNonce.has(k)) byNonce.set(k, o);
         }
-        const ledgerKeys = new Set((fromLedger ?? []).map((o) => `${o.account}:${o.order.nonce}`.toLowerCase()));
+        const ledgerKeys = new Set([...(fromLedger ?? []), ...(fromApi ?? []).filter((o) => o.source === 'ledger')].map((o) => `${o.account}:${o.order.nonce}`.toLowerCase()));
         const list = [...byNonce.values()].filter((o) => o.deadline * 1000 > Date.now()).sort((a, b) => Number(BigInt(b.relayerFee) - BigInt(a.relayerFee))).slice(0, 40);
         if (!live) return;
         setOnLedger(new Set(list.filter((o) => ledgerKeys.has(`${o.account}:${o.order.nonce}`.toLowerCase())).map((o) => o.id)));
@@ -137,6 +138,17 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
     const id = window.setInterval(() => void tick(), 12_000);
     return () => { live = false; window.clearInterval(id); };
   }, [chain, pub, from, link.address, want]);
+
+  // Orders that already ran stay visible for a week, so a sender can see that theirs went through.
+  useEffect(() => {
+    setHistory([]);
+    if (!chain.vault) return;
+    let live = true;
+    const pull = () => void listOrderHistory(chain.chainId, chain.vault!).then((h) => { if (live) { setHistory(h); want(h.flatMap((o) => tokensOf(o))); } }).catch(() => undefined);
+    pull();
+    const id = window.setInterval(pull, 30_000);
+    return () => { live = false; window.clearInterval(id); };
+  }, [chain, want]);
 
   const sym = (a?: string) => (a ? facts[a.toLowerCase()]?.meta.symbol ?? shortHex(a, 4, 3) : '');
   const amt = (a?: string, raw?: string) => { const m = a ? facts[a.toLowerCase()]?.meta : undefined; return raw !== undefined && m ? formatAmount(BigInt(raw), m.decimals) : '…'; };
@@ -183,7 +195,7 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
 
   return (
     <div>
-      <PageTitle title="Feed" subtitle="Signed orders waiting for a relayer. Execute one from your own wallet, pay its gas, and the fee inside the order is paid to you. There is no server to run. Orders come from the relayer feed and the public Starknet ledger." action={<div className="w-[220px]"><ChainPicker value={chain} onChange={setChain} /></div>} />
+      <PageTitle title="Feed" subtitle="Signed orders waiting for a relayer. Execute one from your own wallet, pay its gas, and the fee inside the order is paid to you. There is no server to run. Every order is also on the public Starknet ledger, so no relayer depends on this page." action={<div className="w-[220px]"><ChainPicker value={chain} onChange={setChain} /></div>} />
       {!chain.vault ? <div className={`${subCard} p-8 text-center`}><NotDeployed ctx={ctx} center /></div> : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-2.5">
@@ -219,6 +231,27 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
                 );
               })}
             </ul>
+          )}
+          {history.length > 0 && (
+            <div className="mt-8">
+              <h3 className="mb-3 text-[13px] font-semibold text-[#cfc8e4]">Recently executed</h3>
+              <ul className="space-y-2">
+                {history.map((o) => {
+                  const d = describe(o, sym, amt);
+                  const url = o.reportedTx ? explorerTxUrl(chain, o.reportedTx) : null;
+                  return (
+                    <li key={o.id} className={`${subCard} flex flex-wrap items-center justify-between gap-2 px-4 py-3`}>
+                      <div className="min-w-0"><p className="truncate text-[13px] font-semibold">{d.title}</p><p className="text-[12px] text-[#9d96b2]">{d.detail}</p></div>
+                      <div className="flex items-center gap-3 text-[12px]">
+                        <span className="rounded-full border border-[#a3f0a3]/30 bg-[#a3f0a3]/[.08] px-2.5 py-0.5 font-semibold text-[#a3f0a3]">Executed</span>
+                        <span className="text-[#9d96b2]">{o.settledAt ? ago(o.settledAt, now) : ''}</span>
+                        {url && <a className="underline" href={url} target="_blank" rel="noreferrer">View transaction</a>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           )}
           <p className="mt-4 text-[10px] leading-5 text-[#7d768f]">Before it asks your wallet, the page dry-runs the transaction and shows its real gas. If another relayer executes the order first, nothing is sent. You pay the gas up front; the fee reaches your wallet when the transaction succeeds, in the token the order pays it in.</p>
         </>

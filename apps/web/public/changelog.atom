@@ -4,7 +4,15 @@
   <link href="https://nullpools.com/changelog.atom" rel="self"/>
   <link href="https://nullpools.com/changelog"/>
   <id>https://nullpools.com/changelog</id>
-  <updated>2026-12-21T00:00:00Z</updated>
+  <updated>2026-12-22T00:00:00Z</updated>
+  <entry>
+    <title>Orders are kept in a database and read from the Starknet ledger once</title>
+    <link href="https://github.com/nullpoolscom/nullpools-api"/>
+    <id>https://nullpools.com/changelog#2026-12-22-orders-are-kept-in-a-database-and-read-from-the-starknet-ledger-once</id>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <summary>The order feed no longer loses orders when the API restarts, and it no longer needs every browser to call a Starknet node.</summary>
+    <content type="html">&lt;ul&gt;&lt;li&gt;The API stores open orders in Postgres. A restart or redeploy keeps them.&lt;/li&gt;&lt;li&gt;The API reads the Starknet ledger itself and adds every valid, signed order it finds, so an order posted straight to the ledger shows up in the feed too. The ledger stays the source of truth, and anyone can still read it directly.&lt;/li&gt;&lt;li&gt;An order is marked executed once the vault has used its nonce. It leaves the open list and stays visible as &amp;quot;Recently executed&amp;quot; for a week; cancelled orders are kept the same way.&lt;/li&gt;&lt;li&gt;The feed in the app reads the API first and falls back to reading the ledger directly only when the API is down. The browser reader also had its Starknet calls rejected by the RPC proxy; that is fixed.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <title>Vault v2 is live on Base, Ink and Elysium</title>
     <link href="https://github.com/nullpoolscom/nullpools-evm"/>

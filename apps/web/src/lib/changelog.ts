@@ -15,6 +15,18 @@ const org = 'https://github.com/nullpoolscom';
 /** Protocol and contract changes only, newest first. Site and app design changes are not listed here. Add an entry when a contract, the ledger, the relayer or the order flow changes, then run `pnpm changelog` to refresh the feed and CHANGELOG.md. */
 export const changelog: readonly ChangelogEntry[] = [
   {
+    date: '2026-12-22',
+    title: 'Orders are kept in a database and read from the Starknet ledger once',
+    summary: 'The order feed no longer loses orders when the API restarts, and it no longer needs every browser to call a Starknet node.',
+    items: [
+      'The API stores open orders in Postgres. A restart or redeploy keeps them.',
+      'The API reads the Starknet ledger itself and adds every valid, signed order it finds, so an order posted straight to the ledger shows up in the feed too. The ledger stays the source of truth, and anyone can still read it directly.',
+      'An order is marked executed once the vault has used its nonce. It leaves the open list and stays visible as "Recently executed" for a week; cancelled orders are kept the same way.',
+      'The feed in the app reads the API first and falls back to reading the ledger directly only when the API is down. The browser reader also had its Starknet calls rejected by the RPC proxy; that is fixed.',
+    ],
+    source: { label: 'nullpools-api', href: `${org}/nullpools-api` },
+  },
+  {
     date: '2026-12-21',
     title: 'Vault v2 is live on Base, Ink and Elysium',
     summary: 'The vault is now active on Base (chain id 8453), Ink (57073) and Elysium (99901), next to Ethereum, Robinhood Chain and BNB Chain, at the same address.',

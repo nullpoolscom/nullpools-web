@@ -23,6 +23,11 @@ export interface FeedOrder {
   deadline: number;
   createdAt: number;
   reportedTx: Hex | null;
+  /** open until it is executed, cancelled or past its deadline. Older API versions leave it out: open. */
+  status?: 'open' | 'executed' | 'cancelled';
+  settledAt?: number | null;
+  /** where the API first saw it: posted to it, or read from the Starknet ledger */
+  source?: 'api' | 'ledger';
 }
 
 /** An order as the relayer feed serves it, with everything a relayer needs to submit it. */
@@ -35,6 +40,12 @@ export interface RelayableOrder extends FeedOrder {
 /** Every open order on a chain's vault, whoever signed it. Most profitable first. */
 export async function listAllOrders(chainId: number, vault: Address, f: typeof fetch = fetch): Promise<RelayableOrder[]> {
   const res = await json<{ orders: RelayableOrder[] }>(await f(`${API}/orders?chainId=${chainId}&vault=${vault}&limit=200`));
+  return res.orders;
+}
+
+/** Orders the vault has already executed, newest first, as the API keeps them for a week. */
+export async function listOrderHistory(chainId: number, vault: Address, f: typeof fetch = fetch): Promise<RelayableOrder[]> {
+  const res = await json<{ orders: RelayableOrder[] }>(await f(`${API}/orders?chainId=${chainId}&vault=${vault}&status=executed&limit=20`));
   return res.orders;
 }
 

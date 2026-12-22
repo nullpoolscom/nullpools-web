@@ -21,8 +21,11 @@ interface ChainEvent extends RawEvent {
   block_number?: number;
 }
 
+/** The app's RPC proxy only takes positional params (an array), so named params like { filter } are sent as [filter]. */
+export const positional = (params: unknown): unknown[] => (Array.isArray(params) ? params : params && typeof params === 'object' ? Object.values(params) : []);
+
 async function rpc<T>(fetchFn: typeof fetch, url: string, method: string, params: unknown): Promise<T> {
-  const res = await fetchFn(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  const res = await fetchFn(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: positional(params) }) });
   if (!res.ok) throw new Error(`Starknet RPC returned ${res.status}`);
   const body = (await res.json()) as { result?: T; error?: { message?: string } };
   if (body.error || body.result === undefined) throw new Error(`Starknet RPC error: ${body.error?.message ?? 'empty result'}`);
