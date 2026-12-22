@@ -1,4 +1,5 @@
 import { activeEvmChains } from '../lib/evmChains';
+import { useActivation } from './app/activation';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, ChevronDown, CircleDashed, Copy, Layers, Link2, LoaderCircle, Route, Scan, Shuffle, ShieldCheck, Zap } from 'lucide-react';
 import type { IconType } from 'react-icons';
@@ -211,12 +212,19 @@ const stats = [
   { value: 0.2, decimals: 1, suffix: '%', label: 'To the treasury' },
 ];
 
+const ledgerSteps = [
+  { title: 'Sign', text: 'Your shadow account signs the order with ML-DSA.' },
+  { title: 'Post', text: 'A Nullpools service wallet posts it to the Starknet ledger. No wallet of yours appears.' },
+  { title: 'Run', text: 'Any relayer reads the ledger and runs the order on the EVM vault.' },
+];
+
 const faqs = [
   { q: 'What is a shadow pool?', a: 'A pool where traders hold pseudonymous accounts inside a shared pool. Onchain, actions come from the vault and its relayers, not from your wallet. Privacy depends on how many people use the vault, and amounts and timing can still be correlated.' },
   { q: 'What does ML-DSA protect?', a: 'Account authorization. Moving funds needs an ML-DSA (FIPS 204) signature. The chains, token contracts and Uniswap still use classical cryptography, so this does not make funds quantum-proof on its own.' },
   { q: 'Can anyone control the vault?', a: 'No. It has no owner, no proxy and no pause. The trade-off is that bugs cannot be patched in place, so upgrades are new vaults you opt into. Issuers with blacklists, such as USDC and USDT, can still freeze the vault’s balance of their token.' },
   { q: 'Who earns fees?', a: 'The 1% swap fee splits 0.1% to the creator, 0.7% to LPs and 0.2% to the treasury. Relayers earn a separate fee signed into your order.' },
   { q: 'Which chains, and can I trade today?', a: `Built for ${activeEvmChains.length} EVM chains, from Ethereum, Base and BNB Chain to Arbitrum, Optimism and Avalanche. Each chain has its own pool and pairs stay on one chain. Anyone can deploy the pool on a chain from their wallet by paying the one-time gas. Robinhood Chain is deployed today, and the Chains page shows every other chain as it opens.` },
+  { q: 'What does Starknet do in Nullpools?', a: 'Starknet hosts the public order ledger. Orders signed by shadow accounts are posted there, so any relayer can read and run them on the EVM vault without trusting Nullpools. It holds no funds. It is also the middle stop of the private funding route.' },
   { q: 'How do I become a relayer?', a: 'Open the relayer page, create a relayer wallet, send gas to it and tick the chains you want to serve. A chain switches on only when the wallet holds enough gas for several actions.' },
 ];
 
@@ -361,6 +369,7 @@ export default function LandingPage() {
   const [openFaq, setOpenFaq] = useState(0);
   const [unit, setUnit] = useState<FeeUnit>('percent');
   const pairsRef = useRef<HTMLElement>(null);
+  const activation = useActivation(activeEvmChains);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -427,11 +436,23 @@ export default function LandingPage() {
           <Reveal delay={120}>
             <h1 id="hero-title">
               Reimagining AMMs for the post-quantum era.
-              <span className="hero-line2">Private shadow pools on 40 EVM chains, secured by <span className="nowrap">ML-DSA</span> and open to any relayer.</span>
+              <span className="hero-line2">Private shadow pools on 40 EVM chains, secured by <span className="nowrap">ML-DSA</span>, with orders on a public Starknet ledger open to any relayer.</span>
             </h1>
           </Reveal>
-          <Reveal delay={240}>
-            <p>Permissionless shadow pools on any EVM chain. Open a pool, add liquidity and earn fees on every swap, or swap through an aggregator and pick the best route. Your post-quantum <span className="nowrap">ML-DSA (FIPS 204)</span> account handles every action, from swaps to liquidity, with no on-chain link to your wallet.</p>
+          <Reveal delay={300}>
+            <div className="hero-ledger">
+              <img src="/chains/starknet.svg" alt="" width={84} height={84} />
+              <div className="hero-ledger-text">
+                <strong>Order ledger on Starknet</strong>
+                <span>Signed orders are posted to a public ledger that any relayer can read and run.</span>
+              </div>
+            </div>
+            <ul className="hero-logos" aria-label="Supported chains: lit when the vault is live">
+              {activeEvmChains.map((c) => {
+                const live = activation.of(c) === 'active';
+                return <li key={c.id} className={live ? 'is-live' : undefined} title={`${shortChain(c.name)}${live ? ': live' : ''}`}><img src={c.logo} alt={shortChain(c.name)} loading="lazy" /></li>;
+              })}
+            </ul>
           </Reveal>
           <Reveal delay={360} className="hero-actions">
             <a className="btn btn-glow" href="/docs/introduction" data-testid="link-hero-docs">Documentation <Arrow /></a>
@@ -497,6 +518,24 @@ export default function LandingPage() {
         </ol>
       </section>
 
+      <section className="section ledger-section" id="ledger" aria-labelledby="ledger-title">
+        <Reveal className="steps-head">
+          <span className="ledger-mark"><img src="/chains/starknet.svg" alt="" width={44} height={44} /></span>
+          <h3 id="ledger-title">Starknet is the order ledger.</h3>
+          <p className="muted">Orders land on a public ledger any relayer can read, so running Nullpools never depends on one server.</p>
+        </Reveal>
+        <ol className="ledger-steps">
+          {ledgerSteps.map((step, index) => (
+            <Reveal as="li" key={step.title} delay={index * 110} className="ledger-step">
+              <span className="ledger-num">{index + 1}</span>
+              <h4>{step.title}</h4>
+              <p>{step.text}</p>
+            </Reveal>
+          ))}
+        </ol>
+        <p className="ledger-note muted">The ledger holds no funds. <a href="https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1" target="_blank" rel="noreferrer">View the contract on Voyager</a></p>
+      </section>
+
       <section className="section ui-section" aria-label="Product previews">
         <div className="ui-split">
           <Reveal className="ui-block">
@@ -542,7 +581,7 @@ export default function LandingPage() {
 
       <section className="section" id="relayers" aria-labelledby="relayers-title">
         <SectionHead title={<span id="relayers-title">Run a relayer. Earn on every action.</span>}>
-          Relayers submit signed orders onchain and keep the fee the user signed. Pick up an order from the Feed with your own wallet, or run the relayer around the clock. No permission needed.
+          Relayers submit signed orders onchain and keep the fee the user signed. Pick up an order from the Feed or read it straight from the Starknet ledger with your own wallet, or run the relayer around the clock. No permission needed.
         </SectionHead>
         <Reveal className="hero-actions relayers-actions">
           <a className="btn btn-glow" href="/become-relayer" data-testid="link-relayers-become">Become a relayer <Arrow /></a>

@@ -61,6 +61,7 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
   const getWallet = useWalletClient(link, chain);
   const run = useAction();
   const [orders, setOrders] = useState<RelayableOrder[] | null>(null);
+  const [onLedger, setOnLedger] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<Record<string, Inspection>>({});
   const [onlyGood, setOnlyGood] = useState(false);
@@ -108,8 +109,10 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
           const k = `${o.account}:${o.order.nonce}`.toLowerCase();
           if (!byNonce.has(k)) byNonce.set(k, o);
         }
+        const ledgerKeys = new Set((fromLedger ?? []).map((o) => `${o.account}:${o.order.nonce}`.toLowerCase()));
         const list = [...byNonce.values()].filter((o) => o.deadline * 1000 > Date.now()).sort((a, b) => Number(BigInt(b.relayerFee) - BigInt(a.relayerFee))).slice(0, 40);
         if (!live) return;
+        setOnLedger(new Set(list.filter((o) => ledgerKeys.has(`${o.account}:${o.order.nonce}`.toLowerCase())).map((o) => o.id)));
         setOrders(list); setError(null); setNow(Math.floor(Date.now() / 1000));
         want(list.flatMap((o) => tokensOf(o)));
         const todo = list.filter((o) => { const c = seen.get(o.id); return !c || c.status === 'ready'; });
@@ -180,7 +183,7 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
 
   return (
     <div>
-      <PageTitle title="Feed" subtitle="Signed orders waiting for a relayer. Execute one from your own wallet, pay its gas, and the fee inside the order is paid to you. There is no server to run." action={<div className="w-[220px]"><ChainPicker value={chain} onChange={setChain} /></div>} />
+      <PageTitle title="Feed" subtitle="Signed orders waiting for a relayer. Execute one from your own wallet, pay its gas, and the fee inside the order is paid to you. There is no server to run. Orders come from the relayer feed and the public Starknet ledger." action={<div className="w-[220px]"><ChainPicker value={chain} onChange={setChain} /></div>} />
       {!chain.vault ? <div className={`${subCard} p-8 text-center`}><NotDeployed ctx={ctx} center /></div> : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-2.5">
@@ -206,7 +209,7 @@ export default function FeedSection({ ctx }: { ctx: AppCtx }) {
                 const label = ready ? (losing ? 'Fee below gas' : 'Execute') : ins === undefined ? 'Checking' : ins.status === 'taken' ? 'Done' : ins.status === 'reserved' ? 'Another relayer' : ins.status === 'expired' ? 'Expiring' : 'Cannot run';
                 return (
                   <li key={o.id} className={`${subCard} grid gap-3 p-4 sm:grid-cols-[1.6fr_.9fr_.9fr_.9fr_.6fr_150px] sm:items-center ${ins?.status === 'taken' ? 'opacity-55' : ''}`}>
-                    <div className="min-w-0"><p className="truncate text-sm font-semibold">{d.title}</p><p className="mt-0.5 truncate text-[11px] text-[#9d96b2]">{d.detail} · {shortHex(o.id, 4, 4)}{ins && ins.status !== 'ready' ? ` · ${ins.reason}` : ''}</p></div>
+                    <div className="min-w-0"><p className="flex items-center gap-2 truncate text-sm font-semibold"><span className="truncate">{d.title}</span>{onLedger.has(o.id) && <span title="This order is on the public Starknet ledger" className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/[.14] bg-white/[.05] px-2 py-0.5 text-[10px] font-semibold text-[#d6d1e6]"><img src="/chains/starknet.svg" alt="" width={12} height={12} />Starknet ledger</span>}</p><p className="mt-0.5 truncate text-[11px] text-[#9d96b2]">{d.detail} · {shortHex(o.id, 4, 4)}{ins && ins.status !== 'ready' ? ` · ${ins.reason}` : ''}</p></div>
                     <div><p className="text-[10px] uppercase tracking-wide text-[#7d768f] sm:hidden">Fee you earn</p><p className="text-[13px] font-semibold text-[#a3f0a3]">{m.feeText}</p></div>
                     <div><p className="text-[10px] uppercase tracking-wide text-[#7d768f] sm:hidden">Est. gas</p><p className="text-[13px] text-[#9d96b2]">{m.gasText}</p></div>
                     <div><p className="text-[10px] uppercase tracking-wide text-[#7d768f] sm:hidden">Net</p><p className={`text-[13px] font-semibold ${m.net === null ? 'text-[#9d96b2]' : losing ? 'text-[#ff9b86]' : 'text-[#a3f0a3]'}`}>{m.netText}</p></div>
