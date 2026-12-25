@@ -437,13 +437,14 @@ export default function LandingPage() {
       <div className="progress-bar" aria-hidden="true" />
       <Navbar />
 
-      <section className="hero hero-calm" aria-labelledby="hero-title">
+      <section className="hero" aria-labelledby="hero-title">
         <HeroScene />
         <div className="hero-copy">
           <Reveal delay={120}>
-            <h1 id="hero-title">Reimagining AMMs for the post-quantum era.</h1>
-            <p className="hero-sub">Private shadow pools. Your wallet is not on the trade: an open relayer sends it.</p>
-            <ul className="hero-chips"><li>40 EVM chains</li><li>ML-DSA accounts</li><li>Open relayers</li></ul>
+            <h1 id="hero-title">
+              Reimagining AMMs for the post-quantum era.
+              <span className="hero-line2">Private shadow pools on 40 EVM chains, secured by <span className="nowrap">ML-DSA</span>, with orders on a public Starknet ledger open to any relayer.</span>
+            </h1>
           </Reveal>
           <Reveal delay={300}>
             <div className="hero-logos-m" role="group" aria-label="Starknet ecosystem, then supported chains">
