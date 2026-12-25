@@ -1,50 +1,31 @@
 import { activeEvmChains } from '../lib/evmChains';
+import { fetchStats, type LandingStats } from '../lib/vault/api';
 import { useActivation } from './app/activation';
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, ChevronDown, CircleDashed, Copy, Layers, Link2, LoaderCircle, Route, Scan, Shuffle, ShieldCheck, Zap } from 'lucide-react';
-import type { IconType } from 'react-icons';
-import { SiApple, SiBitcoin, SiEthereum, SiNvidia, SiTesla } from 'react-icons/si';
 import { useScrollEffects } from '@/hooks/use-scroll-effects';
 import './landing.css';
 
 
-type TickerPair = readonly [string, string];
+const compactUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 });
+const wholeNumber = new Intl.NumberFormat('en-US');
 
-const tickerTokens: Record<string, { name: string; Icon?: IconType; img?: string; fallback: string }> = {
-  ETH: { name: 'Ethereum', Icon: SiEthereum, fallback: 'E' },
-  USDG: { name: 'USDG', img: '/tokens/usdg.png', fallback: 'U' },
-  NVDA: { name: 'NVIDIA', Icon: SiNvidia, fallback: 'N' },
-  PONS: { name: 'PONS', img: '/tokens/pons.png', fallback: 'P' },
-  AAPL: { name: 'Apple', Icon: SiApple, fallback: 'A' },
-  BTC: { name: 'Bitcoin', Icon: SiBitcoin, fallback: 'B' },
-  TSLA: { name: 'Tesla', Icon: SiTesla, fallback: 'T' },
-};
+interface StatItem { label: string; value: string; note: string; Icon: typeof Layers; href?: string }
 
-const featuredPairs: TickerPair[] = [['ETH', 'BTC'], ['ETH', 'USDG'], ['ETH', 'NVDA'], ['AAPL', 'PONS'], ['ETH', 'TSLA'], ['BTC', 'AAPL']];
-
-function TokenMark({ symbol }: { symbol: string }) {
-  const token = tickerTokens[symbol];
-  const Icon = token.Icon;
-
-  return (
-    <span className={`ticker-token-mark ticker-token-mark-${symbol.toLowerCase()}`}>
-      {token.img
-        ? <img src={token.img} alt={`${token.name} logo`} width={32} height={32} loading="lazy" decoding="async" />
-        : Icon
-        ? <Icon role="img" aria-label={`${token.name} logo`} focusable="false" />
-        : <span role="img" aria-label={`${token.name} initials`}>{token.fallback}</span>}
-    </span>
+function StatCard({ stat, index }: { stat: StatItem; index: number }) {
+  const body = (
+    <>
+      <span className="stat-icon" aria-hidden="true"><stat.Icon strokeWidth={1.4} /></span>
+      <span className="stat-value">{stat.value}</span>
+      <span className="stat-label">{stat.label}</span>
+      <span className="stat-note">{stat.note}</span>
+    </>
   );
-}
-
-function PairCard({ pair, index }: { pair: TickerPair; index: number }) {
   return (
-    <li className="pair-card" style={{ '--i': index } as CSSProperties}>
-      <span className="pair-marks" aria-hidden="true">
-        <TokenMark symbol={pair[0]} />
-        <TokenMark symbol={pair[1]} />
-      </span>
-      <span className="pair-name">{pair[0]}<i>/</i>{pair[1]}</span>
+    <li className="pair-card stat-card" style={{ '--i': index } as CSSProperties}>
+      {stat.href
+        ? <a className="stat-link" href={stat.href} target="_blank" rel="noreferrer">{body}</a>
+        : <div className="stat-link">{body}</div>}
     </li>
   );
 }
@@ -373,6 +354,12 @@ export default function LandingPage() {
   const [unit, setUnit] = useState<FeeUnit>('percent');
   const pairsRef = useRef<HTMLElement>(null);
   const activation = useActivation(activeEvmChains);
+  const [liveStats, setLiveStats] = useState<LandingStats | null>(null);
+  useEffect(() => {
+    let on = true;
+    fetchStats().then((v) => { if (on) setLiveStats(v); }).catch(() => undefined);
+    return () => { on = false; };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -431,6 +418,15 @@ export default function LandingPage() {
   // Chains with a live vault stay pinned at the left and lit; the rest run past on the right. A chain moves left as soon as it is activated.
   const liveChains = activeEvmChains.filter((c) => activation.of(c) === 'active');
   const restChains = activeEvmChains.filter((c) => activation.of(c) !== 'active');
+  const num = (n: number | undefined) => (n === undefined ? '—' : wholeNumber.format(n));
+  const statItems: StatItem[] = [
+    { label: 'TVL', value: liveStats ? compactUsd.format(liveStats.tvlUsd) : '—', note: 'Liquidity in shadow pools, in USD', Icon: Layers },
+    { label: 'Shadow pools', value: num(liveStats?.pools), note: 'Pools created on the vault', Icon: CircleDashed },
+    { label: 'Feed', value: num(liveStats?.feed), note: 'Signed orders sent to the feed', Icon: Zap },
+    { label: 'Relayed', value: num(liveStats?.relayed), note: 'Orders executed by relayers', Icon: Check },
+    { label: 'On the ledger', value: num(liveStats?.posted), note: 'Orders posted to the Starknet ledger', Icon: Link2, href: 'https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1#events' },
+    { label: 'Chains live', value: liveChains.length > 0 ? String(liveChains.length) : '—', note: `of ${activeEvmChains.length} EVM chains`, Icon: Route },
+  ];
   const chainLogo = (c: (typeof activeEvmChains)[number], copy = 0) => {
     const live = activation.of(c) === 'active';
     return <li key={`${copy}-${c.id}`} className={live ? 'is-live' : undefined} title={`${shortChain(c.name)}${live ? ': live' : ''}`}><img src={c.logo} alt={shortChain(c.name)} loading="lazy" /></li>;
@@ -441,18 +437,17 @@ export default function LandingPage() {
       <div className="progress-bar" aria-hidden="true" />
       <Navbar />
 
-      <section className="hero" aria-labelledby="hero-title">
+      <section className="hero hero-calm" aria-labelledby="hero-title">
         <HeroScene />
         <div className="hero-copy">
           <Reveal delay={120}>
-            <h1 id="hero-title">
-              Reimagining AMMs for the post-quantum era.
-              <span className="hero-line2">Private shadow pools on 40 EVM chains, secured by <span className="nowrap">ML-DSA</span>, with orders on a public Starknet ledger open to any relayer.</span>
-            </h1>
+            <h1 id="hero-title">Reimagining AMMs for the post-quantum era.</h1>
+            <p className="hero-sub">Private shadow pools. Your wallet is not on the trade: an open relayer sends it.</p>
+            <ul className="hero-chips"><li>40 EVM chains</li><li>ML-DSA accounts</li><li>Open relayers</li></ul>
           </Reveal>
           <Reveal delay={300}>
-            <div className="hero-logos-m" role="group" aria-label="Starknet order ledger, then supported chains: lit when the vault is live">
-              <a className="hlm-ledger" href="https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1#events" target="_blank" rel="noreferrer" title="Starknet order ledger contract on Voyager"><img src="/chains/starknet.svg" alt="Starknet" /></a>
+            <div className="hero-logos-m" role="group" aria-label="Starknet ecosystem, then supported chains">
+              <a className="hlm-ledger" href="https://www.starknet-ecosystem.com/en/projects/5f400438-8e13-4ae6-9547-ee7295115d6d" target="_blank" rel="noreferrer" title="Nullpools on the Starknet ecosystem"><svg className="hlm-ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="hlm-ring-path" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0" /></defs><text><textPath href="#hlm-ring-path" textLength="256" lengthAdjust="spacing">STARKNET ECOSYSTEM · STARKNET ECOSYSTEM · </textPath></text></svg><img src="/chains/starknet.svg" alt="Starknet" /></a>
               <div className="hlm-rows">
                 {[
                   { cls: 'hlm-d', live: liveChains, rest: restChains },
@@ -498,8 +493,8 @@ export default function LandingPage() {
               ))}
             </div>
           </div>
-          <ul className="pair-grid" aria-label="Example token pairs">
-            {featuredPairs.map((pair, i) => <PairCard key={pair.join('/')} pair={pair} index={i} />)}
+          <ul className="pair-grid" aria-label="Nullpools numbers">
+            {statItems.map((stat, i) => <StatCard key={stat.label} stat={stat} index={i} />)}
           </ul>
           </div>
         </div>

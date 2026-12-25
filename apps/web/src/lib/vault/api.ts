@@ -89,6 +89,13 @@ export async function reportMarketTx(chainId: number, txHash: Hex, f: typeof fet
   try { window.dispatchEvent(new Event('np-markets-changed')); } catch { /* not in a browser */ }
 }
 
+/** The numbers on the landing page. The API keeps them in its database and refreshes them on a timer. */
+export interface LandingStats { tvlUsd: number; pools: number; feed: number; relayed: number; posted: number }
+
+export async function fetchStats(f: typeof fetch = fetch): Promise<LandingStats> {
+  return json<LandingStats>(await f(`${API}/stats`));
+}
+
 export async function postOrder(body: Record<string, unknown>, f: typeof fetch = fetch): Promise<FeedOrder> {
   return json(await f(`${API}/orders`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }));
 }
