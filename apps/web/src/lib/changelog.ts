@@ -15,6 +15,18 @@ const org = 'https://github.com/nullpoolscom';
 /** Protocol and contract changes only, newest first. Site and app design changes are not listed here. Add an entry when a contract, the ledger, the relayer or the order flow changes, then run `pnpm changelog` to refresh the feed and CHANGELOG.md. */
 export const changelog: readonly ChangelogEntry[] = [
   {
+    date: '2026-12-25',
+    title: 'Arc and Stable join the chain list, MegaETH leaves',
+    summary: 'Arc (chain id 5042) and Stable (988) are added and MegaETH is removed, so the list now has 41 EVM chains.',
+    items: [
+      'Arc is Circle\'s USDC-gas chain and Stable is the USDT0-gas chain. Both are public mainnets; the app reads them through their public RPC endpoints.',
+      'Both pay gas in a dollar stablecoin, so the native coin and its ERC-20 form are the same money with different decimals. Pools on these chains should use the ERC-20 form.',
+      'Stable is marked "check" because its docs do not confirm the Cancun opcodes the verifier needs. The app tests the chain on-chain before sending anything.',
+      'MegaETH is removed because most of its ecosystem moved to other chains. The chain itself still runs.',
+    ],
+    source: { label: 'nullpools-evm', href: `${org}/nullpools-evm` },
+  },
+  {
     date: '2026-12-22',
     title: 'Orders are kept in a database and read from the Starknet ledger once',
     summary: 'The order feed no longer loses orders when the API restarts, and it no longer needs every browser to call a Starknet node.',

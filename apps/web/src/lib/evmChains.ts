@@ -35,7 +35,7 @@ export interface EvmChainInfo {
 interface RegistryEntry { id: string; name: string; chainId: number; native: { symbol: string; name: string }; rpc: string; explorer: string | null; l2: boolean; compat: ChainCompat }
 
 /** Logos that are PNG; the rest are SVG (including neutral monograms for chains without an official logo file). */
-const PNG_LOGOS = new Set(['elysium', 'arbitrum', 'optimism', 'linea', 'scroll', 'mantle', 'manta', 'opbnb', 'avalanche', 'gnosis', 'celo', 'sonic', 'cronos', 'moonbeam', 'moonriver', 'aurora', 'sei', 'monad', 'megaeth', 'plasma']);
+const PNG_LOGOS = new Set(['elysium', 'arbitrum', 'optimism', 'linea', 'scroll', 'mantle', 'manta', 'opbnb', 'avalanche', 'gnosis', 'celo', 'sonic', 'cronos', 'moonbeam', 'moonriver', 'aurora', 'sei', 'monad', 'plasma']);
 
 // Public RPC endpoints only (see project RPC rule). The list lives in chains.json (built from the public
 // ethereum-lists/chains registry; see evm/chains/build.py). Two entries get a special endpoint below.

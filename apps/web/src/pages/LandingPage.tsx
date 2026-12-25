@@ -420,11 +420,11 @@ export default function LandingPage() {
   const restChains = activeEvmChains.filter((c) => activation.of(c) !== 'active');
   const num = (n: number | undefined) => (n === undefined ? '—' : wholeNumber.format(n));
   const statItems: StatItem[] = [
-    { label: 'TVL', value: liveStats ? compactUsd.format(liveStats.tvlUsd) : '—', note: 'Liquidity in shadow pools, in USD', Icon: Layers },
+    { label: 'TVL', value: liveStats ? compactUsd.format(liveStats.tvlUsd) : '—', note: 'Liquidity in shadow pools', Icon: Layers },
     { label: 'Shadow pools', value: num(liveStats?.pools), note: 'Pools created on the vault', Icon: CircleDashed },
     { label: 'Feed', value: num(liveStats?.feed), note: 'Signed orders sent to the feed', Icon: Zap },
     { label: 'Relayed', value: num(liveStats?.relayed), note: 'Orders executed by relayers', Icon: Check },
-    { label: 'On the ledger', value: num(liveStats?.posted), note: 'Orders posted to the Starknet ledger', Icon: Link2, href: 'https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1#events' },
+    { label: 'On the ledger', value: num(liveStats?.posted), note: 'Orders posted to Starknet', Icon: Link2, href: 'https://voyager.online/contract/0x02e783bb4048cc218c921ad426f479ebf3b29c6091e1cc32b00e93f537d688e1#events' },
     { label: 'Chains live', value: liveChains.length > 0 ? String(liveChains.length) : '—', note: `of ${activeEvmChains.length} EVM chains`, Icon: Route },
   ];
   const chainLogo = (c: (typeof activeEvmChains)[number], copy = 0) => {
@@ -443,7 +443,7 @@ export default function LandingPage() {
           <Reveal delay={120}>
             <h1 id="hero-title">
               Reimagining AMMs for the post-quantum era.
-              <span className="hero-line2">Private shadow pools on 40 EVM chains, secured by <span className="nowrap">ML-DSA</span>, with orders on a public Starknet ledger open to any relayer.</span>
+              <span className="hero-line2">Private shadow pools on 40+ EVM chains, secured by <span className="nowrap">ML-DSA</span>, with orders on a public Starknet ledger open to any relayer.</span>
             </h1>
           </Reveal>
           <Reveal delay={300}>

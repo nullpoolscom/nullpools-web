@@ -29,7 +29,6 @@ const WRAPPED_NATIVE: Record<number, string> = {
   81457: '0x4300000000000000000000000000000000000004',
   // Confirmed against chain docs, Chainlink CCIP's directory, a block explorer, or two or more market data sites.
   4663: '0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73', // WETH, Robinhood Chain docs
-  4326: OP_WETH, // WETH, MegaETH docs
   143: '0x3bd359C1119dA7Da1D913D1C4D2B7c461115433A', // WMON
   146: '0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38', // wS, verified on sonicscan
   999: '0x5555555555555555555555555555555555555555', // WHYPE
@@ -141,7 +140,7 @@ const GECKO_NETWORK: Record<string, string> = {
   arbitrum: 'arbitrum', celo: 'celo', gnosis: 'xdai', moonbeam: 'glmr', optimism: 'optimism', flare: 'flare', core: 'core',
   mantle: 'mantle', linea: 'linea', base: 'base', opbnb: 'opbnb', sei: 'sei-network', manta: 'manta-pacific', scroll: 'scroll',
   mode: 'mode', fraxtal: 'fraxtal', zora: 'zora-network', taiko: 'taiko', robinhood: 'robinhood', sonic: 'sonic',
-  apechain: 'apechain', elysium: 'elysium', hyperevm: 'hyperevm', ink: 'ink', soneium: 'soneium', berachain: 'berachain', unichain: 'unichain', katana: 'katana', plasma: 'plasma', monad: 'monad', megaeth: 'megaeth', worldchain: 'world-chain',
+  apechain: 'apechain', elysium: 'elysium', hyperevm: 'hyperevm', ink: 'ink', soneium: 'soneium', berachain: 'berachain', unichain: 'unichain', katana: 'katana', plasma: 'plasma', monad: 'monad', worldchain: 'world-chain',
 };
 export const geckoNetwork = (chainKey: string): string | null => GECKO_NETWORK[chainKey] ?? null;
 

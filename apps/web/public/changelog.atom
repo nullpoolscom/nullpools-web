@@ -4,7 +4,15 @@
   <link href="https://nullpools.com/changelog.atom" rel="self"/>
   <link href="https://nullpools.com/changelog"/>
   <id>https://nullpools.com/changelog</id>
-  <updated>2026-12-22T00:00:00Z</updated>
+  <updated>2026-12-25T00:00:00Z</updated>
+  <entry>
+    <title>Arc and Stable join the chain list, MegaETH leaves</title>
+    <link href="https://github.com/nullpoolscom/nullpools-evm"/>
+    <id>https://nullpools.com/changelog#2026-12-25-arc-and-stable-join-the-chain-list-megaeth-leaves</id>
+    <updated>2026-12-25T00:00:00Z</updated>
+    <summary>Arc (chain id 5042) and Stable (988) are added and MegaETH is removed, so the list now has 41 EVM chains.</summary>
+    <content type="html">&lt;ul&gt;&lt;li&gt;Arc is Circle's USDC-gas chain and Stable is the USDT0-gas chain. Both are public mainnets; the app reads them through their public RPC endpoints.&lt;/li&gt;&lt;li&gt;Both pay gas in a dollar stablecoin, so the native coin and its ERC-20 form are the same money with different decimals. Pools on these chains should use the ERC-20 form.&lt;/li&gt;&lt;li&gt;Stable is marked &amp;quot;check&amp;quot; because its docs do not confirm the Cancun opcodes the verifier needs. The app tests the chain on-chain before sending anything.&lt;/li&gt;&lt;li&gt;MegaETH is removed because most of its ecosystem moved to other chains. The chain itself still runs.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <title>Orders are kept in a database and read from the Starknet ledger once</title>
     <link href="https://github.com/nullpoolscom/nullpools-api"/>
